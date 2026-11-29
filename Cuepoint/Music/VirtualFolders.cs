@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Cuepoint.Music;
 
@@ -59,7 +60,7 @@ sealed record StorageDrive(string Root, string Label, bool Writable);
 /// it, so they're found under whatever letter the drive gets. A playlist written elsewhere and copied in shows up as
 /// one too. Every change is saved straight away. UI thread only.
 /// </summary>
-sealed class VirtualFolders
+sealed partial class VirtualFolders
 {
     public const string EXTENSION = ".m3u8";
 
@@ -343,8 +344,49 @@ sealed class VirtualFolders
     {
         if (CheckName(name) is { } problem)
             throw new InvalidOperationException(problem);
+        return Make(name.Trim(), null, []);
+    }
+
+    /// <summary>
+    /// A name like <paramref name="name"/> that's free on <paramref name="drive"/> (null for the app's own folder):
+    /// it, if it is, or else it with a number in parentheses, as "Warm up (2)". A number it has already is counted
+    /// on from, so a copy of "Warm up (2)" is "Warm up (3)".
+    /// </summary>
+    public string NumberedName(string name, string? drive = null)
+    {
         name = name.Trim();
-        var folder = new VirtualFolder(name, Path.Combine(Directory, name + EXTENSION), [], null);
+        bool Free(string candidate) => NameTaken(candidate, null, drive) is null && !File.Exists(Path.Combine(FolderFor(drive), candidate + EXTENSION));
+        if (Free(name))
+            return name;
+        var numbered = NumberedStem().Match(name);
+        var (stem, from) = numbered.Success && int.TryParse(numbered.Groups[2].Value, out var n) ? (numbered.Groups[1].Value, n + 1) : (name, 2);
+        var i = from;
+        while (!Free($"{stem} ({i})"))
+            i++;
+        return $"{stem} ({i})";
+    }
+
+    [GeneratedRegex(@"^(.*\S) \((\d+)\)$")]
+    private static partial Regex NumberedStem();
+
+    /// <summary>
+    /// Makes a copy of a virtual folder, with every song it lists, kept on the same drive and named for it with a
+    /// number, as "Warm up (2)". Saved straight away. Throws <see cref="InvalidOperationException"/> with the reason
+    /// if the file can't be written.
+    /// </summary>
+    public VirtualFolder Duplicate(VirtualFolder folder) => Make(NumberedName(folder.Name, folder.Drive), folder.Drive, folder.Paths);
+
+    /// <summary>
+    /// Makes a virtual folder in the app's own folder listing <paramref name="paths"/> in order, each once, called
+    /// <paramref name="name"/> made fit to name a file, with a number if that's taken. Saved straight away. Throws
+    /// <see cref="InvalidOperationException"/> with the reason if the file can't be written.
+    /// </summary>
+    public VirtualFolder CreateFrom(string name, IEnumerable<string> paths) =>
+        Make(NumberedName(DriveExport.SafeName(name)), null, paths.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase));
+
+    VirtualFolder Make(string name, string? drive, IEnumerable<string> paths)
+    {
+        var folder = new VirtualFolder(name, Path.Combine(FolderFor(drive), name + EXTENSION), [.. paths], drive);
         if (Save(folder) is { } error)
             throw new InvalidOperationException(error);
         _folders.Add(folder);

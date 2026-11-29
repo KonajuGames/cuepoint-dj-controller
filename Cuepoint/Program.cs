@@ -2165,6 +2165,42 @@ static int Run(ScreenshotTool.Request? capture)
             }
         );
 
+    // A copy of a virtual folder, or of another program's playlist, as a virtual folder of its own, shown where it is.
+    void MakeVirtualFolder(string what, Func<VirtualFolder> make)
+    {
+        try
+        {
+            var made = make();
+            FoldersChanged();
+            screen.FolderTree.SetExpanded(virtualFoldersNode, true);
+            screen.FolderTree.ScrollIntoView(NodeFor(made));
+            edits.RecordLibrary(
+                $"copying {what}",
+                () =>
+                {
+                    if (!virtualFolders.All.Contains(made))
+                        return;
+                    if (browser.Source?.Folder == made)
+                    {
+                        screen.FolderTree.Select(virtualFoldersNode);
+                        browser.Source = folders[0];
+                    }
+                    try
+                    {
+                        virtualFolders.Delete(made);
+                    }
+                    catch (InvalidOperationException) { }
+                    FoldersChanged();
+                }
+            );
+            screen.Log($"Copied {what} to the virtual folder {made.DisplayName}; {GlfwUiInput.CtrlName} + Z takes it away again");
+        }
+        catch (InvalidOperationException e)
+        {
+            screen.Log($"Couldn't copy {what}: {e.Message}");
+        }
+    }
+
     void DeleteVirtualFolder(VirtualFolder folder)
     {
         try
@@ -2775,6 +2811,7 @@ static int Run(ScreenshotTool.Request? capture)
                 point,
                 [
                     new MenuItem("Rename...", () => RenameVirtualFolder(folder)),
+                    new MenuItem("Duplicate", () => MakeVirtualFolder(folder.Name, () => virtualFolders.Duplicate(folder))),
                     AutoMixFor(node),
                     CheckFor(node),
                     SeratoCuesFor(node),
@@ -2819,7 +2856,18 @@ static int Run(ScreenshotTool.Request? capture)
                 ]
             );
         else if (node.HasSongs)
-            menu.Show(point, node.Kind == LibraryNodeKind.Imported ? [AutoMixFor(node), CheckFor(node), SeratoCuesFor(node), ExportFor(node)] : [SeratoCuesFor(node)]);
+            menu.Show(
+                point,
+                node is { Kind: LibraryNodeKind.Imported, SongPaths: { } paths }
+                    ? [
+                        AutoMixFor(node),
+                        CheckFor(node),
+                        SeratoCuesFor(node),
+                        ExportFor(node),
+                        new MenuItem("Duplicate to virtual folder", () => MakeVirtualFolder(node.Name, () => virtualFolders.CreateFrom(node.Name, paths()))),
+                    ]
+                    : [SeratoCuesFor(node)]
+            );
     };
 
     screen.FolderTree.AcceptsDrop = (node, payload) =>

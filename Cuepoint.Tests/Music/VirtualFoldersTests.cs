@@ -218,4 +218,46 @@ public class VirtualFoldersTests : IDisposable
         Assert.Null(folders.Restore(back, []));
         Assert.Empty(folders.All);
     }
+
+    [Fact]
+    public void Duplicating_copies_its_songs_under_a_numbered_name_on_the_same_drive()
+    {
+        var folders = Open(DriveF);
+        var made = folders.Create("Gig");
+        folders.Add(made, [SongAt("F", "Music", "b.mp3"), SongAt("F", "Music", "a.mp3")]);
+        folders.MoveToDrive(made, DriveF);
+
+        var copy = folders.Duplicate(made);
+        var again = folders.Duplicate(made);
+        var ofCopy = folders.Duplicate(copy);
+
+        Assert.Equal("Gig (2)", copy.Name);
+        Assert.Equal("Gig (3)", again.Name);
+        Assert.Equal("Gig (4)", ofCopy.Name);
+        Assert.Equal(DriveF, copy.Drive);
+        Assert.Equal(made.Paths, copy.Paths);
+        Assert.True(File.Exists(Path.Combine(DriveF, "Cuepoint", "VirtualFolders", "Gig (2).m3u8")));
+
+        // Changing the copy leaves the original alone.
+        folders.Remove(copy, [SongAt("F", "Music", "a.mp3")]);
+        Assert.Equal(2, made.Paths.Count);
+        Assert.Equal(4, Open(DriveF).All.Count);
+    }
+
+    [Fact]
+    public void A_playlist_from_elsewhere_becomes_a_virtual_folder_of_its_songs_in_order_each_once()
+    {
+        var folders = Open();
+        var a = _folder["F", "Music", "a.mp3"];
+        var c = _folder["F", "Music", "c.mp3"];
+
+        var first = folders.CreateFrom("Crate: Disco", [c, a, c]);
+        var second = folders.CreateFrom("Crate: Disco", [a]);
+
+        Assert.Equal("Crate- Disco", first.Name);
+        Assert.Equal(new[] { c, a }, first.Paths);
+        Assert.Equal("Crate- Disco (2)", second.Name);
+        Assert.Null(first.Drive);
+        Assert.Equal(new[] { c, a }, Open().All.Single(folder => folder.Name == "Crate- Disco").Paths);
+    }
 }
