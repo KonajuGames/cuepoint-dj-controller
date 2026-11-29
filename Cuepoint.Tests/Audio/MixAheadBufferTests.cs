@@ -35,7 +35,7 @@ public class MixAheadBufferTests
     }
 
     [Fact]
-    public void A_writer_and_a_reader_at_once_lose_and_reorder_nothing()
+    public async Task A_writer_and_a_reader_at_once_lose_and_reorder_nothing()
     {
         const int TOTAL = 200_000;
         var buffer = new MixAheadBuffer(1000);
@@ -60,6 +60,6 @@ public class MixAheadBufferTests
             for (var i = 0; i < count; i++)
                 Assert.Equal(expected++, output[i]);
         }
-        writer.Wait();
+        await writer;
     }
 }

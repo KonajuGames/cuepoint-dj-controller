@@ -183,7 +183,7 @@ sealed partial class MidiClockOutput : IDisposable
         }
         finally
         {
-            if (fine)
+            if (fine && OperatingSystem.IsWindows())
                 timeEndPeriod(1);
         }
     }

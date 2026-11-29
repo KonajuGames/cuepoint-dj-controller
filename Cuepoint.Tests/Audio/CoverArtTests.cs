@@ -11,10 +11,10 @@ public class CoverArtTests
     [Fact]
     public void A_cover_is_scaled_down_to_fit_keeping_its_shape_but_never_up()
     {
-        Assert.Equal((80, 80), CoverArt.Fit(600, 600, 80));
-        Assert.Equal((80, 45), CoverArt.Fit(1280, 720, 80));
-        Assert.Equal((40, 80), CoverArt.Fit(300, 600, 80));
-        Assert.Equal((50, 30), CoverArt.Fit(50, 30, 80));
+        Assert.Equal((80, 80), CoverPicture.Fit(600, 600, 80));
+        Assert.Equal((80, 45), CoverPicture.Fit(1280, 720, 80));
+        Assert.Equal((40, 80), CoverPicture.Fit(300, 600, 80));
+        Assert.Equal((50, 30), CoverPicture.Fit(50, 30, 80));
     }
 
     /// <summary>

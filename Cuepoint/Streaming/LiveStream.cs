@@ -381,16 +381,16 @@ sealed unsafe class LiveStream : IDisposable
     internal static int? ListenersIn(string json, string mount)
     {
         using var document = JsonDocument.Parse(json);
-        if (!document.RootElement.TryGetProperty("icestats", out var stats) || !stats.TryGetProperty("source", out var sources))
+        if (!document.RootElement.TryGetProperty("icestats"u8, out var stats) || !stats.TryGetProperty("source"u8, out var sources))
             return null;
         IEnumerable<JsonElement> all = sources.ValueKind == JsonValueKind.Array ? sources.EnumerateArray().ToList() : [sources];
         foreach (var source in all)
         {
             if (source.ValueKind == JsonValueKind.Object
-                && source.TryGetProperty("listenurl", out var url)
+                && source.TryGetProperty("listenurl"u8, out var url)
                 && url.GetString() is { } address
                 && address.EndsWith(mount, StringComparison.OrdinalIgnoreCase)
-                && source.TryGetProperty("listeners", out var listeners)
+                && source.TryGetProperty("listeners"u8, out var listeners)
                 && listeners.TryGetInt32(out var count))
                 return count;
         }

@@ -7,7 +7,20 @@ namespace Cuepoint.Audio;
 /// A song's cover picture, small, as rows of sRGB RGBA pixels from the top (alpha not premultiplied), ready to hand to
 /// the renderer.
 /// </summary>
-sealed record CoverPicture(int Width, int Height, byte[] Rgba);
+sealed record CoverPicture(int Width, int Height, byte[] Rgba)
+{
+    /// <summary>
+    /// A picture's size scaled down, if it's bigger, to fit a square <paramref name="size"/> pixels a side, keeping
+    /// its shape.
+    /// </summary>
+    internal static (int Width, int Height) Fit(int width, int height, int size)
+    {
+        if (width <= size && height <= size)
+            return (width, height);
+        var scale = (double)size / Math.Max(width, height);
+        return (Math.Max(1, (int)Math.Round(width * scale)), Math.Max(1, (int)Math.Round(height * scale)));
+    }
+}
 
 /// <summary>
 /// A song's cover as it's kept in its tags: a JPEG or PNG file, its MIME type, and its size and bits per pixel as its
@@ -361,7 +374,7 @@ static unsafe class CoverArt
             if (frame.GetSize(out var width, out var height) < 0 || width == 0 || height == 0)
                 return null;
 
-            var (fitWidth, fitHeight) = Fit((int)width, (int)height, size);
+            var (fitWidth, fitHeight) = CoverPicture.Fit((int)width, (int)height, size);
             var picture = frame;
             if (fitWidth != width || fitHeight != height)
             {
@@ -390,17 +403,5 @@ static unsafe class CoverArt
             for (var i = made.Count - 1; i >= 0; i--)
                 Marshal.ReleaseComObject(made[i]);
         }
-    }
-
-    /// <summary>
-    /// A picture's size scaled down, if it's bigger, to fit a square <paramref name="size"/> pixels a side, keeping
-    /// its shape.
-    /// </summary>
-    internal static (int Width, int Height) Fit(int width, int height, int size)
-    {
-        if (width <= size && height <= size)
-            return (width, height);
-        var scale = (double)size / Math.Max(width, height);
-        return (Math.Max(1, (int)Math.Round(width * scale)), Math.Max(1, (int)Math.Round(height * scale)));
     }
 }
