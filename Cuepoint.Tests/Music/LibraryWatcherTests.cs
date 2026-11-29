@@ -12,9 +12,10 @@ public class LibraryWatcherTests : IDisposable
     public void Dispose() => _folder.Dispose();
 
     /// <summary>
-    /// Whether the watcher says something's changed within a few seconds, as Windows takes a moment to say.
+    /// Whether the watcher says something's changed within <paramref name="seconds"/>, as Windows takes a moment to
+    /// say; to check nothing's changed, give a short time, as waiting the whole limit would hold the test up.
     /// </summary>
-    static bool ChangesWithin(LibraryWatcher watcher, double seconds = 3)
+    static bool ChangesWithin(LibraryWatcher watcher, double seconds = Waiting.Limit)
     {
         var watch = Stopwatch.StartNew();
         while (watch.Elapsed.TotalSeconds < seconds)

@@ -27,7 +27,7 @@ public sealed class BackgroundLoadingTests : IDisposable
     void Pump(Func<bool> until)
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        while (!until() && watch.Elapsed.TotalSeconds < 5)
+        while (!until() && watch.Elapsed.TotalSeconds < Waiting.Limit)
         {
             _library.Background.Apply();
             Thread.Sleep(5);
@@ -45,7 +45,7 @@ public sealed class BackgroundLoadingTests : IDisposable
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var problems = 0;
 
-        while (work.IsBusy && watch.Elapsed.TotalSeconds < 5)
+        while (work.IsBusy && watch.Elapsed.TotalSeconds < Waiting.Limit)
         {
             try
             {
@@ -113,7 +113,7 @@ public sealed class BackgroundLoadingTests : IDisposable
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         error = null;
-        while (watch.Elapsed.TotalSeconds < 5)
+        while (watch.Elapsed.TotalSeconds < Waiting.Limit)
         {
             if (database.FinishSave(out error))
                 return true;
