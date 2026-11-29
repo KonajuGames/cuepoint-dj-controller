@@ -650,7 +650,7 @@ sealed class DeckPanel : Panel
                 if (stems is not null && mode != PadMode.Stems)
                     stems.Active = false;
                 if (mode == PadMode.Stems && stems is not null)
-                    stems.Active = true;
+                    stems.TurnOn();
                 else if (mode == PadMode.Roll && roll is not null)
                     roll.Active = true;
                 else if (mode == PadMode.Jump && jump is not null)

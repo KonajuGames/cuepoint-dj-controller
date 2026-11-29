@@ -39,20 +39,22 @@ sealed class DjEdits(StemSeparator separator)
 
     /// <summary>
     /// Why a DJ edit of <paramref name="song"/> can't be made, or null if it can: it isn't analysed, it's an edit or
-    /// extended mix already, it's being made already, or there's no model to separate it with and its stems aren't on
-    /// disk.
+    /// extended mix already, it's being made already, or there's no model to separate it with, nor any way to download
+    /// it, and its stems aren't on disk. One that needs the model downloaded can be made, waiting for it: see
+    /// <see cref="NeedsDownload"/>.
     /// </summary>
     public string? WhyNot(Song song) =>
         song.Analysis is null ? "once it's analysed"
         : DjEdit.LooksLikeEdit(song.Title, song.Path) ? "it's an edit or extended mix already"
         : IsMaking(song) ? "it's being made"
-        : !separator.HasModel && !separator.HasStems(song.Path) ? (separator.Download switch
-        {
-            null => "needs the stem model",
-            { Downloading: true } => "once the stem model's downloaded",
-            _ => "needs the stem model: turn a deck's STEMS on to download it",
-        })
+        : !separator.HasModel && separator.Download is null && !separator.HasStems(song.Path) ? "needs the stem model"
         : null;
+
+    /// <summary>
+    /// Whether the stem model has to be downloaded to make a DJ edit of <paramref name="song"/>, which is asked first:
+    /// its stems aren't on disk, and the model isn't there or being downloaded.
+    /// </summary>
+    public bool NeedsDownload(Song song) => separator.MustDownload && !separator.HasStems(song.Path);
 
     public bool IsMaking(Song song) => _job?.Song == song || _waiting.Any(job => job.Song == song);
 
@@ -83,6 +85,8 @@ sealed class DjEdits(StemSeparator separator)
     public string? Status =>
         _job is not { } job ? null
         : job.Stems is { Separating: true, Done: false } stems ? $"Making a DJ edit of {job.Song.Title}: separating its stems, {stems.Progress * 100:0}%"
+        : job.Stems is null && !separator.HasModel && separator.Download is { Downloading: true } download
+            ? $"Making a DJ edit of {job.Song.Title}: downloading the stem model, {download.Progress * 100:0}%"
         : $"Making a DJ edit of {job.Song.Title}...";
 
     /// <summary>
@@ -126,6 +130,14 @@ sealed class DjEdits(StemSeparator separator)
             if (job.Stems is not null)
                 return null;
 
+            // Its stems aren't on disk and the model's being downloaded to separate it with: it waits for it.
+            if (!separator.HasModel && separator.Download is { } download && !separator.HasStems(job.Song.Path))
+            {
+                if (download.Downloading)
+                    return null;
+                if (download.Failed is { } failed)
+                    throw new InvalidOperationException($"couldn't download the stem model: {failed.Message.TrimEnd('.')}", failed);
+            }
             if (job.Decoding is { IsCompleted: true } decoding)
             {
                 job.HadStems = separator.HasStems(job.Song.Path);

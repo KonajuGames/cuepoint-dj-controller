@@ -1467,6 +1467,22 @@ static int Run(ScreenshotTool.Request? capture)
     var details = new DetailsDialog(ui, fonts.Body, fonts.Bold, fonts.Heading);
     var properties = new PropertiesDialog(ui, fonts.Body, fonts.Bold, fonts.Heading);
     var confirmation = new ConfirmDialog(ui, fonts.Body, fonts.Bold, fonts.Heading);
+    // The stem model isn't downloaded until it's been asked for: the first time a deck's STEMS is turned on, or a DJ
+    // edit made, that needs it.
+    separator.AskToDownload = then =>
+        confirmation.Show(
+            "Download the stem model?",
+            $"Separating songs into their vocals, drums, bass and instruments needs Demucs's stem model, {StemModelDownload.MODEL_SIZE / 1e6:0} MB. It's downloaded once, from Cuepoint's releases on GitHub, and kept in {Path.GetDirectoryName(separator.ModelPath)}.",
+            "Download",
+            () =>
+            {
+                separator.Download?.ForgetFailure();
+                separator.Download?.Start();
+                then();
+            },
+            "Not now",
+            () => { }
+        );
     // How to make a DJ edit, its dropdowns opening in the menu drawn over it.
     var djEditDialog = new DjEditDialog(ui, fonts.Body, fonts.Bold, fonts.Heading) { Menu = menu };
 
@@ -3298,7 +3314,13 @@ static int Run(ScreenshotTool.Request? capture)
                     : djEdits.WhyNot(songs[0]) is { } noEdit ? $"Make a DJ edit ({noEdit})"
                     : DjEdits.HasEdit(songs[0]) ? "Remake the DJ edit..."
                     : "Make a DJ edit...",
-                    () => MakeDjEdit(songs[0]),
+                    () =>
+                    {
+                        if (djEdits.NeedsDownload(songs[0]) && separator.AskToDownload is { } ask)
+                            ask(() => MakeDjEdit(songs[0]));
+                        else
+                            MakeDjEdit(songs[0]);
+                    },
                     Enabled: songs.Count == 1 && djEdits.WhyNot(songs[0]) is null
                 ),
                 // The songs chosen, analysed again from scratch: after a file's been edited, say, or to try a bad grid
@@ -3457,7 +3479,7 @@ static int Run(ScreenshotTool.Request? capture)
             screen.Log($"Can't make a DJ edit of {song.Title}: {why}");
         else
             screen.Log(
-                $"{(replace ? "Making the DJ edit" : "Making a DJ edit")} of {song.Title}{(separator.HasStems(song.Path) ? "..." : ", once it's separated into its stems...")}"
+                $"{(replace ? "Making the DJ edit" : "Making a DJ edit")} of {song.Title}{(separator.HasStems(song.Path) ? "..." : separator.HasModel ? ", once it's separated into its stems..." : ", once the stem model's downloaded and it's separated into its stems...")}"
             );
     }
 

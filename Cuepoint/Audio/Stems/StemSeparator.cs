@@ -50,6 +50,19 @@ sealed class StemSeparator(StemCache cache, string modelPath, StemModelDownload?
     public StemModelDownload? Download { get; } = download;
 
     /// <summary>
+    /// Whether the model has to be downloaded before anything can be separated: it isn't there, it can be fetched, and
+    /// it isn't being fetched already.
+    /// </summary>
+    public bool MustDownload => !HasModel && Download is { Downloading: false };
+
+    /// <summary>
+    /// Asks whether to download the model, starting the download and then calling the action given if the answer's
+    /// yes; nothing happens if it's no. While it's null (in tests), nothing's asked: the model's downloaded when it's
+    /// first wanted.
+    /// </summary>
+    public Action<Action>? AskToDownload { get; set; }
+
+    /// <summary>
     /// Whether the song at <paramref name="path"/> has been separated already, its stems kept on disk.
     /// </summary>
     public bool HasStems(string path) => cache.Has(path);

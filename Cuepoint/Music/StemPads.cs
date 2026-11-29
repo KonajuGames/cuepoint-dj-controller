@@ -52,6 +52,19 @@ sealed class StemPads(Deck deck, StemSeparator separator, GridEditor? grid = nul
     }
 
     /// <summary>
+    /// Turns STEMS on, first asking to download the stem model if it has to be downloaded for it: that is, unless the
+    /// loaded song's stems are on disk already. Stays as it was if the answer's no.
+    /// </summary>
+    public void TurnOn()
+    {
+        var onDisk = Deck.HasStems || Deck.FilePath is { } path && Separator.HasStems(path);
+        if (!onDisk && Separator.MustDownload && Separator.AskToDownload is { } ask)
+            ask(() => Active = true);
+        else
+            Active = true;
+    }
+
+    /// <summary>
     /// The stems' short names, for the pads, in <see cref="Stem"/> order.
     /// </summary>
     public static readonly IReadOnlyList<string> Labels = ["VOX", "DRUM", "BASS", "INST"];
