@@ -18,23 +18,28 @@ public class VirtualDjTests : IDisposable
         return path;
     }
 
+    /// <summary>
+    /// A song's file on this computer: under C:\ on Windows, under / elsewhere.
+    /// </summary>
+    static string Song(params string[] parts) => Path.Combine([OperatingSystem.IsWindows() ? @"C:\" : "/", .. parts]);
+
     static string Folder(params string[] paths) =>
         $"""<?xml version="1.0" encoding="UTF-8"?><VirtualFolder noDuplicates="yes">{string.Concat(paths.Select(path => $"<song path=\"{path}\" size=\"1\"/>"))}</VirtualFolder>""";
 
     [Fact]
     public void A_virtual_folder_lists_its_songs_in_order()
     {
-        var path = Write(Folder(@"C:\Music\b.mp3", @"C:\Music\a.mp3"), "Warm up.vdjfolder");
+        var path = Write(Folder(Song("Music", "b.mp3"), Song("Music", "a.mp3")), "Warm up.vdjfolder");
 
-        Assert.Equal(new[] { @"C:\Music\b.mp3", @"C:\Music\a.mp3" }, VirtualDj.LoadList(path, null));
+        Assert.Equal(new[] { Song("Music", "b.mp3"), Song("Music", "a.mp3") }, VirtualDj.LoadList(path, null));
     }
 
     [Fact]
     public void Songs_are_put_in_idx_order_when_every_one_has_one()
     {
-        var path = Write("""<VirtualFolder><song path="C:\b.mp3" idx="1"/><song path="C:\a.mp3" idx="0"/></VirtualFolder>""", "Set.vdjfolder");
+        var path = Write($"""<VirtualFolder><song path="{Song("b.mp3")}" idx="1"/><song path="{Song("a.mp3")}" idx="0"/></VirtualFolder>""", "Set.vdjfolder");
 
-        Assert.Equal(new[] { @"C:\a.mp3", @"C:\b.mp3" }, VirtualDj.LoadList(path, null));
+        Assert.Equal(new[] { Song("a.mp3"), Song("b.mp3") }, VirtualDj.LoadList(path, null));
     }
 
     [Fact]
@@ -47,8 +52,8 @@ public class VirtualDjTests : IDisposable
     [Fact]
     public void Lists_come_in_their_folders_and_empty_folders_are_left_out()
     {
-        Write(Folder(@"C:\a.mp3"), "MyLists", "Gigs", "Friday.vdjfolder");
-        Write(Folder(@"C:\b.mp3"), "MyLists", "Warm up.vdjfolder");
+        Write(Folder(Song("a.mp3")), "MyLists", "Gigs", "Friday.vdjfolder");
+        Write(Folder(Song("b.mp3")), "MyLists", "Warm up.vdjfolder");
         Write("""<FilterFolder filter="bpm > 120"/>""", "MyLists", "Filters", "Fast.vdjfolder");
 
         var lists = VirtualDj.LoadLists(_folder["MyLists"], null);
@@ -56,7 +61,7 @@ public class VirtualDjTests : IDisposable
         Assert.Equal(new[] { "Gigs", "Warm up" }, lists.Select(list => list.Name));
         Assert.True(lists[0].IsFolder);
         Assert.Equal("Friday", Assert.Single(lists[0].Children).Name);
-        Assert.Equal(new[] { @"C:\b.mp3" }, lists[1].Paths);
+        Assert.Equal(new[] { Song("b.mp3") }, lists[1].Paths);
     }
 
     [Theory]
@@ -71,6 +76,17 @@ public class VirtualDjTests : IDisposable
     public void Paths_on_Windows(string written, string? drive, string? expected) => Assert.Equal(expected, VirtualDj.ToPath(written, drive, windows: true));
 
     [Theory]
+    [InlineData("/Users/dj/Music/a.mp3", null, "/Users/dj/Music/a.mp3")]
+    [InlineData(@"C:\Music\a.mp3", null, null)]
+    [InlineData("Music/a.mp3", null, null)]
+    // On a drive, a path written on Windows, with whatever letter it had then or none, or one written here.
+    [InlineData(@"E:\Sets\a.mp3", "/Volumes/USB", "/Volumes/USB/Sets/a.mp3")]
+    [InlineData(@"\Sets\a.mp3", "/Volumes/USB/", "/Volumes/USB/Sets/a.mp3")]
+    [InlineData("Sets/a.mp3", "/Volumes/USB", "/Volumes/USB/Sets/a.mp3")]
+    [InlineData(@"\\nas\music\a.mp3", "/Volumes/USB", null)]
+    public void Paths_elsewhere(string written, string? drive, string? expected) => Assert.Equal(expected, VirtualDj.ToPath(written, drive, windows: false));
+
+    [Theory]
     [InlineData("#FF0000", 0xFF0000u)]
     [InlineData("#8000FF00", 0x00FF00u)]
     [InlineData("-16776961", 0x0000FFu)]
@@ -83,11 +99,12 @@ public class VirtualDjTests : IDisposable
     [Fact]
     public void A_database_gives_each_song_its_hot_cues_with_their_names_and_colours()
     {
+        var (a, b) = (Song("Music", "a.mp3"), Song("Music", "b.mp3"));
         var path = Write(
-            """
+            $"""
             <?xml version="1.0" encoding="UTF-8"?>
             <VirtualDJ_Database Version="8.5">
-             <Song FilePath="C:\Music\a.mp3" FileSize="1">
+             <Song FilePath="{a}" FileSize="1">
               <Tags Author="A" Title="One"/>
               <Poi Pos="0.5" Type="beatgrid"/>
               <Poi Name="Drop" Pos="64.5" Num="1" Type="cue" Color="#FF28E214"/>
@@ -95,8 +112,8 @@ public class VirtualDjTests : IDisposable
               <Poi Pos="12" Num="9" Type="cue"/>
               <Poi Pos="30" Type="automix" Point="realStart"/>
              </Song>
-             <Song FilePath="C:\Music\b.mp3"><Poi Pos="5" Num="2"/></Song>
-             <Song FilePath="C:\Music\c.mp3"><Poi Pos="5" Type="beatgrid"/></Song>
+             <Song FilePath="{b}"><Poi Pos="5" Num="2"/></Song>
+             <Song FilePath="{Song("Music", "c.mp3")}"><Poi Pos="5" Type="beatgrid"/></Song>
             </VirtualDJ_Database>
             """,
             "database.xml"
@@ -104,15 +121,15 @@ public class VirtualDjTests : IDisposable
 
         var cues = VirtualDj.LoadDatabase(path, null)!;
 
-        Assert.Equal(new[] { @"C:\Music\a.mp3", @"C:\Music\b.mp3" }, cues.Hotcues.Keys.Order());
-        var a = cues.Hotcues[@"C:\Music\a.mp3"];
-        Assert.Equal(TimeSpan.FromSeconds(64.5), a[0]);
-        Assert.Equal(TimeSpan.FromSeconds(96.125), a[3]);
-        Assert.Equal(2, a.Count(cue => cue is not null));
-        Assert.Equal(new HotcueDetail(64.5, "Drop", 0x28E214, null), cues.HotcueDetails[@"C:\Music\a.mp3"][0]);
+        Assert.Equal(new[] { a, b }, cues.Hotcues.Keys.Order());
+        var first = cues.Hotcues[a];
+        Assert.Equal(TimeSpan.FromSeconds(64.5), first[0]);
+        Assert.Equal(TimeSpan.FromSeconds(96.125), first[3]);
+        Assert.Equal(2, first.Count(cue => cue is not null));
+        Assert.Equal(new HotcueDetail(64.5, "Drop", 0x28E214, null), cues.HotcueDetails[a][0]);
         // Older versions wrote cues without a Type.
-        Assert.Equal(TimeSpan.FromSeconds(5), cues.Hotcues[@"C:\Music\b.mp3"][1]);
-        Assert.False(cues.HotcueDetails.ContainsKey(@"C:\Music\b.mp3"));
+        Assert.Equal(TimeSpan.FromSeconds(5), cues.Hotcues[b][1]);
+        Assert.False(cues.HotcueDetails.ContainsKey(b));
     }
 
     [Fact]
@@ -125,7 +142,7 @@ public class VirtualDjTests : IDisposable
     [Fact]
     public void Its_home_and_each_drive_with_a_VirtualDJ_folder_are_found()
     {
-        Write(Folder(@"C:\a.mp3"), "Home", "MyLists", "Warm up.vdjfolder");
+        Write(Folder(Song("a.mp3")), "Home", "MyLists", "Warm up.vdjfolder");
         Write(Folder(@"X:\Sets\b.mp3"), "Drive", "VirtualDJ", "MyLists", "Gig.vdjfolder");
         // A drive with an empty VirtualDJ folder has nothing to show.
         Directory.CreateDirectory(_folder["Empty", "VirtualDJ"]);

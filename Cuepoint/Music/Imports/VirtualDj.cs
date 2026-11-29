@@ -229,7 +229,17 @@ static class VirtualDj
         if (string.IsNullOrWhiteSpace(path))
             return null;
         if (!windows)
-            return path.StartsWith('/') ? path : driveRoot is null ? null : Path.Combine(driveRoot, path);
+        {
+            if (path.StartsWith('/'))
+                return path;
+            // On a drive, a path written on Windows, with its letter or none, is on the drive as it is now.
+            if (driveRoot is null || path.StartsWith(@"\\"))
+                return null;
+            var relative = path.Replace('\\', '/');
+            if (relative.Length >= 2 && relative[1] == ':')
+                relative = relative[2..];
+            return driveRoot.TrimEnd('/') + "/" + relative.TrimStart('/');
+        }
 
         path = path.Replace('/', '\\');
         var hasLetter = path.Length >= 3 && path[1] == ':' && path[2] == '\\';
