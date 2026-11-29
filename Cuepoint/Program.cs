@@ -3236,6 +3236,17 @@ static int Run(ScreenshotTool.Request? capture)
         );
     }
 
+    // Songs taken out of a virtual folder, leaving their files alone; Ctrl + Z puts them back.
+    void RemoveFromVirtualFolder(VirtualFolder folder, IReadOnlyList<Song> songs)
+    {
+        var before = folder.Paths.ToList();
+        var error = virtualFolders.Remove(folder, songs);
+        var what = songs.Count == 1 ? songs[0].Title : $"{songs.Count} songs";
+        if (error is null)
+            edits.RecordLibrary($"taking {what} out of {folder.Name}", () => virtualFolders.Restore(folder, before));
+        screen.Log(error is not null ? $"Couldn't save {folder.Name}: {error}" : $"Took {what} out of {folder.Name}; {GlfwUiInput.CtrlName} + Z puts it back");
+    }
+
     // A menu for songs in the list, acting on the selection.
     browser.SongsSecondaryClicked += (songs, at) =>
     {
@@ -3340,6 +3351,15 @@ static int Run(ScreenshotTool.Request? capture)
                     },
                     Enabled: played.Count > 0
                 ),
+                .. browser.Source?.Folder is { } folder
+                    ? [
+                        new MenuItem(
+                            songs.Count > 1 ? $"Remove {songs.Count} songs from {folder.Name}" : $"Remove from {folder.Name}",
+                            () => RemoveFromVirtualFolder(folder, songs),
+                            Enabled: songs.Count > 0
+                        ),
+                    ]
+                    : Array.Empty<MenuItem>(),
                 new MenuItem(
                     songs.Count > 1 ? $"Delete {songs.Count} songs..." : "Delete...",
                     () => DeleteSongs(songs),
@@ -3557,15 +3577,8 @@ static int Run(ScreenshotTool.Request? capture)
     browser.AnalyseAllCancelled += left => screen.Log($"Stopped analysing all; {left} {(left == 1 ? "song was" : "songs were")} left unanalysed");
 
     // Taking songs out of a virtual folder, or putting them in another order, can be undone with Ctrl + Z.
-    browser.RemoveRequested += (folder, songs) =>
-    {
-        var before = folder.Paths.ToList();
-        var error = virtualFolders.Remove(folder, songs);
-        var what = songs.Count == 1 ? songs[0].Title : $"{songs.Count} songs";
-        if (error is null)
-            edits.RecordLibrary($"taking {what} out of {folder.Name}", () => virtualFolders.Restore(folder, before));
-        screen.Log(error is not null ? $"Couldn't save {folder.Name}: {error}" : $"Took {what} out of {folder.Name}; {GlfwUiInput.CtrlName} + Z puts it back");
-    };
+    // From the Delete key or the song menu.
+    browser.RemoveRequested += RemoveFromVirtualFolder;
     browser.MoveRequested += (folder, songs, before) =>
     {
         var order = folder.Paths.ToList();
