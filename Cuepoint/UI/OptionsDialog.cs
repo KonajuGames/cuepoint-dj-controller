@@ -695,7 +695,7 @@ sealed class OptionsDialog : Panel
             new Checkbox(body, "While nothing's playing")
             {
                 Checked = true,
-                Tooltip = "Songs in the list you're looking at, then the music library, are analysed one at a time while no deck is playing, so finding them by tempo or key works without scrolling to them first",
+                Tooltip = "Songs in the list you're looking at, then the music library, are analysed four at a time while no deck is playing, so finding them by tempo or key works without scrolling to them first",
             }
         );
 

@@ -62,7 +62,7 @@ Each song is analysed in the background as it comes into view in the list. The a
 
 **Tempo range:** tempos are found from 80 to 160 BPM, and **Tempo range** in the options shows them in another octave instead, from 60–120 to 100–200: 88–176 reads drum & bass at 174 rather than 87, and 70–140 hip-hop at 90 rather than 180. A tempo outside the range is doubled or halved into it, beat grid and all, as the song's looked up, so nothing's analysed again and changing it shows every song afresh straight away. A beat grid fixed by hand, or brought in from Rekordbox or Serato, is left as it is.
 
-**Analysing when idle:** while no deck is playing, songs not analysed yet are done one at a time, those in the list you're looking at first and then the music library, so finding them by tempo or key doesn't wait for them to be scrolled to. It can be turned off in the options.
+**Analysing when idle:** while no deck is playing, songs not analysed yet are done four at a time, those in the list you're looking at first and then the music library, so finding them by tempo or key doesn't wait for them to be scrolled to. It can be turned off in the options.
 
 **Analysing a whole list:** right-click a song and choose **Analyse All** to queue every song in the list that isn't analysed yet. A bar above the list shows how far it's got, and the cross beside it stops it. Songs scrolled into view still go first.
 

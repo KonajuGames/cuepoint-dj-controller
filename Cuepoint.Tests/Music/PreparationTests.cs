@@ -68,27 +68,41 @@ public sealed class PreparationTests : IDisposable
     }
 
     [Fact]
-    public void Idle_analysis_asks_for_one_song_at_a_time()
+    public void Idle_analysis_asks_for_as_many_songs_as_there_are_workers_free()
     {
-        var songs = new[] { Song(_folder["a.mp3"]), Song(_folder["b.mp3"]) };
+        var songs = new[] { Song(_folder["a.mp3"]), Song(_folder["b.mp3"]), Song(_folder["c.mp3"]), Song(_folder["d.mp3"]) };
         _database.Set(songs[0], Analysed());
         using var analyser = Analyser();
 
-        Assert.Equal(songs[1], analyser.RequestIdle(songs));
-        Assert.Equal(1, analyser.QueuedCount);
-        Assert.Null(analyser.RequestIdle(songs));
-        Assert.Equal(1, analyser.QueuedCount);
+        Assert.Equal([songs[1], songs[2]], analyser.RequestIdle(songs, atOnce: 2));
+        Assert.Equal(2, analyser.QueuedCount);
+        Assert.Empty(analyser.RequestIdle(songs, atOnce: 2));
+        Assert.Equal([songs[3]], analyser.RequestIdle(songs, atOnce: 3));
+        Assert.Equal(3, analyser.QueuedCount);
     }
 
     [Fact]
     public void Once_everything_s_analysed_idle_analysis_works_out_the_energy_of_songs_without_it()
     {
-        var songs = new[] { Song(_folder["a.mp3"]), Song(_folder["b.mp3"]) };
+        var songs = new[] { Song(_folder["a.mp3"]), Song(_folder["b.mp3"]), Song(_folder["c.mp3"]) };
         _database.Set(songs[0], Analysed() with { Energy = 6 });
         _database.Set(songs[1], Analysed());
+        _database.Set(songs[2], Analysed());
         using var analyser = Analyser();
 
-        Assert.Equal(songs[1], analyser.RequestIdle(songs));
+        Assert.Equal([songs[1], songs[2]], analyser.RequestIdle(songs, atOnce: 4));
+        Assert.Equal(2, analyser.QueuedCount);
+    }
+
+    [Fact]
+    public void Energy_waits_while_any_song_is_still_unanalysed()
+    {
+        var songs = new[] { Song(_folder["a.mp3"]), Song(_folder["b.mp3"]) };
+        _database.Set(songs[0], Analysed());
+        using var analyser = Analyser();
+
+        Assert.Equal([songs[1]], analyser.RequestIdle(songs, atOnce: 2));
+        Assert.Empty(analyser.RequestIdle(songs, atOnce: 2));
         Assert.Equal(1, analyser.QueuedCount);
     }
 
@@ -99,7 +113,7 @@ public sealed class PreparationTests : IDisposable
         _database.SetFailed(song, "Not audio");
         using var analyser = Analyser();
 
-        Assert.Null(analyser.RequestIdle([song]));
+        Assert.Empty(analyser.RequestIdle([song], atOnce: 1));
     }
 
     [Fact]

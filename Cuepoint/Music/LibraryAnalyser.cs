@@ -129,16 +129,20 @@ sealed class LibraryAnalyser : IDisposable
     public void Request(Song song) => Request([song]);
 
     /// <summary>
-    /// With nothing being analysed or waiting, asks for the first of <paramref name="songs"/> that needs it, for one
-    /// song at a time to be done while nothing else is going on. Returns the song, if there was one. Once none is
-    /// left unanalysed, the first analysed before energy was worked out is analysed again for it, keeping a grid
+    /// Keeps every worker busy while nothing else is going on: asks for as many of the first of
+    /// <paramref name="songs"/> that need it as there are workers free, <paramref name="atOnce"/> at most being
+    /// analysed or waiting, which is the number of workers unless given. Returns the songs asked for. Once none is
+    /// left unanalysed, the first analysed before energy was worked out are analysed again for it, keeping a grid
     /// fixed by hand.
     /// </summary>
-    public Song? RequestIdle(IEnumerable<Song> songs)
+    public IReadOnlyList<Song> RequestIdle(IEnumerable<Song> songs, int? atOnce = null)
     {
-        if (ActiveCount > 0 || QueuedCount > 0)
-            return null;
-        Song? withoutEnergy = null;
+        var free = (atOnce ?? _workers.Length) - ActiveCount - QueuedCount;
+        if (free <= 0)
+            return [];
+        var unanalysed = new List<Song>();
+        var withoutEnergy = new List<Song>();
+        var anyUnanalysed = false;
         foreach (var song in songs)
         {
             lock (_lock)
@@ -146,15 +150,27 @@ sealed class LibraryAnalyser : IDisposable
             if (song.AnalysisError is not null)
                 continue;
             if (song.Analysis is null)
+                anyUnanalysed = true;
+            // Waiting or being analysed already, from an earlier call or the list on screen.
+            if (_requested.Contains(song) || _active.ContainsKey(song))
+                continue;
+            if (song.Analysis is null)
             {
-                Request(song);
-                return song;
+                unanalysed.Add(song);
+                if (unanalysed.Count == free)
+                    break;
             }
-            if (song.Analysis.Energy is null)
-                withoutEnergy ??= song;
+            else if (song.Analysis.Energy is null && withoutEnergy.Count < free)
+                withoutEnergy.Add(song);
         }
-        if (withoutEnergy is not null)
-            Reanalyse([withoutEnergy]);
+        if (unanalysed.Count > 0)
+        {
+            Request(unanalysed);
+            return unanalysed;
+        }
+        if (anyUnanalysed || withoutEnergy.Count == 0)
+            return [];
+        Reanalyse(withoutEnergy);
         return withoutEnergy;
     }
 
