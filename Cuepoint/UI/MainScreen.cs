@@ -358,7 +358,7 @@ sealed class MainScreen : Panel
                 "Local drives" => (icons.Drive, Theme.Muted),
                 "Lists" => (icons.List, Theme.Muted),
                 // Other DJ software's, and the collections and folders in them.
-                _ when Top(node).Name is "Rekordbox" or "Serato" => (icons.Playlist, Theme.Muted),
+                _ when Top(node).Name is "Rekordbox" or "Serato" or "VirtualDJ" => (icons.Playlist, Theme.Muted),
                 _ => (icons.Filter, Theme.Muted),
             },
             _ => null,

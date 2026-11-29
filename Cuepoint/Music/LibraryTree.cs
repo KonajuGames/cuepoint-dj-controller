@@ -45,7 +45,7 @@ enum LibraryNodeKind
     Filter,
 
     /// <summary>
-    /// A playlist from other DJ software, a Rekordbox playlist or a Serato crate: its songs, in its order, those whose
+    /// A playlist from other DJ software, a Rekordbox playlist, a Serato crate or a VirtualDJ virtual folder: its songs, in its order, those whose
     /// files are here.
     /// </summary>
     Imported,
@@ -473,8 +473,8 @@ static class LibraryTree
     }
 
     /// <summary>
-    /// A "Rekordbox" node, with each collection under it and its playlists under that, and a "Serato" node, with its
-    /// crates, for each that has anything.
+    /// A "Rekordbox" node, with each collection under it and its playlists under that, a "Serato" node, with its
+    /// crates, and a "VirtualDJ" node, with its virtual folders, for each that has anything.
     /// </summary>
     public static IEnumerable<LibraryNode> ImportedNodes(MusicLibrary library, ImportedLibraries? imports)
     {
@@ -497,7 +497,34 @@ static class LibraryTree
                         : drives.Select(drive => new LibraryNode(drive.Drive, LibraryNodeKind.Group, children: () => CrateNodes(library, drive.Crates, [])))
             );
         }
+
+        // Only those with virtual folders: one with only hot cues has nothing to list.
+        var homes = imports.VirtualDj.Where(home => home.Lists.Count > 0).ToList();
+        if (homes.Count > 0)
+        {
+            // The virtual folders straight under "VirtualDJ", or under each drive's name if there's more than one
+            // VirtualDJ folder's; two on one drive (its home in two places) are told apart by their folders.
+            string Name(VirtualDjHome home) =>
+                homes.Count(other => other.Drive == home.Drive) > 1 ? $"{home.Drive} ({home.Folder})" : home.Drive;
+            yield return new(
+                "VirtualDJ",
+                LibraryNodeKind.Group,
+                children: () =>
+                    homes.Count == 1
+                        ? homes[0].Lists.Select(list => VirtualDjNode(library, list))
+                        : homes.Select(home => new LibraryNode(Name(home), LibraryNodeKind.Group, children: () => home.Lists.Select(list => VirtualDjNode(library, list))))
+            );
+        }
     }
+
+    static LibraryNode VirtualDjNode(MusicLibrary library, VirtualDjList list) =>
+        list.IsFolder
+            ? new(list.Name, LibraryNodeKind.Group, children: () => list.Children.Select(child => VirtualDjNode(library, child)))
+            : new(list.Name, LibraryNodeKind.Imported, () => SongsAt(library, list.Paths))
+            {
+                SongPaths = () => list.Paths,
+                LoadSongs = done => library.LoadSongsAt(list.Paths, done),
+            };
 
     /// <summary>
     /// The "Rekordbox" node, with each collection under it as it is when it's opened (or refreshed, after one's

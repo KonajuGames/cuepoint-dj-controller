@@ -280,8 +280,8 @@ static int Run(ScreenshotTool.Request? capture)
     if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS())
         virtualFolders.RemoveFile = WindowsShell.MoveToRecycleBin;
 
-    // Other DJ software's playlists and hot cues: Rekordbox collections exported as XML, and Serato's crates. Each
-    // collection's hot cues, memory cues and beat grids come into the library once (and again when it's exported
+    // Other DJ software's playlists and hot cues: Rekordbox collections exported as XML, Serato's crates, and
+    // VirtualDJ's virtual folders and the hot cues in its database. Each collection's (and database's) hot cues, memory cues and beat grids come into the library once (and again when it's exported
     // afresh), each for songs with none of their own here; a record of what's come in keeps what's cleared here from
     // coming back.
     // They're looked for in the background once the screen's up, as a big collection takes a while to read.
@@ -491,7 +491,7 @@ static int Run(ScreenshotTool.Request? capture)
     }
     var lastFolder = settings.BrowserFolder is { } lastPath ? LibraryTree.Find(folders, lastPath) : null;
     // One in what's imported isn't known of yet, and is gone back to once it is.
-    var lastFolderToRestore = lastFolder is null && settings.BrowserFolder is ["Rekordbox" or "Serato", ..] ? settings.BrowserFolder : null;
+    var lastFolderToRestore = lastFolder is null && settings.BrowserFolder is ["Rekordbox" or "Serato" or "VirtualDJ", ..] ? settings.BrowserFolder : null;
     if (lastFolder is { HasSongs: true })
         ShowFolder(lastFolder);
     else
@@ -524,7 +524,8 @@ static int Run(ScreenshotTool.Request? capture)
         () =>
         {
             var found = ImportedLibraries.Find(importRoot, VirtualFolders.ReadyDrives().Select(drive => drive.Root), importChosen);
-            return (Found: found, Files: found.Rekordbox.ToDictionary(collection => collection, FilesThere));
+            var collections = found.Rekordbox.Concat(found.VirtualDj.Select(home => home.Cues).OfType<RekordboxCollection>());
+            return (Found: found, Files: collections.ToDictionary(collection => collection, FilesThere));
         },
         read => TakeImports(read.Found, read.Files)
     );
@@ -580,9 +581,20 @@ static int Run(ScreenshotTool.Request? capture)
             if (error is not null)
                 news.Add($"couldn't save them: {error}");
         }
+        // VirtualDJ's hot cues, once for each database and again whenever VirtualDJ's written it since.
+        foreach (var cues in imports.VirtualDj.Select(home => home.Cues).OfType<RekordboxCollection>())
+        {
+            if (!ImportRecord.IsNew(importRecord.VirtualDj, cues.FilePath))
+                continue;
+            var (brought, error) = ImportCollection(cues, files[cues]);
+            if (brought is not null)
+                news.Add($"brought in {brought} from VirtualDJ's {cues.FilePath}");
+            if (error is not null)
+                news.Add($"couldn't save them: {error}");
+        }
         importRecord.Save(importRecordPath);
 
-        folders.RemoveAll(node => node.Kind == LibraryNodeKind.Group && node.Name is "Rekordbox" or "Serato");
+        folders.RemoveAll(node => node.Kind == LibraryNodeKind.Group && node.Name is "Rekordbox" or "Serato" or "VirtualDJ");
         folders.InsertRange(folders.IndexOf(virtualFoldersNode) + 1, LibraryTree.ImportedNodes(library, imports));
         screen.FolderTree.Roots = folders;
         if (lastFolderToRestore is { } last && browser.Source == folders[0] && LibraryTree.Find(folders, last) is { HasSongs: true } node)
@@ -597,8 +609,21 @@ static int Run(ScreenshotTool.Request? capture)
         var crates = imports.Serato.Sum(drive => drive.Crates.Count);
         if (crates > 0)
             kinds.Add(crates == 1 ? "a Serato crate" : $"{crates} Serato crates");
-        screen.Log(string.Join("; ", [$"Found {string.Join(" and ", kinds)}, in the folder list", .. news]));
+        var lists = imports.VirtualDj.Sum(home => CountLists(home.Lists));
+        if (lists > 0)
+            kinds.Add(lists == 1 ? "a VirtualDJ virtual folder" : $"{lists} VirtualDJ virtual folders");
+        if (kinds.Count == 0)
+        {
+            // Only VirtualDJ's hot cues: nothing new in the folder list.
+            if (news.Count > 0)
+                screen.Log(string.Join("; ", news));
+            return;
+        }
+        var what = kinds.Count == 1 ? kinds[0] : $"{string.Join(", ", kinds.Take(kinds.Count - 1))} and {kinds[^1]}";
+        screen.Log(string.Join("; ", [$"Found {what}, in the folder list", .. news]));
     }
+
+    static int CountLists(IEnumerable<VirtualDjList> lists) => lists.Sum(list => list.IsFolder ? CountLists(list.Children) : 1);
 
     // The folder list's "Rekordbox" node, made if there wasn't one, after the virtual folders; or opened afresh to
     // show what's changed.

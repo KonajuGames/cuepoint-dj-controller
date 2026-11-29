@@ -48,7 +48,7 @@ the other is the only leader; sync lock made the unlocked deck lead).
 
 | # | Item | Size | Notes |
 |---|---|---|---|
-| 4 | **Editing hot cues**: a pad's name, colour and loop from its right-click menu | M | Names, colours and hot loops only come from Rekordbox and Serato now. Kept as imported ones are (`HotcueDetail`), shown on the pads and overview, with undo through `EditHistory`. |
+| 4 | **Editing hot cues**: a pad's name, colour and loop from its right-click menu | M | Names, colours and hot loops only come from Rekordbox and Serato now (and names and colours from VirtualDJ). Kept as imported ones are (`HotcueDetail`), shown on the pads and overview, with undo through `EditHistory`. |
 | 5 | **Auto cue**: a song loads cued to its first beat, or its first sound | S | Where it waits until a cue point's set by hand; an option, on to begin with. |
 | 6 | **Moving a loop**: on by a beat or a bar, or back | S | Keys, buttons and controller controls; `BeatJump` moves a loop already, so this is mostly controls. |
 | 7 | **More effects**: a beat-timed gate, a bit-crusher, and effects across the whole mix | M–L | The gate and crusher join echo, reverb and flanger in `DeckEffects`; a master effect needs a slot in the mix after the decks, before the limiter. |

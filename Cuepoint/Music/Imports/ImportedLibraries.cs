@@ -3,8 +3,9 @@ using System.Text.Json;
 namespace Cuepoint.Music.Imports;
 
 /// <summary>
-/// What other DJ software has that Cuepoint can use: Rekordbox collections exported as XML, and Serato's crates,
-/// grouped by the _Serato_ folder they're in (one per drive with any).
+/// What other DJ software has that Cuepoint can use: Rekordbox collections exported as XML, Serato's crates, grouped
+/// by the _Serato_ folder they're in (one per drive with any), and VirtualDJ's virtual folders and hot cues, by the
+/// VirtualDJ folder they're in (its home, and one per drive with any).
 /// </summary>
 sealed class ImportedLibraries
 {
@@ -30,15 +31,23 @@ sealed class ImportedLibraries
     /// </summary>
     public IReadOnlyList<(string Drive, IReadOnlyList<SeratoCrate> Crates)> Serato { get; init; } = [];
 
-    public bool IsEmpty => Rekordbox.Count == 0 && Serato.Count == 0;
+    /// <summary>
+    /// VirtualDJ's folders: its home on this computer, and the VirtualDJ folder on each drive with one.
+    /// </summary>
+    public IReadOnlyList<VirtualDjHome> VirtualDj { get; init; } = [];
+
+    public bool IsEmpty => Rekordbox.Count == 0 && Serato.Count == 0 && VirtualDj.Count == 0;
 
     /// <summary>
     /// Looks for Rekordbox collections in the folders an export usually goes (Documents, Music, Desktop, Downloads,
     /// Rekordbox's own, and <paramref name="libraryFolder"/>), as well as those <paramref name="chosen"/> to import,
-    /// and for Serato's crates in the Music folder and at the root of each of <paramref name="driveRoots"/>.
+    /// for Serato's crates in the Music folder and at the root of each of <paramref name="driveRoots"/>, and for
+    /// VirtualDJ's folders in <paramref name="virtualDjHomes"/> (where VirtualDJ keeps its home, if not given) and at
+    /// the root of each drive.
     /// </summary>
-    public static ImportedLibraries Find(string libraryFolder, IEnumerable<string> driveRoots, IEnumerable<string>? chosen = null)
+    public static ImportedLibraries Find(string libraryFolder, IEnumerable<string> driveRoots, IEnumerable<string>? chosen = null, IEnumerable<string>? virtualDjHomes = null)
     {
+        driveRoots = driveRoots.ToList();
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var music = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
         string[] places =
@@ -69,7 +78,9 @@ sealed class ImportedLibraries
             .Select(found => (found.Drive, (IReadOnlyList<SeratoCrate>)found.Crates))
             .ToList();
 
-        return new ImportedLibraries { Rekordbox = rekordbox, Serato = serato };
+        var virtualDj = Imports.VirtualDj.Find(virtualDjHomes ?? Imports.VirtualDj.HomeFolders(), systemRoot, driveRoots);
+
+        return new ImportedLibraries { Rekordbox = rekordbox, Serato = serato, VirtualDj = virtualDj };
     }
 
     static IEnumerable<string> XmlFilesIn(string folder)
@@ -86,8 +97,8 @@ sealed class ImportedLibraries
 }
 
 /// <summary>
-/// What's been imported already, so it isn't again: each Rekordbox collection, until it's exported afresh, and each
-/// song's Serato hot cues, until its file changes. Without it, hot cues cleared in Cuepoint would come back the next
+/// What's been imported already, so it isn't again: each Rekordbox collection, until it's exported afresh, each
+/// VirtualDJ database, until VirtualDJ writes it again, and each song's Serato hot cues, until its file changes. Without it, hot cues cleared in Cuepoint would come back the next
 /// time. Kept beside the settings.
 /// </summary>
 sealed class ImportRecord
@@ -103,6 +114,11 @@ sealed class ImportRecord
     /// Each song looked in for Serato's hot cues, by path, with when it was last written then, in UTC.
     /// </summary>
     public Dictionary<string, DateTime> Serato { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Each VirtualDJ database imported, by path, with when it was last written then, in UTC.
+    /// </summary>
+    public Dictionary<string, DateTime> VirtualDj { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Whether <paramref name="path"/> is new to <paramref name="record"/>, or changed since; and if so, notes it as it
@@ -137,6 +153,7 @@ sealed class ImportRecord
             {
                 Rekordbox = new(loaded.Rekordbox, StringComparer.OrdinalIgnoreCase),
                 Serato = new(loaded.Serato, StringComparer.OrdinalIgnoreCase),
+                VirtualDj = new(loaded.VirtualDj, StringComparer.OrdinalIgnoreCase),
             };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
