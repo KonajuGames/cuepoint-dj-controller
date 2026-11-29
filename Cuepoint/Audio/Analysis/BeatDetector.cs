@@ -61,9 +61,34 @@ static class BeatDetector
     const int DRIFT_WINDOW_BEATS = 16;
 
     /// <summary>
+    /// How far, in seconds, a beat can be off a variable grid's fit before it counts for less in fitting it again: a
+    /// little more than the onsets' own jitter.
+    /// </summary>
+    const double ROBUST_SECONDS = 0.005;
+
+    /// <summary>
     /// The shortest section of a variable grid: two bars of four, short enough to follow a drummer who wanders.
     /// </summary>
     const int MIN_SECTION_BEATS = 8;
+
+    /// <summary>
+    /// How many beats' worth of firm onsets a section of a variable grid needs (a beat taken from a typical strong
+    /// onset counts as one, fainter ones less), so a quiet intro whose few faint onsets are a syncopated riff, not the
+    /// beat, takes its neighbour's tempo and phase rather than following the riff onto the off-beats.
+    /// </summary>
+    const double MIN_SECTION_WEIGHT = 4;
+
+    /// <summary>
+    /// The weight (see <see cref="MIN_SECTION_WEIGHT"/>) a beat needs to start or end the stretch a variable grid is
+    /// fitted to.
+    /// </summary>
+    const double FIRM_WEIGHT = 0.5;
+
+    /// <summary>
+    /// How far off the beat, on average as a fraction of one, a faint lead-in or tail's beats have to be to be left
+    /// out of a variable grid as a syncopated riff: well past the quarter that beats scattered at random average.
+    /// </summary>
+    const double OFF_THE_BEAT = 0.35;
 
     /// <summary>
     /// How strictly the beat tracker holds the tempo from one beat to the next; Ellis's suggested value.
@@ -396,6 +421,48 @@ static class BeatDetector
             .ToArray();
         var times = beats.Select(beat => beat.Time).ToArray();
 
+        // A faint lead-in or tail, before the first firm beat with firm beats after it or after the last with firm
+        // beats before it, is left out where its beats sit around half a beat off the firm beats carried on to them:
+        // a syncopated riff rather than the beat. The grid runs back from the first marker, and on from the last, at
+        // their tempos anyway. One on the beat stays, so a quiet intro that wanders in tempo is still followed.
+        bool Firm(int i, int direction)
+        {
+            if (weights[i] < FIRM_WEIGHT)
+                return false;
+            var sum = 0.0;
+            for (var j = 0; j < MIN_SECTION_BEATS && i + direction * j >= 0 && i + direction * j < weights.Length; j++)
+                sum += weights[i + direction * j];
+            return sum >= MIN_SECTION_WEIGHT;
+        }
+        var from = 0;
+        while (from < weights.Length && !Firm(from, 1))
+            from++;
+        var to = weights.Length - 1;
+        while (to > from && !Firm(to, -1))
+            to--;
+        if (to - from + 1 < 2 * MIN_SECTION_BEATS)
+            return null;
+
+        bool OffTheBeat(int firm, int direction)
+        {
+            var spacing = (times[firm + direction * MIN_SECTION_BEATS] - times[firm]) / (direction * MIN_SECTION_BEATS);
+            double sum = 0, weight = 0;
+            for (var j = firm - direction; j >= 0 && j < times.Length; j -= direction)
+            {
+                var along = (times[j] - times[firm]) / spacing;
+                sum += weights[j] * Math.Abs(along - Math.Round(along));
+                weight += weights[j];
+            }
+            return weight > 0 && sum / weight > OFF_THE_BEAT;
+        }
+        if (!OffTheBeat(from, 1))
+            from = 0;
+        if (!OffTheBeat(to, -1))
+            to = times.Length - 1;
+        times = times[from..(to + 1)];
+        weights = weights[from..(to + 1)];
+        beats = beats.GetRange(from, to - from + 1);
+
         var marker = steady.Markers[0];
         double OffSteady(int i)
         {
@@ -426,28 +493,28 @@ static class BeatDetector
         if (sections.Count < 2)
             return null;
 
-        // A marker goes where each pair of sections' lines meet: on the section's first beat, or the beat before,
-        // whichever the two lines agree on best, since the beat where the tempo changes fits both. A section's tempo
-        // is then whatever fits its whole number of beats exactly between its marker and the next, so the grid
-        // joins up.
+        // A marker goes on the beat where each pair of sections meet: the section's first beat, or the beat before,
+        // whichever the two lines agree on best, since the beat where the tempo changes fits both. The markers' times
+        // are then fitted to the beats all together, with each section's tempo whatever fits its whole number of
+        // beats exactly between its marker and the next, so the grid joins up and still sits on the beats either
+        // side of a marker, even where the two sections' own lines disagree there.
         double Line(int section, int beat) => sections[section].Intercept + sections[section].Slope * beat;
         var at = new int[sections.Count];
-        var markers = new List<GridMarker> { new(Line(0, sections[0].First), 0) };
+        at[0] = sections[0].First;
         for (var s = 1; s < sections.Count; s++)
         {
             var first = sections[s].First;
-            var corner = Math.Abs(Line(s - 1, first - 1) - Line(s, first - 1)) < Math.Abs(Line(s - 1, first) - Line(s, first))
+            at[s] = Math.Abs(Line(s - 1, first - 1) - Line(s, first - 1)) < Math.Abs(Line(s - 1, first) - Line(s, first))
                 ? first - 1
                 : first;
-            at[s] = corner;
-            markers.Add(new GridMarker((Line(s - 1, corner) + Line(s, corner)) / 2, 0));
         }
-        at[0] = sections[0].First;
+        var (fitted, lastSlope) = JoinedFit(times, weights, at, sections[^1].Slope, s => Line(s, at[s]));
+        var markers = fitted.Select(time => new GridMarker(time, 0)).ToList();
         for (var s = 0; s < sections.Count; s++)
         {
             var bpm = s + 1 < sections.Count
                 ? 60 * (at[s + 1] - at[s]) / (markers[s + 1].Time - markers[s].Time)
-                : 60 / sections[s].Slope;
+                : 60 / lastSlope;
             if (!(bpm > 0) || (s + 1 < sections.Count && markers[s].Time >= markers[s + 1].Time))
                 return null;
             markers[s] = markers[s] with { Bpm = Math.Round(bpm, 2) };
@@ -541,7 +608,7 @@ static class BeatDetector
         {
             for (var from = 0; from <= end - MIN_SECTION_BEATS; from++)
             {
-                if (cost[from] == double.MaxValue || (from > 0 && from < MIN_SECTION_BEATS))
+                if (cost[from] == double.MaxValue || (from > 0 && from < MIN_SECTION_BEATS) || sw[end] - sw[from] < MIN_SECTION_WEIGHT)
                     continue;
                 var candidate = cost[from] + Fit(from, end).Error + penalty;
                 if (candidate < cost[end])
@@ -558,6 +625,135 @@ static class BeatDetector
         }
         sections.Reverse();
         return sections;
+    }
+
+    /// <summary>
+    /// The times of markers on beats <paramref name="at"/> (in order), and the tempo after the last as seconds per
+    /// beat, that put a grid joining them up closest to the beats, fitted again a few times with less weight on beats
+    /// far off the last fit, so a few that no steady tempo fits (a tracker squeezing its way onto the beat) can't
+    /// pull a marker off the beats either side of it.
+    /// </summary>
+    internal static (double[] Times, double LastSlope) JoinedFit(
+        double[] times,
+        double[] weights,
+        int[] at,
+        double lastSlope,
+        Func<int, double> guess
+    )
+    {
+        var fit = SolveJoined(times, weights, at, lastSlope, guess);
+        var reweighted = new double[weights.Length];
+        for (var round = 0; round < 6; round++)
+        {
+            for (var i = 0; i < times.Length; i++)
+            {
+                var s = at.Length - 1;
+                while (s > 0 && at[s] > i)
+                    s--;
+                var expected = s < at.Length - 1
+                    ? fit.Times[s] + (fit.Times[s + 1] - fit.Times[s]) * (i - at[s]) / (at[s + 1] - at[s])
+                    : fit.Times[s] + fit.LastSlope * (i - at[s]);
+                var off = (times[i] - expected) / ROBUST_SECONDS;
+                reweighted[i] = weights[i] / (1 + off * off);
+            }
+            var start = fit.Times;
+            fit = SolveJoined(times, reweighted, at, fit.LastSlope, s => start[s]);
+        }
+        return fit;
+    }
+
+    /// <summary>
+    /// The times of markers on beats <paramref name="at"/> (in order), and the tempo after the last as seconds per
+    /// beat, that put a grid joining them up closest to the beats: weighted least squares, with each beat between
+    /// two markers where straight-line timing between them says, and those after the last at its tempo on from it.
+    /// Held very slightly toward <paramref name="guess"/> and <paramref name="lastSlope"/>, so a stretch with no
+    /// beats to go on can't leave it unsolvable.
+    /// </summary>
+    static (double[] Times, double LastSlope) SolveJoined(
+        double[] times,
+        double[] weights,
+        int[] at,
+        double lastSlope,
+        Func<int, double> guess
+    )
+    {
+        var k = at.Length;
+        var size = k + 1;
+        var a = new double[size, size];
+        var b = new double[size];
+        var row = new double[size];
+        for (var i = 0; i < times.Length; i++)
+        {
+            if (weights[i] <= 0)
+                continue;
+            var s = k - 1;
+            while (s > 0 && at[s] > i)
+                s--;
+            Array.Clear(row);
+            if (s < k - 1)
+            {
+                var along = (double)(i - at[s]) / (at[s + 1] - at[s]);
+                row[s] = 1 - along;
+                row[s + 1] = along;
+            }
+            else
+            {
+                row[s] = 1;
+                row[k] = i - at[s];
+            }
+            for (var p = 0; p < size; p++)
+            {
+                if (row[p] == 0)
+                    continue;
+                b[p] += weights[i] * row[p] * times[i];
+                for (var q = 0; q < size; q++)
+                    a[p, q] += weights[i] * row[p] * row[q];
+            }
+        }
+
+        var hold = 1e-6 * weights.Sum();
+        for (var p = 0; p < size; p++)
+        {
+            var toward = p < k ? guess(p) : lastSlope;
+            var scale = p < k ? 1 : 100.0 * 100;
+            a[p, p] += hold * scale;
+            b[p] += hold * scale * toward;
+        }
+
+        // Gaussian elimination with partial pivoting.
+        for (var col = 0; col < size; col++)
+        {
+            var pivot = col;
+            for (var r = col + 1; r < size; r++)
+            {
+                if (Math.Abs(a[r, col]) > Math.Abs(a[pivot, col]))
+                    pivot = r;
+            }
+            if (pivot != col)
+            {
+                for (var c = 0; c < size; c++)
+                    (a[col, c], a[pivot, c]) = (a[pivot, c], a[col, c]);
+                (b[col], b[pivot]) = (b[pivot], b[col]);
+            }
+            for (var r = col + 1; r < size; r++)
+            {
+                var factor = a[r, col] / a[col, col];
+                if (factor == 0)
+                    continue;
+                for (var c = col; c < size; c++)
+                    a[r, c] -= factor * a[col, c];
+                b[r] -= factor * b[col];
+            }
+        }
+        var x = new double[size];
+        for (var r = size - 1; r >= 0; r--)
+        {
+            var sum = b[r];
+            for (var c = r + 1; c < size; c++)
+                sum -= a[r, c] * x[c];
+            x[r] = sum / a[r, r];
+        }
+        return (x[..k], x[k]);
     }
 
     /// <summary>

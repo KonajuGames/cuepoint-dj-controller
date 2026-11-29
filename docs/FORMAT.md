@@ -69,7 +69,7 @@ A successful analysis:
   "album": "Teeth - Single",
   "size": 8723391,
   "modified": "2019-10-02T13:16:10Z",
-  "analysisVersion": 4,
+  "analysisVersion": 5,
   "bpm": 139,
   "duration": 204.939,
   "grid": [ { "time": 0.3414, "bpm": 139 } ],
@@ -86,7 +86,7 @@ A song that couldn't be analysed:
 "C:\\Music\\broken.mp3": {
   "size": 1234,
   "modified": "2021-03-04T05:06:07.1234567Z",
-  "analysisVersion": 4,
+  "analysisVersion": 5,
   "bpm": 0,
   "duration": 0,
   "downbeat": 0,
@@ -103,7 +103,7 @@ A song that couldn't be analysed:
 | `album` | string | The song's album from its tags, likewise. |
 | `size` | integer | The audio file's size in bytes when it was analysed. |
 | `modified` | string | The file's last-write time **in UTC** when it was analysed. ISO 8601 with a `Z` suffix and up to 7 fractional-second digits (`2019-10-19T13:46:00Z`, `2021-03-04T05:06:07.1234567Z`). |
-| `analysisVersion` | integer | The version of the analysis that produced it. Currently **`4`**. |
+| `analysisVersion` | integer | The version of the analysis that produced it. Currently **`5`**. |
 | `bpm` | number | The song's main tempo, for display only: the grid is what counts (see 1.4). `0` for an error. |
 | `duration` | number | The song's length in seconds, to 3 decimal places. `0` for an error. |
 | `grid` | array | The analysed beat grid's markers (see 1.4). **Missing** for an error. |
@@ -117,7 +117,7 @@ A song that couldn't be analysed:
 
 - `size` equals the file's current size in bytes
 - `modified` equals the file's current last-write time in UTC, exactly
-- `analysisVersion` equals `4`
+- `analysisVersion` equals `5`
 
 Otherwise it analyses the song again. A reader that only wants to show what's there can skip these checks.
 
