@@ -65,6 +65,36 @@ public class VirtualFoldersTests : IDisposable
     }
 
     [Fact]
+    public void A_song_added_after_another_goes_just_after_it_once_and_is_saved()
+    {
+        var folders = Open();
+        var made = folders.Create("Set");
+        folders.Add(made, [SongAt("F", "Music", "a.mp3"), SongAt("F", "Music", "b.mp3")]);
+        var edit = _folder["F", "Music", "a (DJ Edit).flac"];
+
+        Assert.Equal((true, (string?)null), folders.AddAfter(made, edit, _folder["F", "Music", "a.mp3"]));
+        Assert.Equal((false, (string?)null), folders.AddAfter(made, edit, _folder["F", "Music", "a.mp3"]));
+
+        string[] expected = [_folder["F", "Music", "a.mp3"], edit, _folder["F", "Music", "b.mp3"]];
+        Assert.Equal(expected, made.Paths);
+        Assert.Equal(expected, Assert.Single(Open().All).Paths);
+    }
+
+    [Fact]
+    public void A_song_added_after_one_not_there_goes_at_the_end_and_none_go_in_a_deleted_folder()
+    {
+        var folders = Open();
+        var made = folders.Create("Set");
+        folders.Add(made, [SongAt("F", "Music", "a.mp3")]);
+
+        folders.AddAfter(made, _folder["F", "Music", "c.mp3"], _folder["F", "Music", "b.mp3"]);
+        Assert.Equal(new[] { _folder["F", "Music", "a.mp3"], _folder["F", "Music", "c.mp3"] }, made.Paths);
+
+        folders.Delete(made);
+        Assert.False(folders.AddAfter(made, _folder["F", "Music", "b.mp3"], _folder["F", "Music", "a.mp3"]).Added);
+    }
+
+    [Fact]
     public void Names_must_be_new_and_usable()
     {
         var folders = Open();

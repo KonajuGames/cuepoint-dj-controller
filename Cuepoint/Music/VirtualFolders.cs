@@ -541,6 +541,20 @@ sealed partial class VirtualFolders
     }
 
     /// <summary>
+    /// Puts the song at <paramref name="path"/> in a virtual folder just after the one at <paramref name="after"/> (its
+    /// last place, if it's there more than once), or at the end if that isn't there. Nothing happens if the folder has
+    /// it already, or has been deleted. Returns whether it went in, and why it couldn't be saved, if it couldn't.
+    /// </summary>
+    public (bool Added, string? Error) AddAfter(VirtualFolder folder, string path, string after)
+    {
+        if (!_folders.Contains(folder) || folder.Contains(path))
+            return (false, null);
+        var at = folder.EditablePaths.FindLastIndex(listed => string.Equals(listed, after, StringComparison.OrdinalIgnoreCase));
+        folder.EditablePaths.Insert(at < 0 ? folder.EditablePaths.Count : at + 1, path);
+        return (true, Saved(folder));
+    }
+
+    /// <summary>
     /// Puts a virtual folder's songs back as they were, <paramref name="paths"/> in order, to undo a change to it.
     /// Nothing happens to one that's been deleted since. Returns why it couldn't be saved, if it couldn't.
     /// </summary>

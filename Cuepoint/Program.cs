@@ -3316,10 +3316,12 @@ static int Run(ScreenshotTool.Request? capture)
                     : "Make a DJ edit...",
                     () =>
                     {
+                        // Made from a virtual folder, the edit goes in it too, after the song.
+                        var from = browser.Source?.Folder;
                         if (djEdits.NeedsDownload(songs[0]) && separator.AskToDownload is { } ask)
-                            ask(() => MakeDjEdit(songs[0]));
+                            ask(() => MakeDjEdit(songs[0], from));
                         else
-                            MakeDjEdit(songs[0]);
+                            MakeDjEdit(songs[0], from);
                     },
                     Enabled: songs.Count == 1 && djEdits.WhyNot(songs[0]) is null
                 ),
@@ -3444,8 +3446,8 @@ static int Run(ScreenshotTool.Request? capture)
     }
 
     // How to make a DJ edit is asked first, starting from how this song's was made before, or else how the last was;
-    // one made before is replaced, as the dialog says.
-    void MakeDjEdit(Song song)
+    // one made before is replaced, as the dialog says. One made from a virtual folder goes in it, after the song.
+    void MakeDjEdit(Song song, VirtualFolder? folder = null)
     {
         string? replacing = null;
         if (DjEdits.HasEdit(song))
@@ -3465,17 +3467,17 @@ static int Run(ScreenshotTool.Request? capture)
             {
                 settings.DjEditOptions = options;
                 settings.Save(settingsPath);
-                StartDjEdit(song, replace: replacing is not null, options);
+                StartDjEdit(song, replace: replacing is not null, options, folder);
             }
         );
     }
 
-    void StartDjEdit(Song song, bool replace, DjEditOptions options)
+    void StartDjEdit(Song song, bool replace, DjEditOptions options, VirtualFolder? folder)
     {
         string[] editPaths = [DjEdit.EditPath(song.Path), DjEdit.OldEditPath(song.Path)];
         if (replace && decks.FirstOrDefault(deck => editPaths.Contains(deck.FilePath, StringComparer.OrdinalIgnoreCase)) is { } loaded)
             screen.Log($"Can't make the DJ edit of {song.Title} again while it's on deck {loaded.Name}");
-        else if (djEdits.Start(song, replace, options) is { } why)
+        else if (djEdits.Start(song, replace, options, folder) is { } why)
             screen.Log($"Can't make a DJ edit of {song.Title}: {why}");
         else
             screen.Log(
@@ -3566,8 +3568,15 @@ static int Run(ScreenshotTool.Request? capture)
             node.RefreshSongsHolding(editFolder);
         if (browser.Source is { Path: { } shown } source && editFolder.StartsWith(LibraryFile.WithSeparator(shown), StringComparison.OrdinalIgnoreCase))
             source.RefreshSongs();
+        // Made from a virtual folder: in it too, just after the song, unless it's there already.
+        string? folderNews = null;
+        if (done.Folder is { } folder)
+        {
+            var (added, error) = virtualFolders.AddAfter(folder, path, original.Path);
+            folderNews = error is not null ? $"; couldn't save {folder.Name}: {error}" : added ? $"; added to {folder.Name}" : null;
+        }
         browser.Reload();
-        screen.Log($"{(replaced ? "Made again" : "Made")} {Path.GetFileName(path)}: {edit.Summary}{oldWavNews}");
+        screen.Log($"{(replaced ? "Made again" : "Made")} {Path.GetFileName(path)}: {edit.Summary}{oldWavNews}{folderNews}");
     }
 
     // A song separated just to make its DJ edit has its stems taking up room on disk, which it's offered back, unless

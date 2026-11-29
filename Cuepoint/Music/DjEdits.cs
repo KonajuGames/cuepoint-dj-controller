@@ -6,9 +6,10 @@ namespace Cuepoint.Music;
 
 /// <summary>
 /// A DJ edit finished, or given up on: the song it's of, and the edit's file, title and what was made, or why there's
-/// none; and whether the song was separated into its stems for it, rather than having them on disk already.
+/// none; and whether the song was separated into its stems for it, rather than having them on disk already. With the
+/// virtual folder it was made from, if it was, for the edit to go in beside it.
 /// </summary>
-sealed record DjEditDone(Song Song, string? EditPath, string Title, DjEditResult? Edit, string? Why, bool Separated = false, DjEditOptions? Options = null);
+sealed record DjEditDone(Song Song, string? EditPath, string Title, DjEditResult? Edit, string? Why, bool Separated = false, DjEditOptions? Options = null, VirtualFolder? Folder = null);
 
 /// <summary>
 /// Makes DJ edits of songs (see <see cref="DjEdit"/>), one at a time in the background: decoding the song, finding its
@@ -17,8 +18,9 @@ sealed record DjEditDone(Song Song, string? EditPath, string Title, DjEditResult
 /// </summary>
 sealed class DjEdits(StemSeparator separator)
 {
-    sealed class Job(Song song, string title, string artist, string album, string genre, BeatGrid grid, bool replace, DjEditOptions options)
+    sealed class Job(Song song, string title, string artist, string album, string genre, BeatGrid grid, bool replace, DjEditOptions options, VirtualFolder? folder)
     {
+        public VirtualFolder? Folder { get; } = folder;
         public DjEditOptions Options { get; } = options;
         public bool Replace { get; } = replace;
         public Song Song { get; } = song;
@@ -66,16 +68,17 @@ sealed class DjEdits(StemSeparator separator)
 
     /// <summary>
     /// Starts making a DJ edit of <paramref name="song"/> as <paramref name="options"/> say (the defaults, if null),
-    /// after any being made already, replacing one made before only with <paramref name="replace"/>. Returns why not,
+    /// after any being made already, replacing one made before only with <paramref name="replace"/>, and remembering
+    /// the virtual folder it's made from, <paramref name="folder"/>, if it is. Returns why not,
     /// if it can't be: see <see cref="WhyNot"/>, or there's one already.
     /// </summary>
-    public string? Start(Song song, bool replace = false, DjEditOptions? options = null)
+    public string? Start(Song song, bool replace = false, DjEditOptions? options = null, VirtualFolder? folder = null)
     {
         if (WhyNot(song) is { } why)
             return why;
         if (!replace && HasEdit(song))
             return "there's one already";
-        _waiting.Enqueue(new Job(song, DjEdit.EditTitle(song.Title), song.Artist, song.Album, song.Genre, song.Analysis!.Grid, replace, (options ?? DjEditOptions.Default).Checked()));
+        _waiting.Enqueue(new Job(song, DjEdit.EditTitle(song.Title), song.Artist, song.Album, song.Genre, song.Analysis!.Grid, replace, (options ?? DjEditOptions.Default).Checked(), folder));
         return null;
     }
 
@@ -111,7 +114,7 @@ sealed class DjEdits(StemSeparator separator)
             {
                 _job = null;
                 var (edit, why) = making.GetAwaiter().GetResult();
-                return new DjEditDone(job.Song, edit is null ? null : job.EditPath, job.Title, edit, why, Separated(job), job.Options);
+                return new DjEditDone(job.Song, edit is null ? null : job.EditPath, job.Title, edit, why, Separated(job), job.Options, job.Folder);
             }
             if (job.Making is not null)
                 return null;
