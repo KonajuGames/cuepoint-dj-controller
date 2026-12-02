@@ -141,6 +141,16 @@ sealed class EditHistory(LibraryDatabase database, MusicLibrary library, IReadOn
         );
 
     /// <summary>
+    /// The song at <paramref name="path"/>'s sections were changed by hand, from <paramref name="before"/> (null for
+    /// as analysed). The decks' waveforms pick the change up from the database.
+    /// </summary>
+    public void RecordStructure(string path, IReadOnlyList<SongSection>? before)
+    {
+        var kept = before?.ToArray();
+        Add(new Edit(path, "a change to the song's sections", () => database.SetStructure(path, kept)));
+    }
+
+    /// <summary>
     /// A change to the library's lists, such as songs taken out of a virtual folder, that <paramref name="undo"/> puts
     /// back; <paramref name="what"/> says what it was, as "taking 3 songs out of Warm up".
     /// </summary>

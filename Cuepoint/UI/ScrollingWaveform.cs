@@ -19,6 +19,12 @@ enum WaveformColours
     /// In three colours mixed by how much of each band there is: bass red, mids green and treble blue.
     /// </summary>
     ThreeBand,
+
+    /// <summary>
+    /// In the colour of the song's section there (intro, verse, chorus and so on), darker where bass dominates and
+    /// brighter where treble does, over the section's colour faintly, with its name.
+    /// </summary>
+    Structure,
 }
 
 /// <summary>
@@ -59,6 +65,9 @@ sealed class ScrollingWaveform : Element
     // jump to the pointer.
     double? _beatGrabOffset;
 
+    // A section's border being dragged, the same way.
+    double? _borderGrabOffset;
+
     /// <param name="letterFont">The deck's letter in its badge; <paramref name="font"/> if null.</param>
     public ScrollingWaveform(Deck deck, float4 color, Font font, Font? letterFont = null)
     {
@@ -78,6 +87,11 @@ sealed class ScrollingWaveform : Element
             {
                 _beatGrabOffset = null;
                 Editor?.EndDrag();
+            }
+            if (_borderGrabOffset is not null)
+            {
+                _borderGrabOffset = null;
+                Structure?.EndDrag();
             }
         };
     }
@@ -111,6 +125,49 @@ sealed class ScrollingWaveform : Element
     public WaveformColours Colours { get; set; }
 
     /// <summary>
+    /// The deck's song's sections, drawn over the waveform in their colours with <see cref="Colours"/> song
+    /// structure, with a padlock to unlock them for changing: their borders dragged, and a section right-clicked for
+    /// its menu. None if null.
+    /// </summary>
+    public StructureEditor? Structure { get; set; }
+
+    /// <summary>
+    /// The sections, while they're shown.
+    /// </summary>
+    SongStructure? ShownStructure => Colours == WaveformColours.Structure && _deck.IsLoaded ? Structure?.Structure : null;
+
+    /// <summary>
+    /// The padlock's square, top right, while the sections are shown.
+    /// </summary>
+    (float2 At, float2 Size)? LockBox =>
+        ShownStructure is null ? null : (new float2(MathF.Round(ScreenPosition.X + Size.X - LOCK_SIZE - 6), ScreenPosition.Y + 5), new float2(LOCK_SIZE, LOCK_SIZE));
+
+    const float LOCK_SIZE = 18;
+
+    bool OnLock(float2 point) =>
+        LockBox is { } box && point.X >= box.At.X && point.X < box.At.X + box.Size.X && point.Y >= box.At.Y && point.Y < box.At.Y + box.Size.Y;
+
+    /// <summary>
+    /// The border (by the section it starts) within <see cref="GRAB"/> pixels of <paramref name="x"/>, while the
+    /// sections are shown and unlocked and the grid isn't being fixed; null if none.
+    /// </summary>
+    int? BorderAt(float x)
+    {
+        if (ShownStructure is not { } structure || Structure is not { Unlocked: true } || Editor is { Active: true })
+            return null;
+        var centre = MathF.Round(ScreenPosition.X + Size.X / 2);
+        int? nearest = null;
+        var best = GRAB + 1;
+        for (var i = 1; i < structure.Count; i++)
+        {
+            var distance = MathF.Abs(centre + (float)((structure.StartOf(i) - _shown) * SongPixelsPerSecond) - x);
+            if (distance <= best)
+                (nearest, best) = (i, distance);
+        }
+        return nearest;
+    }
+
+    /// <summary>
     /// Whether the beat grid's lines are drawn over the waveform. They always are while the grid's being fixed.
     /// </summary>
     public bool ShowBeatGrid { get; set; } = true;
@@ -132,7 +189,9 @@ sealed class ScrollingWaveform : Element
     public override bool IsInteractive => _deck.IsLoaded;
 
     public override Cursor Cursor =>
-        _beatGrabOffset is not null || (_pointer is { } at && BeatAt(at.X) is not null) ? Cursor.ResizeHorizontal : Cursor.Arrow;
+        _pointer is { } over && OnLock(over) ? Cursor.Hand
+        : _beatGrabOffset is not null || _borderGrabOffset is not null || (_pointer is { } at && (BorderAt(at.X) is not null || BeatAt(at.X) is not null)) ? Cursor.ResizeHorizontal
+        : Cursor.Arrow;
 
     /// <summary>
     /// The song's time at <paramref name="x"/> on screen, as it's drawn.
@@ -207,8 +266,11 @@ sealed class ScrollingWaveform : Element
             // Columns stay on a fixed grid in song time and the whole lot moves by whole pixels, so the waveform
             // scrolls without the shimmer of re-dividing it every frame.
             var origin = Math.Round(position * pps);
-            var dark = Color * new float4(0.35f, 0.35f, 0.35f, 1);
-            var bright = Theme.Mix(Color, Colors.White, 0.35f);
+            var structure = ShownStructure;
+            if (structure is not null)
+                DrawSectionAreas(batch, structure, position, centre);
+            var section = -1;
+            var (shade, sectionEnd) = (Color, double.NegativeInfinity);
             for (var x = 0; x < width; x++)
             {
                 var column = origin + x - (centre - ScreenPosition.X);
@@ -216,10 +278,17 @@ sealed class ScrollingWaveform : Element
                 if (peak <= 0)
                     continue;
 
+                // In song structure, the colour of the section the column's in.
+                if (structure is not null && (section < 0 || column / pps >= sectionEnd))
+                {
+                    section = structure.IndexAt(column / pps);
+                    (shade, sectionEnd) = (AppTheme.SectionColor(structure.Sections[section].Kind), structure.EndOf(section));
+                }
+
                 // Treble is far quieter than bass in energy, so it's weighted up to count about as much as it sounds.
                 var mid = mids * 1.5f;
                 var high = treble * 2.5f;
-                var outer = Colours == WaveformColours.ThreeBand ? ThreeBand(bass, mid, high) : DeckShade(bass, mid, high, dark, bright);
+                var outer = Colours == WaveformColours.ThreeBand ? ThreeBand(bass, mid, high) : Shade(shade, bass, mid, high);
                 // The average level inside the peaks, lighter; less so in three bands, so as not to wash them out.
                 var inner = Theme.Mix(outer, Colors.White, Colours == WaveformColours.ThreeBand ? 0.2f : 0.45f);
 
@@ -233,6 +302,8 @@ sealed class ScrollingWaveform : Element
             }
 
             DrawLoop(batch, position, centre);
+            if (structure is not null)
+                DrawSectionBorders(batch, structure, position, centre);
             DrawBeats(batch, position, centre);
             DrawPins(batch, position, centre);
             DrawHotcues(batch, position, centre);
@@ -241,16 +312,97 @@ sealed class ScrollingWaveform : Element
         // Where the deck is.
         batch.AddRect(new float2(centre - 1, ScreenPosition.Y), new float2(2, Size.Y), Colors.White);
         DrawLabel(batch);
+        DrawLock(batch);
     }
 
     /// <summary>
-    /// A column in the deck's colour, from <paramref name="dark"/> where it's all bass to <paramref name="bright"/>
-    /// where it's all treble.
+    /// Each section as a faint area of its colour, behind the waveform.
     /// </summary>
-    float4 DeckShade(float bass, float mid, float high, float4 dark, float4 bright)
+    void DrawSectionAreas(Batch batch, SongStructure structure, double position, float centre)
+    {
+        var pps = SongPixelsPerSecond;
+        var (left, right) = (ScreenPosition.X, ScreenPosition.X + Size.X);
+        for (var i = 0; i < structure.Count; i++)
+        {
+            var start = MathF.Max(left, MathF.Round(centre + (float)((structure.StartOf(i) - position) * pps)));
+            var end = MathF.Min(right, MathF.Round(centre + (float)((structure.EndOf(i) - position) * pps)));
+            if (end > start)
+                batch.AddRect(new float2(start, ScreenPosition.Y), new float2(end - start, Size.Y), Theme.Fade(AppTheme.SectionColor(structure.Sections[i].Kind), SECTION_AREA));
+        }
+    }
+
+    /// <summary>
+    /// How strongly a section's area is tinted with its colour.
+    /// </summary>
+    internal const float SECTION_AREA = 0.16f;
+
+    /// <summary>
+    /// The borders between sections, as lines, stronger while they can be dragged, and each section's name at the
+    /// bottom left of what shows of it, if it fits.
+    /// </summary>
+    void DrawSectionBorders(Batch batch, SongStructure structure, double position, float centre)
+    {
+        var pps = SongPixelsPerSecond;
+        var (left, right) = (ScreenPosition.X, ScreenPosition.X + Size.X);
+        var unlocked = Structure is { Unlocked: true };
+        for (var i = 0; i < structure.Count; i++)
+        {
+            var color = AppTheme.SectionColor(structure.Sections[i].Kind);
+            var startX = MathF.Round(centre + (float)((structure.StartOf(i) - position) * pps));
+            var endX = MathF.Round(centre + (float)((structure.EndOf(i) - position) * pps));
+            if (endX <= left || startX >= right)
+                continue;
+            if (i > 0 && startX >= left)
+                batch.AddRect(new float2(startX - (unlocked ? 1 : 0), ScreenPosition.Y), new float2(unlocked ? 3 : 1, Size.Y), Theme.Fade(color, unlocked ? 0.95f : 0.6f));
+
+            // The name stays in sight at the left while the section's start has scrolled past.
+            var name = SongStructure.Name(structure.Sections[i].Kind);
+            var size = _font.Measure(name);
+            var x = MathF.Max(left, startX) + 4;
+            if (x + size.X + 6 > MathF.Min(right, endX))
+                continue;
+            var y = MathF.Round(ScreenPosition.Y + Size.Y - size.Y - 5);
+            batch.AddRect(new float2(x - 3, y - 1), new float2(MathF.Ceiling(size.X) + 6, size.Y + 2), Theme.Fade(Background, 0.8f));
+            batch.AddText(_font, name, new float2(x, y), color);
+        }
+    }
+
+    /// <summary>
+    /// The padlock, top right, while the sections are shown: shut while they're locked, open while they can be changed.
+    /// </summary>
+    void DrawLock(Batch batch)
+    {
+        if (LockBox is not { } box)
+            return;
+        var (at, size) = box;
+        var unlocked = Structure is { Unlocked: true };
+        var hovered = _pointer is { } pointer && OnLock(pointer) && IsHovered;
+        batch.AddRect(at - new float2(2, 2), size + new float2(4, 4), Theme.Fade(Background, 0.85f));
+        if (hovered)
+            batch.AddRect(at, size, Theme.ControlHover);
+        var color = unlocked ? Theme.Accent : hovered ? Theme.Text : Theme.Muted;
+
+        // A 10 by 7 body, and over it a shackle 6 wide and 5 high, swung up and off its right post when open.
+        var body = new float2(MathF.Round(at.X + (size.X - 10) / 2), at.Y + size.Y - 10);
+        batch.AddRect(body, new float2(10, 7), color);
+        batch.AddRect(body + new float2(4, 2), new float2(2, 3), Theme.Fade(Background, 0.9f));
+        var lift = unlocked ? 3 : 0;
+        var shackle = body + new float2(2, -5 - lift);
+        batch.AddRect(shackle, new float2(6, 2), color);
+        batch.AddRect(shackle, new float2(2, 5 + lift), color);
+        batch.AddRect(shackle + new float2(4, 0), new float2(2, unlocked ? 2 : 5), color);
+    }
+
+    /// <summary>
+    /// A column in <paramref name="color"/>, the deck's or its section's: darker where it's all bass, brighter where
+    /// it's all treble.
+    /// </summary>
+    internal static float4 Shade(float4 color, float bass, float mid, float high)
     {
         var brightness = (0.5f * mid + high) / MathF.Max(1e-6f, bass + mid + high);
-        return brightness < 0.5f ? Theme.Mix(dark, Color, brightness * 2) : Theme.Mix(Color, bright, (brightness - 0.5f) * 2);
+        return brightness < 0.5f
+            ? Theme.Mix(color * new float4(0.35f, 0.35f, 0.35f, 1), color, brightness * 2)
+            : Theme.Mix(color, Theme.Mix(color, Colors.White, 0.35f), (brightness - 0.5f) * 2);
     }
 
     /// <summary>
@@ -448,14 +600,28 @@ sealed class ScrollingWaveform : Element
         }
     }
 
-    public override void PointerMove(float2 point) => _pointer = point;
+    public override void PointerMove(float2 point)
+    {
+        _pointer = point;
+        Tooltip = !OnLock(point) ? null
+            : Structure is { Unlocked: true } ? "Song sections unlocked: drag the borders between them, or right-click one to change it or split it. Click to lock them"
+            : "Song sections locked: click to unlock them for changing";
+    }
 
     public override void PointerDown(float2 point, Modifiers modifiers)
     {
         _drag = null;
         _beatGrabOffset = null;
+        _borderGrabOffset = null;
         _bendFrom = null;
-        if (BeatAt(point.X) is { } beat && Editor!.BeginDrag(beat))
+        if (OnLock(point) && Structure is { } editor)
+        {
+            editor.Unlocked = !editor.Unlocked;
+            return;
+        }
+        if (BorderAt(point.X) is { } border && Structure!.BeginDrag(border))
+            _borderGrabOffset = ShownStructure!.StartOf(border) - TimeAt(point.X);
+        else if (BeatAt(point.X) is { } beat && Editor!.BeginDrag(beat))
             _beatGrabOffset = _deck.Analysis!.Grid.TimeOfBeat(beat) - TimeAt(point.X);
         else if (_deck.IsPlaying)
             _bendFrom = point.X;
@@ -476,6 +642,11 @@ sealed class ScrollingWaveform : Element
             Editor?.DragTo(TimeAt(point.X) + offset);
             return;
         }
+        if (_borderGrabOffset is { } borderOffset)
+        {
+            Structure?.DragTo(TimeAt(point.X) + borderOffset);
+            return;
+        }
         if (_bendFrom is { } from)
         {
             _deck.Bend = Math.Clamp((from - point.X) * BEND_PER_PIXEL, -MAX_DRAG_BEND, MAX_DRAG_BEND);
@@ -487,11 +658,14 @@ sealed class ScrollingWaveform : Element
     }
 
     /// <summary>
-    /// Right-clicking a pin, while the grid's being fixed, takes it out.
+    /// Right-clicking a pin, while the grid's being fixed, takes it out; right-clicking a section, while they're shown
+    /// and unlocked, asks for its menu.
     /// </summary>
     public override void SecondaryClick(float2 point)
     {
         if (PinAt(point.X) is { } pin)
             Editor!.RemovePin(pin);
+        else if (ShownStructure is not null && Editor is not { Active: true })
+            Structure?.RequestMenu(Math.Max(0, TimeAt(point.X)), point);
     }
 }

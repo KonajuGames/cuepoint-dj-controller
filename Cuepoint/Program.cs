@@ -396,6 +396,12 @@ static int Run(ScreenshotTool.Request? capture)
     foreach (var editor in gridEditors)
         editor.Edited += edits.RecordGrid;
 
+    // And each deck's song's sections, intro to outro, changed on its waveforms once they're unlocked.
+    var structureEditors = decks.Select(deck => new StructureEditor(deck, database)).ToArray();
+    StructureEditor? StructureEditorFor(Deck deck) => structureEditors.FirstOrDefault(editor => editor.Deck == deck);
+    foreach (var editor in structureEditors)
+        editor.Edited += edits.RecordStructure;
+
     // And each deck's pads can roll loops instead, with them in ROLL mode.
     var rollPads = gridEditors.Select(editor => new RollPads(editor.Deck, editor)).ToArray();
     RollPads? RollPadsFor(Deck deck) => rollPads.FirstOrDefault(roll => roll.Deck == deck);
@@ -445,9 +451,11 @@ static int Run(ScreenshotTool.Request? capture)
     }
 
     var ui = new Root { TooltipFont = fonts.Body, Scale = screenScale };
-    var screen = ui.Add(new MainScreen(audio, decks, library, analyser, folders, $"{database.FilePath}, or \\{LibraryDatabase.DRIVE_FOLDER} on other drives", fonts, images, HotcueKeys.Labels, KeyboardControls.HintsFor, GridEditorFor, RollPadsFor, JumpPadsFor, SamplerPadsFor, StemPadsFor));
+    var screen = ui.Add(new MainScreen(audio, decks, library, analyser, folders, $"{database.FilePath}, or \\{LibraryDatabase.DRIVE_FOLDER} on other drives", fonts, images, HotcueKeys.Labels, KeyboardControls.HintsFor, GridEditorFor, RollPadsFor, JumpPadsFor, SamplerPadsFor, StemPadsFor, StructureEditorFor));
     sampler.LoadFailed += (slot, error) => screen.Log($"Couldn't put that on sampler pad {slot + 1}: {error}");
     foreach (var editor in gridEditors)
+        editor.Log += screen.Log;
+    foreach (var editor in structureEditors)
         editor.Log += screen.Log;
     using var input = new GlfwUiInput(window, ui);
     var browser = screen.Browser;
@@ -1351,6 +1359,27 @@ static int Run(ScreenshotTool.Request? capture)
     var menu = new ContextMenu(fonts.Body);
     screen.Options.Menu = menu;
     screen.Menu = menu;
+
+    // A song section right-clicked on a waveform, unlocked: what it is, split it, or back to as analysed.
+    foreach (var editor in structureEditors)
+    {
+        editor.MenuRequested += (structures, seconds, at) =>
+        {
+            if (structures.Structure is not { } structure || structure.IndexAt(seconds) is var index && index < 0)
+                return;
+            var kind = structure.Sections[index].Kind;
+            menu.Show(
+                at,
+                [
+                    .. Enum.GetValues<SectionKind>().Select(each => new MenuItem(SongStructure.Name(each), () => structures.SetKind(seconds, each), Checked: each == kind)),
+                    MenuItem.Separator,
+                    new MenuItem("Split here", () => structures.Split(seconds)),
+                    MenuItem.Separator,
+                    new MenuItem("Back to as analysed", structures.Reset, Enabled: structures.IsEdited),
+                ]
+            );
+        };
+    }
 
     // The headphones' settings drop down from their button on the title bar, which is lit while a deck's cued.
     var headphones = new HeadphonesPanel(audio, fonts.Small, fonts.Body, fonts.Bold, images);

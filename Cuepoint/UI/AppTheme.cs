@@ -74,6 +74,24 @@ static class AppTheme
     /// </summary>
     public static float4 DeckColor(string name) => name == "B" ? DeckB : DeckA;
 
+    // The song sections' colours, in SectionKind's order: the quiet ends cool, the loud middle warm.
+    static readonly float4[] Sections =
+    [
+        Colors.Hex(0x2EB8B0), // Intro: teal
+        Colors.Hex(0x4F86F0), // Verse: blue
+        Colors.Hex(0xF0B23A), // Chorus: amber
+        Colors.Hex(0x9C6CF0), // Bridge: purple
+        Colors.Hex(0x6FB85A), // Break: green
+        Colors.Hex(0xF07A30), // Build: orange
+        Colors.Hex(0xE8453C), // Drop: red
+        Colors.Hex(0x8C96A8), // Outro: slate
+    ];
+
+    /// <summary>
+    /// The colour a song's sections of <paramref name="kind"/> are drawn in.
+    /// </summary>
+    public static float4 SectionColor(Cuepoint.Audio.Analysis.SectionKind kind) => Sections[(int)kind % Sections.Length];
+
     /// <summary>
     /// The hotcue pads' colours, in order round the rainbow, with what to call each, to give one a hot cue; and white
     /// last, which no pad has of its own, to make nine for the Colour menu's three by three.

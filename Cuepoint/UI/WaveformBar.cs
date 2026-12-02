@@ -1,6 +1,7 @@
 using Brutal.Numerics;
 using Cuepoint.Audio;
 using Cuepoint.Audio.Analysis;
+using Cuepoint.Music;
 
 namespace Cuepoint.UI;
 
@@ -36,6 +37,99 @@ sealed class WaveformBar : Slider
     /// The deck's colour, or three bands, as the scrolling waveforms are.
     /// </summary>
     public WaveformColours Colours { get; set; }
+
+    /// <summary>
+    /// The song's sections, shown with <see cref="Colours"/> song structure as areas of their colours, the waveform in
+    /// each section's, with their names; while unlocked, their borders drag and a section right-clicked asks for its
+    /// menu, instead of seeking. None if null.
+    /// </summary>
+    public StructureEditor? Structure { get; set; }
+
+    /// <summary>
+    /// How bright the part of the song already played is in song structure, against the part to come.
+    /// </summary>
+    const float PLAYED_STRUCTURE = 0.3f;
+
+    SongStructure? ShownStructure => Colours == WaveformColours.Structure && Max > Min ? Structure?.Structure : null;
+
+    // Whether a section's border is being dragged, and where the pointer is.
+    bool _borderDrag;
+    float2? _pointer;
+
+    public WaveformBar()
+    {
+        PressEnded += _ =>
+        {
+            if (!_borderDrag)
+                return;
+            _borderDrag = false;
+            Structure?.EndDrag();
+        };
+    }
+
+    float Left => ScreenPosition.X + HandleLength / 2;
+
+    /// <summary>
+    /// The song's time at <paramref name="x"/> on screen.
+    /// </summary>
+    double SecondsAt(float x) => Min + Math.Clamp((x - Left) / Travel, 0, 1) * (Max - Min);
+
+    float XOf(double seconds) => MathF.Round(Left + OffsetOf(Math.Clamp((float)((seconds - Min) / (Max - Min)), 0, 1)));
+
+    /// <summary>
+    /// The border (by the section it starts) within a few pixels of <paramref name="x"/>, while the sections are shown
+    /// and unlocked; null if none.
+    /// </summary>
+    int? BorderAt(float x)
+    {
+        if (ShownStructure is not { } structure || Structure is not { Unlocked: true } || !Enabled)
+            return null;
+        int? nearest = null;
+        var best = 4f;
+        for (var i = 1; i < structure.Count; i++)
+        {
+            var distance = MathF.Abs(XOf(structure.StartOf(i)) - x);
+            if (distance <= best)
+                (nearest, best) = (i, distance);
+        }
+        return nearest;
+    }
+
+    public override Cursor Cursor => _borderDrag || _pointer is { } at && BorderAt(at.X) is not null ? Cursor.ResizeHorizontal : base.Cursor;
+
+    public override void PointerMove(float2 point)
+    {
+        _pointer = point;
+        base.PointerMove(point);
+    }
+
+    public override void PointerDown(float2 point, Modifiers modifiers)
+    {
+        _borderDrag = false;
+        if (BorderAt(point.X) is { } border && Structure!.BeginDrag(border))
+        {
+            _borderDrag = true;
+            return;
+        }
+        base.PointerDown(point, modifiers);
+    }
+
+    public override void PointerDrag(float2 point)
+    {
+        _pointer = point;
+        if (_borderDrag)
+            Structure?.DragTo(SecondsAt(point.X));
+        else
+            base.PointerDrag(point);
+    }
+
+    public override void SecondaryClick(float2 point)
+    {
+        if (ShownStructure is not null && Enabled)
+            Structure?.RequestMenu(SecondsAt(point.X), point);
+        else
+            base.SecondaryClick(point);
+    }
 
     /// <summary>
     /// How bright the part of the song already played is, in three bands, against the part to come at full colour: in
@@ -129,11 +223,11 @@ sealed class WaveformBar : Slider
     // plays, and looking through the bands for every column takes a good part of a frame.
     float[] _columnHeights = [];
     float4[] _columnBands = [];
-    (Waveform? Waveform, DetailWaveform? Bands, int Columns, float Tallest, float Min, float Max) _columnsFor;
+    (Waveform? Waveform, DetailWaveform? Bands, SongStructure? Structure, int Columns, float Tallest, float Min, float Max) _columnsFor;
 
-    void PrepareColumns(Waveform waveform, DetailWaveform? bands, int columns, float tallest)
+    void PrepareColumns(Waveform waveform, DetailWaveform? bands, SongStructure? structure, int columns, float tallest)
     {
-        var wanted = (waveform, bands, columns, tallest, Min, Max);
+        var wanted = (waveform, bands, structure, columns, tallest, Min, Max);
         if (_columnsFor == wanted)
             return;
         _columnsFor = wanted;
@@ -147,8 +241,12 @@ sealed class WaveformBar : Slider
                 continue;
             // The column's stretch of the song, in seconds, and its bands weighted as the scrolling waveforms weight
             // them, treble being far quieter than bass in energy for how much it's heard.
-            var (_, bass, mids, treble) = bands.Between(Min + column / Travel * (Max - Min), Min + (column + 1) / Travel * (Max - Min));
-            _columnBands[column] = ScrollingWaveform.ThreeBand(bass, mids * 1.5f, treble * 2.5f, OVERVIEW_CONTRAST);
+            var from = Min + column / Travel * (Max - Min);
+            var (_, bass, mids, treble) = bands.Between(from, Min + (column + 1) / Travel * (Max - Min));
+            // In song structure, its section's colour, brighter for treble, as the scrolling waveforms are.
+            _columnBands[column] = structure is not null
+                ? ScrollingWaveform.Shade(AppTheme.SectionColor(structure.Sections[structure.IndexAt(from)].Kind), bass, mids * 1.5f, treble * 2.5f)
+                : ScrollingWaveform.ThreeBand(bass, mids * 1.5f, treble * 2.5f, OVERVIEW_CONTRAST);
         }
     }
 
@@ -171,9 +269,15 @@ sealed class WaveformBar : Slider
         var playhead = OffsetOf(Fraction);
         var played = Faded(PlayedColor);
         var unplayed = Faded(UnplayedColor);
-        var bands = Colours == WaveformColours.ThreeBand && Detail is not null && Max > Min ? Detail : null;
+        var structure = ShownStructure;
+        var bands = Colours is WaveformColours.ThreeBand or WaveformColours.Structure && Detail is not null && Max > Min ? Detail : null;
+        if (bands is null)
+            structure = null;
         _darkenPlayed = bands is not null;
-        PrepareColumns(waveform, bands, columns, tallest);
+        var dimmed = structure is not null ? PLAYED_STRUCTURE : PLAYED_THREE_BAND;
+        PrepareColumns(waveform, bands, structure, columns, tallest);
+        if (structure is not null)
+            DrawSectionAreas(batch, structure);
         for (var column = 0; column < columns; column++)
         {
             var height = _columnHeights[column];
@@ -182,11 +286,13 @@ sealed class WaveformBar : Slider
             if (bands is not null)
             {
                 var band = _columnBands[column];
-                color = Faded(isPlayed ? band * new float4(PLAYED_THREE_BAND, PLAYED_THREE_BAND, PLAYED_THREE_BAND, 1) : band);
+                color = Faded(isPlayed ? band * new float4(dimmed, dimmed, dimmed, 1) : band);
             }
             batch.AddRect(new float2(left + column, bottom - height), new float2(1, height), color);
         }
 
+        if (structure is not null)
+            DrawSectionBorders(batch, structure);
         DrawRegion(batch, left);
         DrawSections(batch, left);
         DrawWarning(batch, left);
@@ -195,6 +301,41 @@ sealed class WaveformBar : Slider
         DrawMemoryCues(batch, left);
         DrawFlags(batch, left);
         DrawGhost(batch, left);
+    }
+
+    void DrawSectionAreas(Batch batch, SongStructure structure)
+    {
+        for (var i = 0; i < structure.Count; i++)
+        {
+            var (start, end) = (XOf(structure.StartOf(i)), XOf(structure.EndOf(i)));
+            if (end > start)
+                batch.AddRect(new float2(start, ScreenPosition.Y), new float2(end - start, Size.Y), Faded(Theme.Fade(AppTheme.SectionColor(structure.Sections[i].Kind), ScrollingWaveform.SECTION_AREA)));
+        }
+    }
+
+    /// <summary>
+    /// The borders between sections, stronger while they can be dragged, and each section's name at its top left, if
+    /// it fits.
+    /// </summary>
+    void DrawSectionBorders(Batch batch, SongStructure structure)
+    {
+        var unlocked = Structure is { Unlocked: true };
+        for (var i = 0; i < structure.Count; i++)
+        {
+            var color = AppTheme.SectionColor(structure.Sections[i].Kind);
+            var (start, end) = (XOf(structure.StartOf(i)), XOf(structure.EndOf(i)));
+            if (i > 0)
+                batch.AddRect(new float2(start - (unlocked ? 1 : 0), ScreenPosition.Y), new float2(unlocked ? 2 : 1, Size.Y), Faded(Theme.Fade(color, unlocked ? 1 : 0.7f)));
+            if (FlagFont is not { } font)
+                continue;
+            var name = SongStructure.Name(structure.Sections[i].Kind);
+            var size = font.Measure(name);
+            if (start + 3 + size.X + 3 > end)
+                continue;
+            var at = new float2(start + 3, MathF.Round(ScreenPosition.Y + Size.Y - SECTION_HEIGHT - size.Y - 1));
+            batch.AddRect(at - new float2(2, 0), new float2(MathF.Ceiling(size.X) + 4, size.Y), Faded(Theme.Fade(BackgroundColor, 0.7f)));
+            batch.AddText(font, name, at, Faded(color));
+        }
     }
 
     void DrawGhost(Batch batch, float left)

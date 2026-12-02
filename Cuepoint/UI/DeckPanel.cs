@@ -253,7 +253,8 @@ sealed class DeckPanel : Panel
         RollPads? roll = null,
         JumpPads? jump = null,
         SamplerPads? sampler = null,
-        StemPads? stems = null
+        StemPads? stems = null,
+        StructureEditor? structure = null
     )
     {
         _stems = stems;
@@ -301,6 +302,7 @@ sealed class DeckPanel : Panel
                 FlagFont = small,
             }
         );
+        _overview.Structure = structure;
         _overview.Changed += slider => _deck.Seek(TimeSpan.FromSeconds(slider.Value));
         _overview.Tooltip = "The whole song: click or drag to jump there";
 

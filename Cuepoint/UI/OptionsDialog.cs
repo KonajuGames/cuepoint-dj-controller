@@ -584,9 +584,14 @@ sealed class OptionsDialog : Panel
             new Dropdown<WaveformColours>(body)
             {
                 Width = 300,
-                Items = () => [UI.WaveformColours.Deck, UI.WaveformColours.ThreeBand],
+                Items = () => [UI.WaveformColours.Deck, UI.WaveformColours.ThreeBand, UI.WaveformColours.Structure],
                 Text = colours =>
-                    colours == UI.WaveformColours.ThreeBand ? "Three bands: bass red, mids green, treble blue" : "Deck colour, brighter for treble",
+                    colours switch
+                    {
+                        UI.WaveformColours.ThreeBand => "Three bands: bass red, mids green, treble blue",
+                        UI.WaveformColours.Structure => "Song structure: each section in its colour",
+                        _ => "Deck colour, brighter for treble",
+                    },
                 Selected = UI.WaveformColours.Deck,
             }
         );

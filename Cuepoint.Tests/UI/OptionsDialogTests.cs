@@ -73,14 +73,14 @@ public class OptionsDialogTests
     }
 
     [Fact]
-    public void The_waveform_colours_list_has_both_choices()
+    public void The_waveform_colours_list_has_every_choice()
     {
         var atlas = new FontAtlas();
         var font = atlas.Add(FontAtlas.FindSystemFont() ?? throw new InvalidOperationException("No system font"), 14);
         using var engine = new AudioEngine();
         var options = new OptionsDialog(engine, "C:\\Music", "C:\\library.json", font, font, font);
 
-        Assert.Equal(new[] { WaveformColours.Deck, WaveformColours.ThreeBand }, options.WaveformColours.Items());
+        Assert.Equal(new[] { WaveformColours.Deck, WaveformColours.ThreeBand, WaveformColours.Structure }, options.WaveformColours.Items());
     }
 
     [Fact]

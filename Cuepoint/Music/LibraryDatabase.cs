@@ -190,6 +190,10 @@ sealed class LibraryDatabase
 
     public SongNotes GetNotes(string path) => FileFor(path).GetNotes(path);
 
+    public IReadOnlyList<SongSection>? GetStructure(string path) => FileFor(path).GetStructure(path);
+
+    public void SetStructure(string path, IReadOnlyList<SongSection>? sections) => FileFor(path).SetStructure(path, sections);
+
     public void SetNotes(string path, SongNotes notes) => FileFor(path).SetNotes(path, notes);
 
     /// <summary>
