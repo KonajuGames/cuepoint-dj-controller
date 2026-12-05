@@ -355,13 +355,16 @@ sealed class SongBrowser : Panel
         key is Key.Up or Key.Down or Key.PageUp or Key.PageDown && List.KeyDown(key, modifiers);
 
     /// <summary>
-    /// What to list the songs of: a folder, virtual folder or filter from the folder list.
+    /// What to list the songs of: a folder, virtual folder or filter from the folder list. Changing it clears the search.
     /// </summary>
     public LibraryNode? Source
     {
         get => _source;
         set
         {
+            // Another folder or list starts with all its songs showing, not filtered by a search made in the last one.
+            if (value != _source)
+                _search.Text = "";
             if (_source is not null)
                 _source.SongsLoaded -= SourceSongsLoaded;
             _source = value;
