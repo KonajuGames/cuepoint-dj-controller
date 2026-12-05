@@ -3787,7 +3787,32 @@ static int Run(ScreenshotTool.Request? capture)
         : null;
     var lastFrame = Glfw.Time;
     var windowShown = false;
-    while (!window.ShouldClose && screenshots?.Done != true)
+    // Closing the window while a song's playing, by its close button, Alt+F4 or the taskbar, is asked about first,
+    // since a slip mid-set would stop the music. Closing to take in restored settings isn't.
+    var closeAgreed = false;
+    bool Closing()
+    {
+        if (!window.ShouldClose || closeAgreed || settingsRestored || screenshots is not null)
+            return window.ShouldClose;
+        var playing = decks.Where(deck => deck.IsPlaying).Select(deck => deck.Name).ToList();
+        if (playing.Count == 0)
+            return true;
+        window.ShouldClose = false;
+        if (window.IsIconified)
+            window.Restore();
+        confirmation.Show(
+            "Close Cuepoint?",
+            playing.Count == 1 ? $"Deck {playing[0]} is playing. Closing stops the music." : "Both decks are playing. Closing stops the music.",
+            "Close",
+            () =>
+            {
+                closeAgreed = true;
+                window.ShouldClose = true;
+            }
+        );
+        return false;
+    }
+    while (!Closing() && screenshots?.Done != true)
     {
         // Minimised, there's nothing to draw, but the decks, a controller and lighting software still need seeing to:
         // so everything carries on but the drawing, waking often enough to send lighting software every beat on time.
