@@ -95,7 +95,7 @@ public class LibraryTreeTests : IDisposable
     }
 
     // Takes in what's been looked for in the background until there's nothing more coming, or it's taken too long.
-    void ApplyAll(double seconds = 5)
+    void ApplyAll(double seconds = Waiting.Limit)
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         while (_library.Background.IsBusy && watch.Elapsed.TotalSeconds < seconds)

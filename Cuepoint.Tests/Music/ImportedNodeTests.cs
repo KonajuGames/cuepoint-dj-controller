@@ -14,7 +14,7 @@ public class ImportedNodeTests : IDisposable
     {
         _ = node.Songs;
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        while (node.IsLoadingSongs && watch.Elapsed.TotalSeconds < 5)
+        while (node.IsLoadingSongs && watch.Elapsed.TotalSeconds < Waiting.Limit)
         {
             _library.Background.Apply();
             Thread.Sleep(5);

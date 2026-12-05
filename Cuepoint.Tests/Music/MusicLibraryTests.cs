@@ -109,7 +109,7 @@ public class MusicLibraryTests
     /// <summary>
     /// Takes in a background scan once it's done, as the app does a frame at a time; false if it didn't finish in time.
     /// </summary>
-    static bool ApplyWithin(MusicLibrary library, double seconds = 5)
+    static bool ApplyWithin(MusicLibrary library, double seconds = Waiting.Limit)
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         while (watch.Elapsed.TotalSeconds < seconds)

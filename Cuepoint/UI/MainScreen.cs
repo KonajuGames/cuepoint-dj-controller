@@ -158,7 +158,8 @@ sealed class MainScreen : Panel
         Func<Deck, RollPads?>? rollPads = null,
         Func<Deck, JumpPads?>? jumpPads = null,
         Func<Deck, SamplerPads?>? samplerPads = null,
-        Func<Deck, StemPads?>? stemPads = null
+        Func<Deck, StemPads?>? stemPads = null,
+        Func<Deck, StructureEditor?>? structures = null
     )
     {
         Background = Theme.Background;
@@ -178,7 +179,7 @@ sealed class MainScreen : Panel
         foreach (var deck in decks)
         {
             var editor = gridEditors?.Invoke(deck);
-            var waveform = Add(new ScrollingWaveform(deck, AppTheme.DeckColor(deck.Name), fonts.Small, fonts.SmallBold) { Editor = editor });
+            var waveform = Add(new ScrollingWaveform(deck, AppTheme.DeckColor(deck.Name), fonts.Small, fonts.SmallBold) { Editor = editor, Structure = structures?.Invoke(deck) });
             _waveforms.Add(waveform);
             _gridEditors.Add(editor);
         }
@@ -188,7 +189,7 @@ sealed class MainScreen : Panel
         // Left to right: the first half of the decks, the mixer, the rest.
         // Decks right of the mixer are laid out as reflections, so each deck's mixing controls sit nearest the mixer.
         var deckPanels = decks
-            .Select((deck, i) => new DeckPanel(deck, fonts.Small, fonts.Body, fonts.Bold, fonts.Big, fonts.Badge, hotcueKeys?.Invoke(i), deckKeys?.Invoke(i), gridEditors?.Invoke(deck), images, rollPads?.Invoke(deck), jumpPads?.Invoke(deck), samplerPads?.Invoke(deck), stemPads?.Invoke(deck))
+            .Select((deck, i) => new DeckPanel(deck, fonts.Small, fonts.Body, fonts.Bold, fonts.Big, fonts.Badge, hotcueKeys?.Invoke(i), deckKeys?.Invoke(i), gridEditors?.Invoke(deck), images, rollPads?.Invoke(deck), jumpPads?.Invoke(deck), samplerPads?.Invoke(deck), stemPads?.Invoke(deck), structures?.Invoke(deck))
             {
                 Mirrored = i >= (decks.Count + 1) / 2,
             })

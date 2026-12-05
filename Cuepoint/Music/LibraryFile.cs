@@ -56,13 +56,13 @@ sealed class LibraryFile
     /// Whether it knows nothing: no analyses, hotcues, memory cues or fixed grids.
     /// </summary>
     public bool IsEmpty =>
-        _tracks.Count == 0 && _hotcues.Count == 0 && _memoryCues.Count == 0 && _cuePoints.Count == 0 && _hotcueDetails.Count == 0 && _memoryLoops.Count == 0 && _grids.Count == 0 && _notes.Count == 0;
+        _tracks.Count == 0 && _hotcues.Count == 0 && _memoryCues.Count == 0 && _cuePoints.Count == 0 && _hotcueDetails.Count == 0 && _memoryLoops.Count == 0 && _grids.Count == 0 && _notes.Count == 0 && _structures.Count == 0;
 
     /// <summary>
     /// Every song it knows anything about, by its full path.
     /// </summary>
     public IEnumerable<string> Paths =>
-        _tracks.Keys.Concat(_hotcues.Keys).Concat(_memoryCues.Keys).Concat(_cuePoints.Keys).Concat(_hotcueDetails.Keys).Concat(_memoryLoops.Keys).Concat(_grids.Keys).Concat(_notes.Keys).Distinct(StringComparer.OrdinalIgnoreCase);
+        _tracks.Keys.Concat(_hotcues.Keys).Concat(_memoryCues.Keys).Concat(_cuePoints.Keys).Concat(_hotcueDetails.Keys).Concat(_memoryLoops.Keys).Concat(_grids.Keys).Concat(_notes.Keys).Concat(_structures.Keys).Distinct(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Every song it's analysed or tried to, by its full path, with the size of the file it did that from.
@@ -76,6 +76,7 @@ sealed class LibraryFile
     Dictionary<string, HotcueDetail?[]> _hotcueDetails = new(StringComparer.OrdinalIgnoreCase);
     Dictionary<string, double[][]> _memoryLoops = new(StringComparer.OrdinalIgnoreCase);
     Dictionary<string, SongNotes> _notes = new(StringComparer.OrdinalIgnoreCase);
+    Dictionary<string, SongSection[]> _structures = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, GridRecord> _grids;
 
     LibraryFile(
@@ -160,6 +161,7 @@ sealed class LibraryFile
             loaded._hotcueDetails = loaded.Whole(file.HotcueDetails ?? []);
             loaded._memoryLoops = loaded.Whole(file.MemoryLoops ?? []);
             loaded._notes = loaded.Whole(file.Notes ?? []);
+            loaded._structures = loaded.Whole(file.Structures ?? []);
             return loaded;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
@@ -191,6 +193,7 @@ sealed class LibraryFile
         Move(_memoryLoops, other._memoryLoops);
         Move(_grids, other._grids);
         Move(_notes, other._notes);
+        Move(_structures, other._structures);
         if (moving.Count > 0)
             Dirty = other.Dirty = true;
         return moving.Count;
@@ -221,6 +224,7 @@ sealed class LibraryFile
         Move(_memoryLoops, other._memoryLoops);
         Move(_grids, other._grids);
         Move(_notes, other._notes);
+        Move(_structures, other._structures);
         if (moved)
             Dirty = other.Dirty = true;
         return moved;
@@ -430,6 +434,26 @@ sealed class LibraryFile
     }
 
     /// <summary>
+    /// The song at <paramref name="path"/>'s sections as set by hand; null if they're as analysed. The same list each
+    /// time until they're set again.
+    /// </summary>
+    public IReadOnlyList<SongSection>? GetStructure(string path) => _structures.GetValueOrDefault(Path.GetFullPath(path));
+
+    /// <summary>
+    /// Keeps <paramref name="sections"/> as the song at <paramref name="path"/>'s; null forgets them, for it to be as
+    /// analysed again.
+    /// </summary>
+    public void SetStructure(string path, IReadOnlyList<SongSection>? sections)
+    {
+        Dirty = true;
+        path = Path.GetFullPath(path);
+        if (sections is null || sections.Count == 0)
+            _structures.Remove(path);
+        else
+            _structures[path] = sections.Select(section => section with { Start = Math.Round(section.Start, 3) }).ToArray();
+    }
+
+    /// <summary>
     /// The song at <paramref name="path"/>'s rating, comment and colour.
     /// </summary>
     public SongNotes GetNotes(string path) => _notes.GetValueOrDefault(Path.GetFullPath(path)) ?? SongNotes.None;
@@ -550,6 +574,7 @@ sealed class LibraryFile
             MemoryLoops = _memoryLoops.Count > 0 ? Copy(_memoryLoops) : null,
             Grids = _grids.Count > 0 ? Copy(_grids) : null,
             Notes = _notes.Count > 0 ? Copy(_notes) : null,
+            Structures = _structures.Count > 0 ? Copy(_structures) : null,
         };
         Dirty = false;
         return () => Write(contents);
@@ -607,6 +632,11 @@ sealed class LibraryFile
         /// Each song's rating, comment and colour; songs with none are left out.
         /// </summary>
         public Dictionary<string, SongNotes>? Notes { get; set; }
+
+        /// <summary>
+        /// Each song's sections as set by hand, in order; songs left as analysed are left out.
+        /// </summary>
+        public Dictionary<string, SongSection[]>? Structures { get; set; }
     }
 
     sealed class GridRecord

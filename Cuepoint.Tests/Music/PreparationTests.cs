@@ -316,7 +316,7 @@ public sealed class PreparationTests : IDisposable
     static void Pump(MusicLibrary library, Func<bool> until)
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        while (!until() && watch.Elapsed.TotalSeconds < 5)
+        while (!until() && watch.Elapsed.TotalSeconds < Waiting.Limit)
         {
             library.Background.Apply();
             Thread.Sleep(5);
@@ -399,7 +399,7 @@ public sealed class PreparationTests : IDisposable
         Assert.Equal(song, preview.Song);
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        while (failure is null && watch.Elapsed.TotalSeconds < 10)
+        while (failure is null && watch.Elapsed.TotalSeconds < Waiting.Limit)
         {
             preview.Update();
             Thread.Sleep(5);

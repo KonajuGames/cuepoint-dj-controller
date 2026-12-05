@@ -92,7 +92,7 @@ public sealed class MidiClockTests
         Assert.True(port.Use("loopMIDI Port"));
         Assert.Equal("loopMIDI Port", port.Name);
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        while (output.Sent.Count < 5 && watch.Elapsed.TotalSeconds < 2)
+        while (output.Sent.Count < 5 && watch.Elapsed.TotalSeconds < Waiting.Limit)
             Thread.Sleep(10);
         Assert.Contains(MidiClock.Pulse, output.Sent);
 
