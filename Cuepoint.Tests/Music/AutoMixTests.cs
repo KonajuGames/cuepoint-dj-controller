@@ -776,6 +776,44 @@ public sealed class AutoMixTests
         Assert.True(rig.B.KeyLocked);
     }
 
+    static Rig FilterSweepReady()
+    {
+        var rig = new Rig(2);
+        rig.Describe = song => (song == rig.Mix.Songs[0] ? Rig.Analysed(125) : new TrackAnalysis(BeatGrid.Constant(126, FIRST_BEAT, 300), -9, 0.9f, DFlatMajor), 300);
+        rig.Started();
+        Assert.Equal(TransitionKind.FilterSweep, PlanOf(rig).Kind);
+        Assert.NotEqual(0, rig.B.Filter);
+        Assert.NotEqual(0, rig.B.Tempo);
+        Assert.False(rig.B.IsPlaying);
+        return rig;
+    }
+
+    [Fact]
+    public void Stopping_before_a_transition_sets_straight_what_was_ready_for_it()
+    {
+        var rig = FilterSweepReady();
+
+        rig.Mix.Stop("Stopped");
+
+        Assert.Equal(0, rig.B.Filter);
+        Assert.Equal(0, rig.B.Low);
+        Assert.Equal(0, rig.B.Tempo);
+        Assert.True(rig.A.IsPlaying);
+    }
+
+    [Fact]
+    public void Taking_over_before_a_transition_sets_straight_what_was_ready_but_keeps_what_was_moved()
+    {
+        var rig = FilterSweepReady();
+
+        rig.B.High = -0.4f;
+        rig.Run(0.05);
+
+        Assert.Equal("You took over", rig.Mix.Status);
+        Assert.Equal(0, rig.B.Filter);
+        Assert.Equal(-0.4f, rig.B.High);
+    }
+
     [Fact]
     public void The_clock_runs_on_and_the_total_comes_down_once_a_transition_s_planned()
     {

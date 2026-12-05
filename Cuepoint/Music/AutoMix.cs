@@ -579,6 +579,8 @@ sealed class AutoMix
     {
         if (!IsRunning)
             return;
+        if (_phase == Phase.Playing && _plan is not null)
+            UnreadyNext();
         _phase = Phase.Stopped;
         IsPaused = false;
         foreach (var deck in _decks)
@@ -590,6 +592,28 @@ sealed class AutoMix
         }
         Status = why;
         Log?.Invoke($"Auto-Mix: {why}");
+    }
+
+    /// <summary>
+    /// Sets straight what was made ready on the deck to come in, for a transition that hadn't begun: its EQ and filter,
+    /// and the tempo it was matched to if it isn't playing yet. Anything moved by hand since is left as it was put.
+    /// </summary>
+    void UnreadyNext()
+    {
+        var deck = _other;
+        if (!_left.TryGetValue(deck, out var left))
+            return;
+        static bool AsLeft(float now, float was) => MathF.Abs(now - was) <= TOLERANCE;
+        if (AsLeft(deck.Low, left.Low))
+            deck.Low = 0;
+        if (AsLeft(deck.Mid, left.Mid))
+            deck.Mid = 0;
+        if (AsLeft(deck.High, left.High))
+            deck.High = 0;
+        if (AsLeft(deck.Filter, left.Filter))
+            deck.Filter = 0;
+        if (!deck.IsPlaying && Math.Abs(deck.Tempo - left.Tempo) <= TOLERANCE)
+            deck.Tempo = 0;
     }
 
     public void Update(double elapsed)
