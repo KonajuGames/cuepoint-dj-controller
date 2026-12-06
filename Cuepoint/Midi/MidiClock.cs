@@ -233,15 +233,20 @@ sealed class MidiClockPort(IMidiPorts ports, MidiDevices? devices) : IDisposable
         _output = null;
         if (name is null)
             return true;
-        if (devices?.Devices.FirstOrDefault(device => device.Name == name && device.Output is not null) is { Output: { } shared })
+        // By its own name, or else the same device named as the other system names it (see ControllerName).
+        var open = devices?.Devices.Where(device => device.Output is not null).ToList() ?? [];
+        if ((open.FirstOrDefault(device => device.Name == name) ?? open.FirstOrDefault(device => ControllerName.Same(device.Name, name))) is { Output: { } shared } found)
         {
-            _output = new MidiClockOutput(name, shared, owned: false);
+            _output = new MidiClockOutput(found.Name, shared, owned: false);
             return true;
         }
-        var index = ports.OutputNames().ToList().IndexOf(name);
+        var outputs = ports.OutputNames().ToList();
+        var index = outputs.IndexOf(name);
+        if (index < 0)
+            index = outputs.FindIndex(output => output.Length > 0 && ControllerName.Same(output, name));
         if (index < 0 || ports.OpenOutput(index) is not { } output)
             return false;
-        _output = new MidiClockOutput(name, output, owned: true);
+        _output = new MidiClockOutput(outputs[index], output, owned: true);
         return true;
     }
 

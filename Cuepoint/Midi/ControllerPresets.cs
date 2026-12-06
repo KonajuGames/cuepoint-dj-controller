@@ -3,16 +3,17 @@ using Cuepoint.Music;
 namespace Cuepoint.Midi;
 
 /// <summary>
-/// Built-in mappings for controllers known by name, used until a control is learned differently.
+/// Built-in mappings for controllers known by name, used until a control is learned differently. The name's matched
+/// as <see cref="ControllerName.Key"/> has it, so a controller's found however Windows or a Mac names its port.
 /// </summary>
 static class ControllerPresets
 {
     public static ControllerMapping? For(string device) =>
-        device switch
+        ControllerName.Key(device) switch
         {
             "DDJ-SB3" => PioneerDdj(device),
-            // Older Pioneer controllers give their maker's name as well; which the DDJ-SB gives isn't known yet.
-            "DDJ-SB" or "PIONEER DDJ-SB" => PioneerDdjSb(device),
+            // Older Pioneer controllers give their maker's name as well ("PIONEER DDJ-SB"), which the key leaves out.
+            "DDJ-SB" => PioneerDdjSb(device),
             "DDJ-FLX4" => PioneerDdjRekordbox(device, flx4: true),
             "DDJ-400" => PioneerDdjRekordbox(device, flx4: false),
             _ => null,

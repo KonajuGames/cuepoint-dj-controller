@@ -356,6 +356,33 @@ sealed class ControllerMapping
     }
 
     /// <summary>
+    /// Where <paramref name="device"/>'s mapping is in <paramref name="folder"/>: under its own name if there's one
+    /// there, or else one saved for the same controller under another name (see <see cref="ControllerName"/>), as it
+    /// was learned on the other system and brought over with the settings; or where its own would go, if neither.
+    /// </summary>
+    public static string Find(string folder, string device)
+    {
+        var own = PathFor(folder, device);
+        if (File.Exists(own))
+            return own;
+        try
+        {
+            if (!Directory.Exists(folder))
+                return own;
+            var key = ControllerName.Key(device);
+            return Directory
+                    .EnumerateFiles(folder, "*.json")
+                    .Order(StringComparer.Ordinal)
+                    .FirstOrDefault(path => Load(path) is { } saved && ControllerName.Key(saved.Device is { Length: > 0 } name ? name : Path.GetFileNameWithoutExtension(path)) == key)
+                ?? own;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return own;
+        }
+    }
+
+    /// <summary>
     /// Where a device's own mapping is kept in <paramref name="folder"/>: its name, with anything a file name can't
     /// hold replaced.
     /// </summary>

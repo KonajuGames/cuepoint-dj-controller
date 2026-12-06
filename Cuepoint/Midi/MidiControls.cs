@@ -199,10 +199,20 @@ sealed class MidiControls : IDisposable
     /// </summary>
     public event Action<int>? SamplerLoadRequested;
 
+    /// <summary>
+    /// Where each device's mapping is kept, as found when it connected.
+    /// </summary>
+    readonly Dictionary<MidiDevice, string> _mappingPaths = [];
+
+    string MappingPath(MidiDevice device) =>
+        _mappingPaths.TryGetValue(device, out var path) ? path : ControllerMapping.PathFor(_folder, device.Name);
+
     void OnConnected(MidiDevice device)
     {
         // What was changed by hand, over the built-in mapping if there is one, so controls added to it since still come.
-        var saved = ControllerMapping.Load(ControllerMapping.PathFor(_folder, device.Name));
+        // It's kept where it was found, so one learned on the other system stays the one mapping for both.
+        var path = _mappingPaths[device] = ControllerMapping.Find(_folder, device.Name);
+        var saved = ControllerMapping.Load(path);
         var preset = ControllerPresets.For(device.Name);
         var mapping = saved is not null && preset is not null ? ControllerMapping.Over(preset, saved) : saved ?? preset;
         _mappings[device] = mapping ?? new ControllerMapping { Device = device.Name };
@@ -215,6 +225,7 @@ sealed class MidiControls : IDisposable
     void OnDisconnected(MidiDevice device)
     {
         _mappings.Remove(device);
+        _mappingPaths.Remove(device);
         foreach (var key in _lights.Keys.Where(key => key.Item1 == device).ToList())
             _lights.Remove(key);
         _shiftHeld.Remove(device);
@@ -230,7 +241,7 @@ sealed class MidiControls : IDisposable
     {
         try
         {
-            File.Delete(ControllerMapping.PathFor(_folder, device.Name));
+            File.Delete(MappingPath(device));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -262,7 +273,7 @@ sealed class MidiControls : IDisposable
 
     void SaveMapping(MidiDevice device, ControllerMapping mapping)
     {
-        if (mapping.Save(ControllerMapping.PathFor(_folder, device.Name)) is { } error)
+        if (mapping.Save(MappingPath(device)) is { } error)
             Log?.Invoke($"Couldn't save the mapping for {device.Name}: {error}");
     }
 
