@@ -3,8 +3,9 @@ using Brutal.SdlApi;
 namespace Cuepoint.Audio;
 
 /// <summary>
-/// Decodes any song a deck can play: <see cref="Aiff"/> for AIFF, SDL_mixer for MP3, WAV, FLAC and OGG, and Windows'
-/// Media Foundation for what it can't (AAC in .m4a, chiefly), when on Windows.
+/// Decodes any song a deck can play: <see cref="Aiff"/> for AIFF, SDL_mixer for MP3, WAV, FLAC and OGG, and the
+/// system's own codecs for what it can't (AAC and ALAC in .m4a, chiefly): Media Foundation on Windows, Core Audio on a
+/// Mac.
 /// </summary>
 static class AudioDecoder
 {
@@ -19,7 +20,7 @@ static class AudioDecoder
     }
 
     /// <summary>
-    /// Decodes <paramref name="path"/> into <paramref name="sink"/>. Media Foundation takes over only if SDL_mixer
+    /// Decodes <paramref name="path"/> into <paramref name="sink"/>. The system's decoder takes over only if SDL_mixer
     /// can't start on the file, so the sink never sees samples from both.
     /// </summary>
     public static (string? Title, string? Artist) Stream(string path, IPcmSink sink)
@@ -41,22 +42,34 @@ static class AudioDecoder
         {
             return SdlPcmDecoder.Stream(path, started);
         }
-        catch (SdlException sdlError) when (!started.HasStarted && OperatingSystem.IsWindows() && File.Exists(path))
+        catch (SdlException sdlError) when (!started.HasStarted && SystemDecoder is { } system && File.Exists(path))
         {
             try
             {
-                MediaFoundationDecoder.Stream(path, sink);
+                if (OperatingSystem.IsWindows())
+                    MediaFoundationDecoder.Stream(path, sink);
+                else if (OperatingSystem.IsMacOS())
+                    CoreAudioDecoder.Stream(path, sink);
                 return (null, null);
             }
-            catch (Exception mfError) when (mfError is not OperationCanceledException)
+            catch (Exception systemError) when (systemError is not OperationCanceledException)
             {
                 throw new InvalidOperationException(
-                    $"Couldn't decode {System.IO.Path.GetFileName(path)}. SDL_mixer: {sdlError.Message} Media Foundation: {mfError.Message}",
-                    mfError
+                    $"Couldn't decode {System.IO.Path.GetFileName(path)}. SDL_mixer: {sdlError.Message} {system}: {systemError.Message}",
+                    systemError
                 );
             }
         }
     }
+
+    /// <summary>
+    /// The system's own decoder, for what SDL_mixer can't decode, by name: Media Foundation on Windows, Core Audio on
+    /// a Mac; null elsewhere.
+    /// </summary>
+    static string? SystemDecoder =>
+        OperatingSystem.IsWindows() ? "Media Foundation"
+        : OperatingSystem.IsMacOS() ? "Core Audio"
+        : null;
 
     sealed class StartWatch(IPcmSink inner) : IPcmSink
     {
