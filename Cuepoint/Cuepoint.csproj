@@ -88,6 +88,18 @@
     <Using Include="Cue.Framework.Window" />
   </ItemGroup>
 
+  <!-- Built on a Mac without a platform, as a debug build is, Homebrew's Vulkan loader goes beside the executable, where
+       BRUTAL's Vulkan finds it before any older one in /usr/local/lib; MacVulkanLoader hands GLFW the same one.
+       Cuepoint.app carries its own (tools/package-mac.sh). -->
+  <Target Name="CopyHomebrewVulkanLoader" AfterTargets="Build" Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">
+    <ItemGroup>
+      <HomebrewVulkanLoader Include="/opt/homebrew/opt/vulkan-loader/lib/libvulkan.1.dylib" Condition="Exists('/opt/homebrew/opt/vulkan-loader/lib/libvulkan.1.dylib')" />
+      <HomebrewVulkanLoader Include="/usr/local/opt/vulkan-loader/lib/libvulkan.1.dylib" Condition="'@(HomebrewVulkanLoader)' == '' and Exists('/usr/local/opt/vulkan-loader/lib/libvulkan.1.dylib')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(HomebrewVulkanLoader)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Warning Condition="'@(HomebrewVulkanLoader)' == ''" Text="Homebrew's Vulkan loader wasn't found, so Cuepoint may not start from its build folder: brew install vulkan-loader molten-vk" />
+  </Target>
+
   <ItemGroup>
     <!-- The tests reach the app's own classes, which are internal to it. -->
     <InternalsVisibleTo Include="Cuepoint.Tests" />

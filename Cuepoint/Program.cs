@@ -47,6 +47,9 @@ if (OperatingSystem.IsMacOS() && Environment.GetEnvironmentVariable("VK_DRIVER_F
     if (File.Exists(moltenVk))
         MacEnvironment.Set("VK_DRIVER_FILES", moltenVk);
 }
+// Run from the build folder, GLFW is handed the Vulkan loader the build put beside the executable.
+if (OperatingSystem.IsMacOS())
+    MacVulkanLoader.ShareWithGlfwOutsideTheApp();
 
 var exitCode = 0;
 try
