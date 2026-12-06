@@ -29,10 +29,12 @@ public class VirtualDjTests : IDisposable
     [Fact]
     public void Documents_can_be_left_out_of_where_VirtualDJ_is_looked_for()
     {
-        var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        // On Linux without XDG folders, Documents is the home folder, which the others are in too, so it's the
+        // VirtualDJ folder in Documents that's looked for.
+        var inDocuments = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VirtualDJ");
 
-        Assert.Contains(VirtualDj.HomeFolders(), home => home.StartsWith(documents, StringComparison.Ordinal));
-        Assert.DoesNotContain(VirtualDj.HomeFolders(documents: false), home => home.StartsWith(documents, StringComparison.Ordinal));
+        Assert.Contains(inDocuments, VirtualDj.HomeFolders());
+        Assert.DoesNotContain(inDocuments, VirtualDj.HomeFolders(documents: false));
         Assert.NotEmpty(VirtualDj.HomeFolders(documents: false));
     }
 

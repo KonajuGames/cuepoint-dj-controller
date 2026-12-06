@@ -89,8 +89,9 @@ static int Run(ScreenshotTool.Request? capture)
 
     // It's made maximised, as the screen is laid out to fill it, but hidden: Windows would otherwise show it empty
     // while the app gets going, white where it was first sized and black beyond. It's shown once the first frame is
-    // drawn.
-    Glfw.WindowHint(GlfwWindowHint.Visible, 0);
+    // drawn. Not on Linux, where a window shown after it's made hidden can be closed as soon as it appears (WSLg's
+    // does), and there's no white to hide.
+    Glfw.WindowHint(GlfwWindowHint.Visible, OperatingSystem.IsLinux() ? 1 : 0);
     Glfw.WindowHint(GlfwWindowHint.Maximized, capture is null ? 1 : 0);
     // The feature tour drives the window itself: the mouse passes through it to whatever's beneath, and it doesn't
     // take the focus from what's being worked in, so nothing typed or clicked meanwhile reaches it.
@@ -255,9 +256,9 @@ static int Run(ScreenshotTool.Request? capture)
     bool IsRecursive(string path) => recursiveNode?.Path == path;
 
     // The library scans now and reads tags in the background; songs load onto decks in the background too. It's the
-    // folder last chosen as the library, or Windows' own Music folder to begin with.
+    // folder last chosen as the library, or the system's own Music folder to begin with.
     // It's looked through in the background once the screen's up, so a big one doesn't keep the window waiting.
-    using var library = new MusicLibrary(settings.MusicFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), settings.LibraryRecursive, scan: false);
+    using var library = new MusicLibrary(settings.MusicFolder ?? UserFolders.Music, settings.LibraryRecursive, scan: false);
 
     // The library's folder is watched, so songs added, changed or taken away show up without starting again; watched
     // afresh whenever the library moves or goes recursive. Paths notWatched says are passed over (recordings being
@@ -783,7 +784,7 @@ static int Run(ScreenshotTool.Request? capture)
     // The mix can be recorded, as the room hears it, with the title bar's record button: into a WAV file named for
     // when it started, in the recordings folder.
     var recordingsFolder =
-        settings.RecordingsFolder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "Cuepoint Recordings");
+        settings.RecordingsFolder ?? Path.Combine(UserFolders.Music, "Cuepoint Recordings");
     screen.Options.RecordingsFolder = recordingsFolder;
     notWatched = path => path.StartsWith(LibraryFile.WithSeparator(recordingsFolder), StringComparison.OrdinalIgnoreCase);
     var tracklistDialog = new TracklistDialog(ui, fonts.Body, fonts.Bold, fonts.Heading);
@@ -1786,12 +1787,15 @@ static int Run(ScreenshotTool.Request? capture)
     // DJ controllers, found as they're plugged in. The load buttons take the selected song; the browse knob works
     // the list (and with Shift, the folders) as the arrow keys do.
     // Not for the screenshot tool, which leaves the user's controllers alone.
-    // Windows' own MIDI, or a Mac's CoreMIDI (made here, on the window's thread, so it hears of controllers coming
-    // and going).
+    // Windows' own MIDI, a Mac's CoreMIDI (made here, on the window's thread, so it hears of controllers coming
+    // and going), or ALSA's sequencer on Linux.
     IMidiPorts? midiPorts = capture is not null ? null
         : OperatingSystem.IsWindows() ? new WinMidi()
         : OperatingSystem.IsMacOS() ? new MacMidi()
+        : OperatingSystem.IsLinux() ? new LinuxMidi()
         : null;
+    // Closed last, after the controllers and the clock that use it.
+    using var ownedMidiPorts = midiPorts as IDisposable;
     using var midiDevices = midiPorts is not null ? new MidiDevices(midiPorts) : null;
     ControllerDialog? controllerDialog = null;
     // The tempo sent out as MIDI clock, on the output chosen in the options.

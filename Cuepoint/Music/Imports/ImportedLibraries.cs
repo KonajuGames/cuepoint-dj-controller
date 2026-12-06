@@ -57,7 +57,7 @@ sealed class ImportedLibraries
     {
         driveRoots = driveRoots.ToList();
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var music = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+        var music = UserFolders.Music;
         string[] personal = personalFolders
             ? [Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Path.Combine(home, "Downloads")]
             : [];

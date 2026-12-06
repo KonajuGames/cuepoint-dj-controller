@@ -186,7 +186,9 @@ public class ImportRecordTests
 
         Assert.True(ImportRecord.IsNew(record.Serato, song));
         Assert.False(ImportRecord.IsNew(record.Serato, song));
-        Assert.False(ImportRecord.IsNew(record.Serato, song.ToUpperInvariant()));
+        // The same file in other capitals, where file names don't tell them apart; on Linux they're another file.
+        if (!OperatingSystem.IsLinux())
+            Assert.False(ImportRecord.IsNew(record.Serato, song.ToUpperInvariant()));
 
         File.SetLastWriteTimeUtc(song, DateTime.UtcNow.AddMinutes(5));
         Assert.True(ImportRecord.IsNew(record.Serato, song));
@@ -203,7 +205,9 @@ public class ImportRecordTests
 
         var loaded = ImportRecord.Load(folder["imports.json"]);
 
-        Assert.False(ImportRecord.IsNew(loaded.Rekordbox, xml.ToUpperInvariant()));
+        Assert.False(ImportRecord.IsNew(loaded.Rekordbox, xml));
+        if (!OperatingSystem.IsLinux())
+            Assert.False(ImportRecord.IsNew(loaded.Rekordbox, xml.ToUpperInvariant()));
         Assert.Empty(ImportRecord.Load(folder["missing.json"]).Serato);
     }
 }
