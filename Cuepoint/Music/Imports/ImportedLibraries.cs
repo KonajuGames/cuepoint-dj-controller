@@ -5,7 +5,7 @@ namespace Cuepoint.Music.Imports;
 /// <summary>
 /// What other DJ software has that Cuepoint can use: Rekordbox collections exported as XML, Serato's crates, grouped
 /// by the _Serato_ folder they're in (one per drive with any), and VirtualDJ's virtual folders and hot cues, by the
-/// VirtualDJ folder they're in (its home, and one per drive with any).
+/// VirtualDJ folder they're in (its home, and one per drive with any); and on a Mac, Apple Music's playlists.
 /// </summary>
 sealed class ImportedLibraries
 {
@@ -36,7 +36,12 @@ sealed class ImportedLibraries
     /// </summary>
     public IReadOnlyList<VirtualDjHome> VirtualDj { get; init; } = [];
 
-    public bool IsEmpty => Rekordbox.Count == 0 && Serato.Count == 0 && VirtualDj.Count == 0;
+    /// <summary>
+    /// The playlists made in Apple Music, in their folders, on a Mac.
+    /// </summary>
+    public IReadOnlyList<AppleMusicPlaylist> AppleMusic { get; init; } = [];
+
+    public bool IsEmpty => Rekordbox.Count == 0 && Serato.Count == 0 && VirtualDj.Count == 0 && AppleMusic.Count == 0;
 
     /// <summary>
     /// Looks for Rekordbox collections in the folders an export usually goes (Documents, Music, Desktop, Downloads,
@@ -45,9 +50,10 @@ sealed class ImportedLibraries
     /// VirtualDJ's folders in <paramref name="virtualDjHomes"/> (where VirtualDJ keeps its home, if not given) and at
     /// the root of each drive. Without <paramref name="personalFolders"/>, Documents, the Desktop and Downloads are
     /// left alone, as a Mac asks the user before an app looks in each: only Documents' VirtualDJ folder is looked in,
-    /// and only if VirtualDJ is installed.
+    /// and only if VirtualDJ is installed. With <paramref name="appleMusic"/>, on a Mac, Apple Music's playlists come
+    /// too.
     /// </summary>
-    public static ImportedLibraries Find(string libraryFolder, IEnumerable<string> driveRoots, IEnumerable<string>? chosen = null, IEnumerable<string>? virtualDjHomes = null, bool personalFolders = true)
+    public static ImportedLibraries Find(string libraryFolder, IEnumerable<string> driveRoots, IEnumerable<string>? chosen = null, IEnumerable<string>? virtualDjHomes = null, bool personalFolders = true, bool appleMusic = false)
     {
         driveRoots = driveRoots.ToList();
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -83,7 +89,9 @@ sealed class ImportedLibraries
 
         var virtualDj = Imports.VirtualDj.Find(virtualDjHomes ?? Imports.VirtualDj.HomeFolders(personalFolders || Imports.VirtualDj.IsInstalled()), systemRoot, driveRoots);
 
-        return new ImportedLibraries { Rekordbox = rekordbox, Serato = serato, VirtualDj = virtualDj };
+        var appleMusicPlaylists = appleMusic && OperatingSystem.IsMacOS() ? AppleMusicLibrary.Playlists() : [];
+
+        return new ImportedLibraries { Rekordbox = rekordbox, Serato = serato, VirtualDj = virtualDj, AppleMusic = appleMusicPlaylists };
     }
 
     static IEnumerable<string> XmlFilesIn(string folder)

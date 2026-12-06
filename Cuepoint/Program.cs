@@ -512,7 +512,7 @@ static int Run(ScreenshotTool.Request? capture)
     }
     var lastFolder = settings.BrowserFolder is { } lastPath ? LibraryTree.Find(folders, lastPath) : null;
     // One in what's imported isn't known of yet, and is gone back to once it is.
-    var lastFolderToRestore = lastFolder is null && settings.BrowserFolder is ["Rekordbox" or "Serato" or "VirtualDJ", ..] ? settings.BrowserFolder : null;
+    var lastFolderToRestore = lastFolder is null && settings.BrowserFolder is ["Rekordbox" or "Serato" or "VirtualDJ" or LibraryTree.APPLE_MUSIC, ..] ? settings.BrowserFolder : null;
     if (lastFolder is { HasSongs: true })
         ShowFolder(lastFolder);
     else
@@ -546,7 +546,7 @@ static int Run(ScreenshotTool.Request? capture)
         {
             // Not on a Mac, which would ask to let the app into Documents, the Desktop and Downloads each time it's
             // rebuilt, just to look for an export there; one there comes in by being chosen to import.
-            var found = ImportedLibraries.Find(importRoot, VirtualFolders.ReadyDrives().Select(drive => drive.Root), importChosen, personalFolders: !OperatingSystem.IsMacOS());
+            var found = ImportedLibraries.Find(importRoot, VirtualFolders.ReadyDrives().Select(drive => drive.Root), importChosen, personalFolders: !OperatingSystem.IsMacOS(), appleMusic: true);
             var collections = found.Rekordbox.Concat(found.VirtualDj.Select(home => home.Cues).OfType<RekordboxCollection>());
             return (Found: found, Files: collections.ToDictionary(collection => collection, FilesThere));
         },
@@ -617,7 +617,7 @@ static int Run(ScreenshotTool.Request? capture)
         }
         importRecord.Save(importRecordPath);
 
-        folders.RemoveAll(node => node.Kind == LibraryNodeKind.Group && node.Name is "Rekordbox" or "Serato" or "VirtualDJ");
+        folders.RemoveAll(node => node.Kind == LibraryNodeKind.Group && node.Name is "Rekordbox" or "Serato" or "VirtualDJ" or LibraryTree.APPLE_MUSIC);
         folders.InsertRange(folders.IndexOf(virtualFoldersNode) + 1, LibraryTree.ImportedNodes(library, imports));
         screen.FolderTree.Roots = folders;
         if (lastFolderToRestore is { } last && browser.Source == folders[0] && LibraryTree.Find(folders, last) is { HasSongs: true } node)
@@ -635,6 +635,9 @@ static int Run(ScreenshotTool.Request? capture)
         var lists = imports.VirtualDj.Sum(home => CountLists(home.Lists));
         if (lists > 0)
             kinds.Add(lists == 1 ? "a VirtualDJ virtual folder" : $"{lists} VirtualDJ virtual folders");
+        var playlists = CountAppleMusic(imports.AppleMusic);
+        if (playlists > 0)
+            kinds.Add(playlists == 1 ? "an Apple Music playlist" : $"{playlists} Apple Music playlists");
         if (kinds.Count == 0)
         {
             // Only VirtualDJ's hot cues: nothing new in the folder list.
@@ -647,6 +650,7 @@ static int Run(ScreenshotTool.Request? capture)
     }
 
     static int CountLists(IEnumerable<VirtualDjList> lists) => lists.Sum(list => list.IsFolder ? CountLists(list.Children) : 1);
+    static int CountAppleMusic(IEnumerable<AppleMusicPlaylist> lists) => lists.Sum(list => list.IsFolder ? CountAppleMusic(list.Children) : 1);
 
     // The folder list's "Rekordbox" node, made if there wasn't one, after the virtual folders; or opened afresh to
     // show what's changed.
@@ -4181,7 +4185,7 @@ static int Run(ScreenshotTool.Request? capture)
             // Apple Music's library, for its covers, read now the window's up, so macOS asks whether Cuepoint may use
             // it at the start rather than over the decks partway through a mix.
             if (OperatingSystem.IsMacOS() && capture is null)
-                AppleMusicCovers.ReadSoon();
+                AppleMusicLibrary.ReadSoon();
         }
     }
 

@@ -49,8 +49,8 @@ public class ImportedNodeTests : IDisposable
     [Fact]
     public void Nothing_found_adds_nothing()
     {
-        Assert.DoesNotContain(Build(new ImportedLibraries()), node => node.Name is "Rekordbox" or "Serato");
-        Assert.DoesNotContain(Build(null), node => node.Name is "Rekordbox" or "Serato");
+        Assert.DoesNotContain(Build(new ImportedLibraries()), node => node.Name is "Rekordbox" or "Serato" or "Apple Music");
+        Assert.DoesNotContain(Build(null), node => node.Name is "Rekordbox" or "Serato" or "Apple Music");
     }
 
     [Fact]
@@ -99,6 +99,21 @@ public class ImportedNodeTests : IDisposable
 
         Assert.Equal(new[] { "C:", "E:" }, Names(LibraryTree.Find(nodes, ["Serato"])!.Children));
         Assert.NotNull(LibraryTree.Find(nodes, ["Serato", "E:", "Gig"]));
+    }
+
+    [Fact]
+    public void Apple_Music_lists_its_playlists_in_their_folders()
+    {
+        var friday = new AppleMusicPlaylist("Friday", false, [], [_folder["Music", "b.mp3"], _folder["Gone", "x.mp3"], _folder["Elsewhere", "c.mp3"]]);
+        var nodes = Build(new ImportedLibraries { AppleMusic = [new("Gigs", true, [friday], []), new("Warm up", false, [], [_folder["Music", "a.mp3"]])] });
+
+        Assert.Equal(new[] { "Music library", "Local drives", "Virtual folders", "Apple Music", "Lists", "Filters" }, Names(nodes));
+        Assert.Equal(new[] { "Gigs", "Warm up" }, Names(LibraryTree.Find(nodes, ["Apple Music"])!.Children));
+        var playlist = LibraryTree.Find(nodes, ["Apple Music", "Gigs", "Friday"])!;
+        Assert.Equal(LibraryNodeKind.Imported, playlist.Kind);
+        // In the playlist's order, those whose files are here, in the library or not.
+        Assert.Equal(new[] { _folder["Music", "b.mp3"], _folder["Elsewhere", "c.mp3"] }, Loaded(playlist).Select(song => song.Path));
+        Assert.False(LibraryTree.Find(nodes, ["Apple Music", "Gigs"])!.HasSongs);
     }
 }
 

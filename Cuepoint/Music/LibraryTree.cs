@@ -474,7 +474,8 @@ static class LibraryTree
 
     /// <summary>
     /// A "Rekordbox" node, with each collection under it and its playlists under that, a "Serato" node, with its
-    /// crates, and a "VirtualDJ" node, with its virtual folders, for each that has anything.
+    /// crates, a "VirtualDJ" node, with its virtual folders, and an "Apple Music" node, with its playlists, for each
+    /// that has anything.
     /// </summary>
     public static IEnumerable<LibraryNode> ImportedNodes(MusicLibrary library, ImportedLibraries? imports)
     {
@@ -515,7 +516,27 @@ static class LibraryTree
                         : homes.Select(home => new LibraryNode(Name(home), LibraryNodeKind.Group, children: () => home.Lists.Select(list => VirtualDjNode(library, list))))
             );
         }
+
+        if (imports.AppleMusic.Count > 0)
+        {
+            var playlists = imports.AppleMusic;
+            yield return new(APPLE_MUSIC, LibraryNodeKind.Group, children: () => playlists.Select(playlist => AppleMusicNode(library, playlist)));
+        }
     }
+
+    /// <summary>
+    /// The folder list's name for Apple Music's playlists.
+    /// </summary>
+    public const string APPLE_MUSIC = "Apple Music";
+
+    static LibraryNode AppleMusicNode(MusicLibrary library, AppleMusicPlaylist playlist) =>
+        playlist.IsFolder
+            ? new(playlist.Name, LibraryNodeKind.Group, children: () => playlist.Children.Select(child => AppleMusicNode(library, child)))
+            : new(playlist.Name, LibraryNodeKind.Imported, () => SongsAt(library, playlist.Paths))
+            {
+                SongPaths = () => playlist.Paths,
+                LoadSongs = done => library.LoadSongsAt(playlist.Paths, done),
+            };
 
     static LibraryNode VirtualDjNode(MusicLibrary library, VirtualDjList list) =>
         list.IsFolder

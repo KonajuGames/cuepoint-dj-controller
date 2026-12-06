@@ -96,7 +96,7 @@
 <li class="toc-section"><a class="entry" href="#moving-songs"><span class="num">10.11</span><span class="title">Moving songs</span><span class="dots"></span><span class="pg">29</span></a></li>
 <li class="toc-section"><a class="entry" href="#deleting"><span class="num">10.12</span><span class="title">Deleting songs</span><span class="dots"></span><span class="pg">29</span></a></li>
 <li class="toc-section"><a class="entry" href="#export-drive"><span class="num">10.13</span><span class="title">Exporting to a USB drive</span><span class="dots"></span><span class="pg">29</span></a></li>
-<li class="toc-section"><a class="entry" href="#imports"><span class="num">10.14</span><span class="title">Rekordbox, Serato and VirtualDJ</span><span class="dots"></span><span class="pg">29</span></a></li>
+<li class="toc-section"><a class="entry" href="#imports"><span class="num">10.14</span><span class="title">Rekordbox, Serato, VirtualDJ and Apple Music</span><span class="dots"></span><span class="pg">29</span></a></li>
 <li class="toc-section"><a class="entry" href="#looks"><span class="num">10.15</span><span class="title">Looks, text and screen size</span><span class="dots"></span><span class="pg">29</span></a></li>
 <li class="toc-chapter"><a class="entry" href="#automix"><span class="num">11</span><span class="title">Auto-Mix and Up next</span><span class="dots"></span><span class="pg">31</span></a></li>
 <li class="toc-section"><a class="entry" href="#automix-start"><span class="num">11.1</span><span class="title">Starting Auto-Mix</span><span class="dots"></span><span class="pg">31</span></a></li>
@@ -298,7 +298,7 @@
 
 
 <h2 id="library-tour">The folder list and song list</h2>
-<p>At the bottom left, the <b>folder list</b> shows your music library, drives, virtual folders, smart playlists, lists such as History and Suggested next, filters, and any Rekordbox, Serato and VirtualDJ libraries. On the right, the <b>song list</b> shows the songs in whatever's chosen, with the search box above it. The <b>status line</b> along the bottom says what Cuepoint has just done. See <a href="#library">The library</a>.</p>
+<p>At the bottom left, the <b>folder list</b> shows your music library, drives, virtual folders, smart playlists, lists such as History and Suggested next, filters, and any Rekordbox, Serato and VirtualDJ libraries, and Apple Music's playlists on a Mac. On the right, the <b>song list</b> shows the songs in whatever's chosen, with the search box above it. The <b>status line</b> along the bottom says what Cuepoint has just done. See <a href="#library">The library</a>.</p>
 <figure class="shot"><img src="images/library.png" alt="The folder list (left) and the song list (right). The songs on decks A and B are marked, and played songs are ticked." style="width:174.0mm"><figcaption>The folder list (left) and the song list (right). The songs on decks A and B are marked, and played songs are ticked.</figcaption></figure>
 
 </section>
@@ -601,7 +601,7 @@
     <tr><td><b>Smart playlists</b></td><td>Saved searches (<a href="#smart-playlists">Smart playlists</a>).</td></tr>
     <tr><td><b>Lists</b></td><td><b>Suggested next</b>, <b>History</b>, <b>Past sets</b>, <b>Recently added</b> and <b>Duplicates</b>.</td></tr>
     <tr><td><b>Filters</b></td><td>Live filters such as <b>Compatible with deck A</b> (in key and tempo), tempo bands, <b>Variable tempo</b> and <b>Not analysed yet</b>.</td></tr>
-    <tr><td><b>Rekordbox</b>, <b>Serato</b>, <b>VirtualDJ</b></td><td>Playlists and crates from those apps, when found (<a href="#imports">Rekordbox, Serato and VirtualDJ</a>).</td></tr>
+    <tr><td><b>Rekordbox</b>, <b>Serato</b>, <b>VirtualDJ</b>, <b>Apple Music</b></td><td>Playlists and crates from those apps, when found; Apple Music on a Mac (<a href="#imports">Rekordbox, Serato, VirtualDJ and Apple Music</a>).</td></tr>
   </tbody>
 </table>
 <figure class="shot"><img src="images/library-menu.png" data-scale="0.2" alt="The Music library&#x27;s right-click menu." style="width:56.6mm"><figcaption>The Music library's right-click menu.</figcaption></figure>
@@ -679,11 +679,12 @@
 <h2 id="export-drive" data-ix="Export to drive; USB drives">Exporting to a USB drive</h2>
 <p>Right-click a virtual folder, Rekordbox playlist, Serato crate or VirtualDJ folder and choose <b>Export to drive</b> to copy it to a removable drive. Its songs go in a folder of its name under <code>Music</code> on the drive, it shows as a virtual folder there, and the drive's <code>Cuepoint\library.json</code> gets each song's analysis and cues. Songs already copied aren't copied again. A drive prepared on Windows plays on a Mac and the other way round.</p>
 
-<h2 id="imports" data-ix="Rekordbox; Serato; VirtualDJ; Importing">Rekordbox, Serato and VirtualDJ</h2>
+<h2 id="imports" data-ix="Rekordbox; Serato; VirtualDJ; Apple Music; Importing">Rekordbox, Serato, VirtualDJ and Apple Music</h2>
 <ul>
   <li><b>Rekordbox:</b> export your collection as XML from Rekordbox. Cuepoint finds it in the usual places, or choose it with <b>Import › Rekordbox XML</b> on the Music library's right-click menu (Mac: <b>File › Import Rekordbox XML…</b>). Its playlists show under <b>Rekordbox</b>, and its hot cues, memory cues and beat grids come in for songs that don't have their own here.</li>
   <li><b>Serato:</b> crates show under <b>Serato</b>. Hot cues come in from the song's tags when it's first loaded, with Serato's beat grid if it's locked there. To bring them in for many songs at once, right-click a folder, crate or songs and choose <b>Import Serato cues and grids</b>.</li>
   <li><b>VirtualDJ:</b> virtual folders show under <b>VirtualDJ</b>, and hot cues from its <code>database.xml</code> come in with their names and colours.</li>
+  <li><b>Apple Music</b> (Mac): the playlists you've made in Apple Music show under <b>Apple Music</b>, in their folders, smart playlists too, with the songs that are on this Mac. Apple Music's own lists, such as Library and Purchased, aren't brought in. They're read as Cuepoint starts, so a playlist changed in Apple Music shows its changes the next time it starts.</li>
 </ul>
 <p>Hot cues you clear in Cuepoint don't come back from these imports.</p>
 <aside class="platform" data-ix="Rekordbox!finding the XML on a Mac" id="ix-29">
@@ -1135,6 +1136,7 @@
 <div class="sub">again, <a class="page" href="#ix-23">19</a></div>
 <div class="sub">what it finds, <a class="page" href="#ix-1">5</a></div>
 <div class="sub">when idle, <a class="page" href="#ix-21">19</a></div>
+<div class="term">Apple Music, <a class="page" href="#imports">29</a></div>
 <div class="term">Audio formats, <a class="page" href="#file-types">51</a></div>
 <div class="term">Auto cue, <a class="page" href="#ix-12">12</a></div>
 <div class="term">Automatic gain, <a class="page" href="#ix-25">21</a></div>

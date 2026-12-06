@@ -1,11 +1,12 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using Cuepoint.Music;
 
 namespace Cuepoint.Audio;
 
 /// <summary>
 /// A song's cover picture on a Mac: the counterpart of <see cref="CoverArt"/>. The picture file comes out of the
-/// song's tags by <see cref="EmbeddedCover"/>, or else Apple Music's library by <see cref="AppleMusicCovers"/>, and is
+/// song's tags by <see cref="EmbeddedCover"/>, or else Apple Music's library by <see cref="AppleMusicLibrary"/>, and is
 /// decoded by the Mac's own ImageIO and drawn smaller by Core Graphics, into sRGB. Safe to call from any thread, but
 /// it reads the file, so it's for a worker thread rather than the UI's.
 /// </summary>
@@ -26,14 +27,14 @@ static unsafe partial class MacCoverArt
     /// the song's own file comes first, and failing that the one Apple Music keeps for it.
     /// </summary>
     public static CoverPicture? Read(string path, int size) =>
-        (EmbeddedCover.Read(path)?.Data ?? AppleMusicCovers.Find(path)) is { } data ? Decode(data, size) : null;
+        (EmbeddedCover.Read(path)?.Data ?? AppleMusicLibrary.FindCover(path)) is { } data ? Decode(data, size) : null;
 
     /// <summary>
     /// The song's cover as its picture file, to tag another file with: from the song's own tags, or failing that from
     /// Apple Music's library, if it's a JPEG or PNG there.
     /// </summary>
     public static CoverImage? ReadImage(string path) =>
-        EmbeddedCover.Read(path) ?? (AppleMusicCovers.Find(path) is { } data ? CoverImage.From(data) : null);
+        EmbeddedCover.Read(path) ?? (AppleMusicLibrary.FindCover(path) is { } data ? CoverImage.From(data) : null);
 
     /// <summary>
     /// The picture file in <paramref name="data"/> (a JPEG or PNG), scaled down to fit <paramref name="size"/>, as
