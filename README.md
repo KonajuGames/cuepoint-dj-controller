@@ -268,6 +268,7 @@ What's different on a Mac:
 
 - **Cmd** does what Ctrl does on Windows (Cmd + Z, Cmd + F, and the rest), and the shortcuts say so. Ctrl works too.
 - The window has the Mac's own title bar and buttons, with Cuepoint's bar under them.
+- **Menu bar:** the Mac's own menus. **Cuepoint** has About, **Settings…** (Cmd + ,), Hide and Quit (Cmd + Q, which asks first while a deck's playing, as closing the window does). **File** makes smart playlists and virtual folders, imports a Rekordbox XML, exports the play history, records the mix and backs up or restores the settings. **Edit** has Undo, Cut, Copy, Paste, Select All and Find, which do what their Cmd keys do. **Decks** loads the selected song or the next in Up next onto either deck, unloads one, previews in the headphones (Cmd + P) and panics (Cmd + Delete). **View** has full screen (Ctrl + Cmd + F), **Window** the Mac's own window commands, and **Help** the keyboard shortcuts.
 - **Full screen:** Ctrl + Cmd + F, or the window's green button, takes Cuepoint full screen in a Space of its own, and back. It opens full screen again if it was full screen when it closed.
 - The drives in the folder list are the startup disk and each drive in `/Volumes`. A drive's library and playlists work on either computer, so a USB stick prepared on one plays on the other.
 - Deleted files go to the Trash, the streaming password is kept in the Keychain, and settings and analyses are in `~/Library/Application Support/Cuepoint`.

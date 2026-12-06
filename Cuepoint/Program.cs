@@ -3802,6 +3802,131 @@ static int Run(ScreenshotTool.Request? capture)
             shots
         )
         : null;
+    if (OperatingSystem.IsMacOS() && screenshots is null)
+        InstallMacMenus();
+
+    // The Mac's menu bar, in place of GLFW's bare one. What a menu does runs after the events, as the right-click
+    // menus' does, so a dialog it opens isn't opened from inside AppKit's handling of the click. Items with a Cmd key
+    // press that key through the UI, as the menu takes it before the window sees it: a text box still copies and
+    // pastes, and the rest do as their keys always have.
+    [System.Runtime.Versioning.SupportedOSPlatform("macos")]
+    void InstallMacMenus()
+    {
+        Action Later(Action act) => () => afterEvents.Enqueue(act);
+        Action Press(GlfwKey key) => Later(() => input.Press(key, GlfwModifier.Super));
+        MacMenuItem Keyed(string title, string key, GlfwKey glfwKey) => new(title, Press(glfwKey), key);
+        bool HasSelected() => browser.SelectedSong is not null;
+        void OpenOptions(string? tab)
+        {
+            screen.Shortcuts.Close();
+            if (tab is not null && screen.Options.Tabs.ToList().IndexOf(tab) is >= 0 and var index)
+                screen.Options.Tab = index;
+            screen.Options.Open();
+        }
+        IEnumerable<MacMenuItem> DeckItems(Deck deck) =>
+        [
+            new($"Load the Selected Song onto Deck {deck.Name}", Later(() => { if (browser.SelectedSong is { } song) Load(song, deck); }), Enabled: HasSelected),
+            new($"Load the Next in Up Next onto Deck {deck.Name}", Later(() => loadNextUp?.Invoke(deck)), Enabled: () => autoMix.NextWaiting is not null),
+            new($"Unload Deck {deck.Name}", Later(() => unload?.Invoke(deck)), Enabled: () => deck.IsLoaded || deck.IsLoading),
+        ];
+
+        MacMenuBar.Install(
+        [
+            new(
+                "Cuepoint",
+                [
+                    new("About Cuepoint", Later(() => OpenOptions("About"))),
+                    MacMenuItem.Separator,
+                    new("Settings…", Later(() => OpenOptions(null)), ","),
+                    MacMenuItem.Separator,
+                    new("Services", Submenu: []),
+                    MacMenuItem.Separator,
+                    new("Hide Cuepoint", Standard: "hide:", Key: "h"),
+                    new("Hide Others", Standard: "hideOtherApplications:", Key: "h", Keys: MacKeys.Command | MacKeys.Option),
+                    new("Show All", Standard: "unhideAllApplications:"),
+                    MacMenuItem.Separator,
+                    // As the window's close button does, so a playing deck is asked about first.
+                    new("Quit Cuepoint", () => window.ShouldClose = true, "q"),
+                ]
+            ),
+            new(
+                "File",
+                [
+                    new("New Smart Playlist…", Later(NewSmartPlaylist)),
+                    new("New Virtual Folder…", Later(NewVirtualFolder)),
+                    MacMenuItem.Separator,
+                    new("Import Rekordbox XML…", Later(ImportRekordbox)),
+                    new("Export Play History…", Later(ExportHistory)),
+                    MacMenuItem.Separator,
+                    new(
+                        "Record the Mix",
+                        Later(() =>
+                        {
+                            if (recorder is null)
+                                StartRecording();
+                            else
+                                StopRecording();
+                        }),
+                        TitleNow: () => recorder is null ? "Record the Mix" : "Stop Recording"
+                    ),
+                    MacMenuItem.Separator,
+                    new("Back Up Settings…", Later(BackUpSettings)),
+                    new("Restore Settings…", Later(RestoreSettings)),
+                ]
+            ),
+            new(
+                "Edit",
+                [
+                    Keyed("Undo", "z", GlfwKey.Z),
+                    MacMenuItem.Separator,
+                    Keyed("Cut", "x", GlfwKey.X),
+                    Keyed("Copy", "c", GlfwKey.C),
+                    Keyed("Paste", "v", GlfwKey.V),
+                    Keyed("Select All", "a", GlfwKey.A),
+                    MacMenuItem.Separator,
+                    Keyed("Find", "f", GlfwKey.F),
+                ]
+            ),
+            new(
+                "Decks",
+                [
+                    .. DeckItems(deckA),
+                    MacMenuItem.Separator,
+                    .. DeckItems(deckB),
+                    MacMenuItem.Separator,
+                    new("Preview in the Headphones", Press(GlfwKey.P), "p", Enabled: HasSelected),
+                    new("Panic: Everything Back to Neutral", Press(GlfwKey.Backspace), "\b"),
+                ]
+            ),
+            new("View", [new("Enter Full Screen", Standard: "toggleFullScreen:", Key: "f", Keys: MacKeys.Command | MacKeys.Control)]),
+            new(
+                "Window",
+                [
+                    new("Minimize", Standard: "performMiniaturize:", Key: "m"),
+                    new("Zoom", Standard: "performZoom:"),
+                    MacMenuItem.Separator,
+                    new("Bring All to Front", Standard: "arrangeInFront:"),
+                ],
+                MacMenuRole.Window
+            ),
+            new(
+                "Help",
+                [
+                    new(
+                        "Keyboard Shortcuts",
+                        Later(() =>
+                        {
+                            screen.Options.Close();
+                            screen.Shortcuts.Toggle();
+                        }),
+                        Checked: () => screen.Shortcuts.Visible
+                    ),
+                ],
+                MacMenuRole.Help
+            ),
+        ]);
+    }
+
     var lastFrame = Glfw.Time;
     var windowShown = false;
     // Closing the window while a song's playing, by its close button, Alt+F4 or the taskbar, is asked about first,
