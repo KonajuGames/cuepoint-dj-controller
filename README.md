@@ -6,6 +6,8 @@ Cuepoint is a two-deck DJ app for Windows (and, newly and not yet tried, Apple S
 
 It's written in C# on .NET 10. It draws its own interface with Vulkan through [BRUTAL](https://www.nuget.org/packages?q=Ahwoo.BRUTAL) (GLFW, Vulkan, FreeType) and mixes audio with SDL3_mixer.
 
+**[The user guide](docs/user-guide/Cuepoint-User-Guide.pdf)** (PDF) shows how to use all of it, with pictures, the keyboard shortcuts for Windows and Mac, and the differences between them.
+
 ## Features
 
 ### Decks
@@ -239,7 +241,13 @@ dotnet run --project Cuepoint -c Release -- --tour tour --ffmpeg path	ofmpeg.ex
 python docs/tour/annotate.py tour --ffmpeg path	ofmpeg.exe
 ```
 
-All three run on a scratch app folder in `%TEMP%\cuepoint-capture`, with a dozen songs made up for it (a beat and a chord each, at a tempo and in a key, under made-up names), so nothing of yours is read or changed, and nothing's heard. For the screenshot, once they're analysed, two are loaded and played in step, and the window's own picture is saved as `screenshot.png` (or `screenshot-light.png`, `screenshot-high-contrast.png`), 1920 by 1050.
+The user guide's pictures are taken the same way (`--guide`), opening each menu, panel and dialog it talks about. [tools/build_user_guide.py](tools/build_user_guide.py) (Python 3.8+ with pypdf, and Pillow for `--capture`) builds the guide from [docs/user-guide/source.html](docs/user-guide/source.html), filling in its contents and index and printing it to PDF with Edge or Chrome; `--capture` takes the pictures again first:
+
+```
+python tools/build_user_guide.py [--capture]
+```
+
+All four run on a scratch app folder in `%TEMP%\cuepoint-capture`, with a dozen songs made up for it (a beat and a chord each, at a tempo and in a key, under made-up names), so nothing of yours is read or changed, and nothing's heard. For the screenshot, once they're analysed, two are loaded and played in step, and the window's own picture is saved as `screenshot.png` (or `screenshot-light.png`, `screenshot-high-contrast.png`), 1920 by 1050.
 
 ## Release packages
 
