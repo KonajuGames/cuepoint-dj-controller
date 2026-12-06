@@ -1,5 +1,5 @@
 # Builds a release package of Cuepoint: a self-contained build for 64-bit Windows (it carries the .NET runtime, so
-# nothing else needs installing), with the README and licence, zipped as artifacts\Cuepoint-<version>-win-x64.zip.
+# nothing else needs installing), with the README, licence and user guide, zipped as artifacts\Cuepoint-<version>-win-x64.zip.
 # The version is the project's <Version>, in Cuepoint\Cuepoint.csproj.
 #
 #     powershell -File tools\package.ps1 [-SkipTests]
@@ -34,7 +34,7 @@ if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
 # DirectML's package brings its debug symbols along; they're 12 MB nobody running the app needs.
 Get-ChildItem $folder -Filter *.pdb -Recurse | Remove-Item
 
-Copy-Item (Join-Path $root 'README.md'), (Join-Path $root 'LICENSE') $folder
+Copy-Item (Join-Path $root 'README.md'), (Join-Path $root 'LICENSE'), (Join-Path $root 'docs\user-guide\Cuepoint-User-Guide.pdf') $folder
 # The README shows the screenshot from docs\.
 New-Item -ItemType Directory (Join-Path $folder 'docs') -Force | Out-Null
 Copy-Item (Join-Path $root 'docs\screenshot.png') (Join-Path $folder 'docs')

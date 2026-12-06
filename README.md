@@ -251,7 +251,7 @@ All four run on a scratch app folder in `%TEMP%\cuepoint-capture`, with a dozen 
 
 ## Release packages
 
-A release package is a self-contained build for 64-bit Windows, carrying the .NET runtime so it needs nothing else installed, zipped with this README and the licence as `artifacts\Cuepoint-<version>-win-x64.zip`. The tests run first, and nothing's packaged if any fail:
+A release package is a self-contained build for 64-bit Windows, carrying the .NET runtime so it needs nothing else installed, zipped with this README, the licence and the user guide as `artifacts\Cuepoint-<version>-win-x64.zip`. The tests run first, and nothing's packaged if any fail:
 
 ```
 powershell -File tools\package.ps1 [-SkipTests]

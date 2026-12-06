@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds a release package of Cuepoint for Apple Silicon Macs: Cuepoint.app, carrying the .NET runtime and MoltenVK
-# (Vulkan on Metal), so nothing else needs installing, signed ad hoc, and zipped with the README and licence as
+# (Vulkan on Metal), so nothing else needs installing, signed ad hoc, and zipped with the README, licence and user guide as
 # artifacts/Cuepoint-<version>-macos-arm64.zip. The version is the project's <Version>, in Cuepoint/Cuepoint.csproj.
 #
 #     tools/package-mac.sh
@@ -105,6 +105,6 @@ find "$app/Contents/MacOS" "$app/Contents/Frameworks" -type f ! -path "$app/Cont
 codesign --force --sign "$identity" --timestamp=none "$app"
 codesign --verify --deep --strict "$app"
 
-cp "$root/README.md" "$root/LICENSE" "$folder/"
+cp "$root/README.md" "$root/LICENSE" "$root/docs/user-guide/Cuepoint-User-Guide.pdf" "$folder/"
 ditto -c -k --sequesterRsrc --keepParent "$folder" "$zip"
 echo "Packaged $zip ($(du -h "$zip" | cut -f1))"
