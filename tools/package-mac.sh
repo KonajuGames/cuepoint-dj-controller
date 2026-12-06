@@ -88,6 +88,8 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <true/>
     <key>NSMicrophoneUsageDescription</key>
     <string>Cuepoint mixes your microphone into the main mix when you turn it on.</string>
+    <key>NSAppleMusicUsageDescription</key>
+    <string>Cuepoint shows the covers Apple Music keeps for your songs beside them on the decks.</string>
     <key>NSHumanReadableCopyright</key>
     <string>$copyright</string>
 </dict>

@@ -212,7 +212,7 @@
 <aside class="platform">
   <p class="platform-title">Mac: opening the app the first time</p>
   <p>Cuepoint isn't signed with an Apple developer certificate, so macOS won't open it from a double-click the first time. Opening it from the right-click menu, as above, tells macOS you trust it. After that it opens normally.</p>
-  <p data-ix="Permissions (Mac)" id="ix-5">macOS also asks whether Cuepoint may use your <b>Music</b> folder and, if you choose a microphone, the <b>microphone</b>. Allow both. Because each new version is a new app as far as macOS is concerned, it may ask again after an update.</p>
+  <p data-ix="Permissions (Mac)" id="ix-5">macOS also asks whether Cuepoint may use your <b>Music</b> folder, your <b>media library</b> (for the covers Apple Music keeps) and, if you choose a microphone, the <b>microphone</b>. Allow them all. Because each new version is a new app as far as macOS is concerned, it may ask again after an update.</p>
 </aside>
 
 <h2 id="first-start" data-ix="Music library!first start; First start">Starting Cuepoint for the first time</h2>
@@ -316,7 +316,7 @@
 </ul>
 <p data-ix="Load protection" id="ix-11">Cuepoint won't load a song onto a deck that's playing into the main mix, so a stray key press or drag can't stop the music. A deck with its fader down, or heard only in the headphones, can still be loaded. You can turn this off with <b>Protect playing decks</b> in the <b>Mixing</b> options.</p>
 <p data-ix="Auto cue; Cue point!on loading" id="ix-12">A song loads waiting at its cue point. A song without one loads cued to where its music starts, on the beat nearest its first sound, instead of at the silence before it. Turn this off with <b>Auto cue</b> in the <b>Mixing</b> options.</p>
-<p data-ix="Cover pictures" id="ix-13">A song's cover picture shows beside its title, if it's kept in the song's own file (MP3, M4A and, where the system reads them, FLAC and AIFF).</p>
+<p data-ix="Cover pictures" id="ix-13">A song's cover picture shows beside its title, if it's kept in the song's own file (MP3, M4A and, where the system reads them, FLAC and AIFF). On a Mac, a song in Apple Music's library without one in its file shows the cover Apple Music keeps for it.</p>
 
 <h2 id="play-cue" data-ix="Play; Cue point!setting and using; CUE button">Play and cue</h2>
 <ul>
@@ -1016,7 +1016,7 @@
     <tr><td>Stems</td><td>DirectML on the graphics card, about 20 s a song</td><td>Core ML on the graphics card, about 40 s on an M1; first use compiles the model</td></tr>
     <tr><td>AAC and ALAC (.m4a, .aac)</td><td>Decoded by Media Foundation</td><td>Decoded by Core Audio</td></tr>
     <tr><td>WMA</td><td>Plays</td><td>Not supported, and not listed</td></tr>
-    <tr><td>Cover pictures</td><td>MP3 and M4A, and FLAC where Windows reads its tags</td><td>MP3, M4A, FLAC and AIFF</td></tr>
+    <tr><td>Cover pictures</td><td>MP3 and M4A, and FLAC where Windows reads its tags</td><td>MP3, M4A, FLAC and AIFF, and Apple Music's own covers</td></tr>
     <tr><td>Rekordbox XML found in</td><td>Documents, Music, Desktop, Downloads and the library's folder</td><td>Music and the library's folder</td></tr>
     <tr><td>Starting screen size</td><td>As Windows has it for the screen</td><td>100%, drawn at Retina resolution</td></tr>
     <tr><td>MIDI to another app on the same computer</td><td>A virtual port such as loopMIDI</td><td>The IAC Driver</td></tr>
