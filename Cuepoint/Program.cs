@@ -24,9 +24,9 @@ if (args.Contains("--version"))
 // a scratch app folder and made-up songs, leaving the user's alone.
 var capture = ScreenshotTool.Parse(args);
 if (capture is { } scratch)
-    ScreenshotTool.UseScratch(scratch.Look, scratch.Tour);
+    ScreenshotTool.UseScratch(scratch.Look, scratch.Driven);
 // The tour records the mix itself, so it plays to no sound card, and nothing's heard while it goes.
-if (capture is { Tour: true })
+if (capture is { Driven: true })
     Environment.SetEnvironmentVariable("SDL_AUDIO_DRIVER", "dummy");
 
 // What goes wrong is written down beside the settings, to look into after a set; even on another thread, where it
@@ -91,7 +91,7 @@ static int Run(ScreenshotTool.Request? capture)
     Glfw.WindowHint(GlfwWindowHint.Maximized, capture is null ? 1 : 0);
     // The feature tour drives the window itself: the mouse passes through it to whatever's beneath, and it doesn't
     // take the focus from what's being worked in, so nothing typed or clicked meanwhile reaches it.
-    if (capture is { Tour: true })
+    if (capture is { Driven: true })
     {
         Glfw.WindowHint(GlfwWindowHint.MousePassthrough, 1);
         Glfw.WindowHint(GlfwWindowHint.FocusOnShow, 0);

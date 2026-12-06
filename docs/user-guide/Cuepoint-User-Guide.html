@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Cuepoint User Guide</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+
+<!-- The source of the user guide. tools/build_user_guide.py fills in the contents and the index, numbers their pages,
+     and prints Cuepoint-User-Guide.pdf. Index entries are data-ix attributes: "Term" or "Term!Subterm", several
+     separated by ";". -->
+
+<section class="cover">
+  <img class="cover-logo" src="../../Cuepoint/Assets/logo-256.png" alt="">
+  <h1 class="cover-title">Cuepoint</h1>
+  <p class="cover-subtitle">User Guide</p>
+  <p class="cover-tagline">A two-deck DJ app for mixing from your music library with a keyboard, a mouse or a DJ controller</p>
+  <img class="cover-shot" src="images/main.png" alt="Cuepoint with a song on each deck">
+  <p class="cover-version">For Cuepoint 1.3.2 on Windows and Mac</p>
+</section>
+
+<nav class="toc">
+  <h1 class="unnumbered">Contents</h1>
+  <ol>
+<li class="toc-chapter"><a class="entry" href="#welcome"><span class="num">1</span><span class="title">Welcome to Cuepoint</span><span class="dots"></span><span class="pg">5</span></a></li>
+<li class="toc-section"><a class="entry" href="#what-you-can-do"><span class="num">1.1</span><span class="title">What you can do with it</span><span class="dots"></span><span class="pg">5</span></a></li>
+<li class="toc-section"><a class="entry" href="#what-you-need"><span class="num">1.2</span><span class="title">What you need</span><span class="dots"></span><span class="pg">5</span></a></li>
+<li class="toc-section"><a class="entry" href="#using-this-guide"><span class="num">1.3</span><span class="title">Using this guide</span><span class="dots"></span><span class="pg">6</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#getting-started"><span class="num">2</span><span class="title">Getting started</span><span class="dots"></span><span class="pg">7</span></a></li>
+<li class="toc-section"><a class="entry" href="#install-windows"><span class="num">2.1</span><span class="title">Installing on Windows</span><span class="dots"></span><span class="pg">7</span></a></li>
+<li class="toc-section"><a class="entry" href="#install-mac"><span class="num">2.2</span><span class="title">Installing on a Mac</span><span class="dots"></span><span class="pg">7</span></a></li>
+<li class="toc-section"><a class="entry" href="#first-start"><span class="num">2.3</span><span class="title">Starting Cuepoint for the first time</span><span class="dots"></span><span class="pg">7</span></a></li>
+<li class="toc-section"><a class="entry" href="#setting-up-sound"><span class="num">2.4</span><span class="title">Setting up your sound</span><span class="dots"></span><span class="pg">7</span></a></li>
+<li class="toc-section"><a class="entry" href="#first-mix"><span class="num">2.5</span><span class="title">Your first mix in five minutes</span><span class="dots"></span><span class="pg">8</span></a></li>
+<li class="toc-section"><a class="entry" href="#where-kept"><span class="num">2.6</span><span class="title">Where Cuepoint keeps things</span><span class="dots"></span><span class="pg">8</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#screen"><span class="num">3</span><span class="title">A tour of the screen</span><span class="dots"></span><span class="pg">9</span></a></li>
+<li class="toc-section"><a class="entry" href="#title-bar"><span class="num">3.1</span><span class="title">The title bar</span><span class="dots"></span><span class="pg">9</span></a></li>
+<li class="toc-section"><a class="entry" href="#waveforms-tour"><span class="num">3.2</span><span class="title">The waveforms</span><span class="dots"></span><span class="pg">10</span></a></li>
+<li class="toc-section"><a class="entry" href="#decks-tour"><span class="num">3.3</span><span class="title">The decks</span><span class="dots"></span><span class="pg">10</span></a></li>
+<li class="toc-section"><a class="entry" href="#mixer-tour"><span class="num">3.4</span><span class="title">The mixer</span><span class="dots"></span><span class="pg">10</span></a></li>
+<li class="toc-section"><a class="entry" href="#library-tour"><span class="num">3.5</span><span class="title">The folder list and song list</span><span class="dots"></span><span class="pg">11</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#playing"><span class="num">4</span><span class="title">Loading and playing songs</span><span class="dots"></span><span class="pg">12</span></a></li>
+<li class="toc-section"><a class="entry" href="#loading"><span class="num">4.1</span><span class="title">Loading a song</span><span class="dots"></span><span class="pg">12</span></a></li>
+<li class="toc-section"><a class="entry" href="#play-cue"><span class="num">4.2</span><span class="title">Play and cue</span><span class="dots"></span><span class="pg">12</span></a></li>
+<li class="toc-section"><a class="entry" href="#tempo"><span class="num">4.3</span><span class="title">Tempo</span><span class="dots"></span><span class="pg">12</span></a></li>
+<li class="toc-section"><a class="entry" href="#sync"><span class="num">4.4</span><span class="title">Sync lock</span><span class="dots"></span><span class="pg">12</span></a></li>
+<li class="toc-section"><a class="entry" href="#key"><span class="num">4.5</span><span class="title">Key lock, key shift and key match</span><span class="dots"></span><span class="pg">13</span></a></li>
+<li class="toc-section"><a class="entry" href="#quantise"><span class="num">4.6</span><span class="title">Quantise</span><span class="dots"></span><span class="pg">13</span></a></li>
+<li class="toc-section"><a class="entry" href="#slip"><span class="num">4.7</span><span class="title">Slip</span><span class="dots"></span><span class="pg">13</span></a></li>
+<li class="toc-section"><a class="entry" href="#censor"><span class="num">4.8</span><span class="title">Censor</span><span class="dots"></span><span class="pg">13</span></a></li>
+<li class="toc-section"><a class="entry" href="#end-warning"><span class="num">4.9</span><span class="title">End-of-song warning</span><span class="dots"></span><span class="pg">13</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#cues-loops"><span class="num">5</span><span class="title">Cues and loops</span><span class="dots"></span><span class="pg">14</span></a></li>
+<li class="toc-section"><a class="entry" href="#hotcues"><span class="num">5.1</span><span class="title">Hot cues</span><span class="dots"></span><span class="pg">14</span></a></li>
+<li class="toc-section"><a class="entry" href="#memory-cues"><span class="num">5.2</span><span class="title">Memory cues</span><span class="dots"></span><span class="pg">15</span></a></li>
+<li class="toc-section"><a class="entry" href="#loops"><span class="num">5.3</span><span class="title">Loops</span><span class="dots"></span><span class="pg">15</span></a></li>
+<li class="toc-section"><a class="entry" href="#rolls"><span class="num">5.4</span><span class="title">Loop rolls</span><span class="dots"></span><span class="pg">15</span></a></li>
+<li class="toc-section"><a class="entry" href="#beat-jumps"><span class="num">5.5</span><span class="title">Beat jumps</span><span class="dots"></span><span class="pg">15</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#pads"><span class="num">6</span><span class="title">Pads, sampler and stems</span><span class="dots"></span><span class="pg">16</span></a></li>
+<li class="toc-section"><a class="entry" href="#pad-modes"><span class="num">6.1</span><span class="title">Pad modes</span><span class="dots"></span><span class="pg">16</span></a></li>
+<li class="toc-section"><a class="entry" href="#sampler"><span class="num">6.2</span><span class="title">The sampler</span><span class="dots"></span><span class="pg">16</span></a></li>
+<li class="toc-section"><a class="entry" href="#stems"><span class="num">6.3</span><span class="title">Stems</span><span class="dots"></span><span class="pg">17</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#waveforms"><span class="num">7</span><span class="title">Waveforms and song analysis</span><span class="dots"></span><span class="pg">18</span></a></li>
+<li class="toc-section"><a class="entry" href="#scrolling-waveforms"><span class="num">7.1</span><span class="title">Scrolling waveforms and overviews</span><span class="dots"></span><span class="pg">18</span></a></li>
+<li class="toc-section"><a class="entry" href="#phase-meter"><span class="num">7.2</span><span class="title">The phase meter</span><span class="dots"></span><span class="pg">18</span></a></li>
+<li class="toc-section"><a class="entry" href="#beat-counter"><span class="num">7.3</span><span class="title">Beat counter and cue countdown</span><span class="dots"></span><span class="pg">18</span></a></li>
+<li class="toc-section"><a class="entry" href="#intro-outro"><span class="num">7.4</span><span class="title">Intro and outro</span><span class="dots"></span><span class="pg">18</span></a></li>
+<li class="toc-section"><a class="entry" href="#structure"><span class="num">7.5</span><span class="title">Song structure</span><span class="dots"></span><span class="pg">18</span></a></li>
+<li class="toc-section"><a class="entry" href="#analysis"><span class="num">7.6</span><span class="title">Song analysis</span><span class="dots"></span><span class="pg">19</span></a></li>
+<li class="toc-section"><a class="entry" href="#fixing-grid"><span class="num">7.7</span><span class="title">Fixing a beat grid</span><span class="dots"></span><span class="pg">19</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#mixer"><span class="num">8</span><span class="title">The mixer</span><span class="dots"></span><span class="pg">21</span></a></li>
+<li class="toc-section"><a class="entry" href="#channels"><span class="num">8.1</span><span class="title">Each channel</span><span class="dots"></span><span class="pg">21</span></a></li>
+<li class="toc-section"><a class="entry" href="#vocal-cut"><span class="num">8.2</span><span class="title">Vocal cut</span><span class="dots"></span><span class="pg">21</span></a></li>
+<li class="toc-section"><a class="entry" href="#crossfader"><span class="num">8.3</span><span class="title">Crossfader</span><span class="dots"></span><span class="pg">21</span></a></li>
+<li class="toc-section"><a class="entry" href="#headphones"><span class="num">8.4</span><span class="title">Headphones</span><span class="dots"></span><span class="pg">21</span></a></li>
+<li class="toc-section"><a class="entry" href="#master"><span class="num">8.5</span><span class="title">Master volume and limiter</span><span class="dots"></span><span class="pg">22</span></a></li>
+<li class="toc-section"><a class="entry" href="#microphone"><span class="num">8.6</span><span class="title">The microphone</span><span class="dots"></span><span class="pg">22</span></a></li>
+<li class="toc-section"><a class="entry" href="#booth"><span class="num">8.7</span><span class="title">Booth output</span><span class="dots"></span><span class="pg">22</span></a></li>
+<li class="toc-section"><a class="entry" href="#buffer"><span class="num">8.8</span><span class="title">Buffer size</span><span class="dots"></span><span class="pg">22</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#effects"><span class="num">9</span><span class="title">Effects</span><span class="dots"></span><span class="pg">23</span></a></li>
+<li class="toc-section"><a class="entry" href="#deck-effects"><span class="num">9.1</span><span class="title">Deck effects</span><span class="dots"></span><span class="pg">23</span></a></li>
+<li class="toc-section"><a class="entry" href="#phrase-effects"><span class="num">9.2</span><span class="title">Effects to the next phrase</span><span class="dots"></span><span class="pg">23</span></a></li>
+<li class="toc-section"><a class="entry" href="#master-fx"><span class="num">9.3</span><span class="title">Master FX</span><span class="dots"></span><span class="pg">24</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#library"><span class="num">10</span><span class="title">The library</span><span class="dots"></span><span class="pg">25</span></a></li>
+<li class="toc-section"><a class="entry" href="#folder-list"><span class="num">10.1</span><span class="title">The folder list</span><span class="dots"></span><span class="pg">25</span></a></li>
+<li class="toc-section"><a class="entry" href="#song-list"><span class="num">10.2</span><span class="title">The song list</span><span class="dots"></span><span class="pg">25</span></a></li>
+<li class="toc-section"><a class="entry" href="#search"><span class="num">10.3</span><span class="title">Searching</span><span class="dots"></span><span class="pg">26</span></a></li>
+<li class="toc-section"><a class="entry" href="#notes"><span class="num">10.4</span><span class="title">Ratings, colours and comments</span><span class="dots"></span><span class="pg">27</span></a></li>
+<li class="toc-section"><a class="entry" href="#edit-details"><span class="num">10.5</span><span class="title">Editing song details</span><span class="dots"></span><span class="pg">27</span></a></li>
+<li class="toc-section"><a class="entry" href="#virtual-folders"><span class="num">10.6</span><span class="title">Virtual folders</span><span class="dots"></span><span class="pg">27</span></a></li>
+<li class="toc-section"><a class="entry" href="#smart-playlists"><span class="num">10.7</span><span class="title">Smart playlists</span><span class="dots"></span><span class="pg">28</span></a></li>
+<li class="toc-section"><a class="entry" href="#suggested-next"><span class="num">10.8</span><span class="title">Suggested next</span><span class="dots"></span><span class="pg">28</span></a></li>
+<li class="toc-section"><a class="entry" href="#history"><span class="num">10.9</span><span class="title">History and past sets</span><span class="dots"></span><span class="pg">28</span></a></li>
+<li class="toc-section"><a class="entry" href="#duplicates"><span class="num">10.10</span><span class="title">Duplicates and similar songs</span><span class="dots"></span><span class="pg">28</span></a></li>
+<li class="toc-section"><a class="entry" href="#moving-songs"><span class="num">10.11</span><span class="title">Moving songs</span><span class="dots"></span><span class="pg">29</span></a></li>
+<li class="toc-section"><a class="entry" href="#deleting"><span class="num">10.12</span><span class="title">Deleting songs</span><span class="dots"></span><span class="pg">29</span></a></li>
+<li class="toc-section"><a class="entry" href="#export-drive"><span class="num">10.13</span><span class="title">Exporting to a USB drive</span><span class="dots"></span><span class="pg">29</span></a></li>
+<li class="toc-section"><a class="entry" href="#imports"><span class="num">10.14</span><span class="title">Rekordbox, Serato and VirtualDJ</span><span class="dots"></span><span class="pg">29</span></a></li>
+<li class="toc-section"><a class="entry" href="#looks"><span class="num">10.15</span><span class="title">Looks, text and screen size</span><span class="dots"></span><span class="pg">29</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#automix"><span class="num">11</span><span class="title">Auto-Mix and Up next</span><span class="dots"></span><span class="pg">31</span></a></li>
+<li class="toc-section"><a class="entry" href="#automix-start"><span class="num">11.1</span><span class="title">Starting Auto-Mix</span><span class="dots"></span><span class="pg">31</span></a></li>
+<li class="toc-section"><a class="entry" href="#automix-control"><span class="num">11.2</span><span class="title">Taking over and pausing</span><span class="dots"></span><span class="pg">31</span></a></li>
+<li class="toc-section"><a class="entry" href="#automix-list"><span class="num">11.3</span><span class="title">Changing the list</span><span class="dots"></span><span class="pg">31</span></a></li>
+<li class="toc-section"><a class="entry" href="#set-end"><span class="num">11.4</span><span class="title">Ending on time</span><span class="dots"></span><span class="pg">32</span></a></li>
+<li class="toc-section"><a class="entry" href="#check-set"><span class="num">11.5</span><span class="title">Checking a list before a set</span><span class="dots"></span><span class="pg">32</span></a></li>
+<li class="toc-section"><a class="entry" href="#up-next"><span class="num">11.6</span><span class="title">Up next</span><span class="dots"></span><span class="pg">32</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#dj-edits"><span class="num">12</span><span class="title">DJ edits</span><span class="dots"></span><span class="pg">33</span></a></li>
+<li class="toc-section"><a class="entry" href="#making-edit"><span class="num">12.1</span><span class="title">Making a DJ edit</span><span class="dots"></span><span class="pg">33</span></a></li>
+<li class="toc-section"><a class="entry" href="#edit-options"><span class="num">12.2</span><span class="title">Edit options</span><span class="dots"></span><span class="pg">34</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#recording"><span class="num">13</span><span class="title">Recording and streaming</span><span class="dots"></span><span class="pg">35</span></a></li>
+<li class="toc-section"><a class="entry" href="#record"><span class="num">13.1</span><span class="title">Recording the mix</span><span class="dots"></span><span class="pg">35</span></a></li>
+<li class="toc-section"><a class="entry" href="#tracklist"><span class="num">13.2</span><span class="title">Editing a recording&#x27;s tracklist</span><span class="dots"></span><span class="pg">35</span></a></li>
+<li class="toc-section"><a class="entry" href="#streaming"><span class="num">13.3</span><span class="title">Live streaming</span><span class="dots"></span><span class="pg">35</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#controllers"><span class="num">14</span><span class="title">Controllers, MIDI clock and lighting</span><span class="dots"></span><span class="pg">37</span></a></li>
+<li class="toc-section"><a class="entry" href="#midi-controllers"><span class="num">14.1</span><span class="title">Using a MIDI controller</span><span class="dots"></span><span class="pg">37</span></a></li>
+<li class="toc-section"><a class="entry" href="#midi-learn"><span class="num">14.2</span><span class="title">Mapping controls with MIDI learn</span><span class="dots"></span><span class="pg">37</span></a></li>
+<li class="toc-section"><a class="entry" href="#midi-clock"><span class="num">14.3</span><span class="title">MIDI clock out</span><span class="dots"></span><span class="pg">37</span></a></li>
+<li class="toc-section"><a class="entry" href="#lighting"><span class="num">14.4</span><span class="title">Lighting (OS2L)</span><span class="dots"></span><span class="pg">37</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#options"><span class="num">15</span><span class="title">Options and settings</span><span class="dots"></span><span class="pg">39</span></a></li>
+<li class="toc-section"><a class="entry" href="#backup"><span class="num">15.1</span><span class="title">Backing up and restoring</span><span class="dots"></span><span class="pg">41</span></a></li>
+<li class="toc-section"><a class="entry" href="#changing-keys"><span class="num">15.2</span><span class="title">Changing the keys</span><span class="dots"></span><span class="pg">41</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#safe-sets"><span class="num">16</span><span class="title">Keeping a set safe</span><span class="dots"></span><span class="pg">43</span></a></li>
+<li class="toc-section"><a class="entry" href="#undo"><span class="num">16.1</span><span class="title">Undo</span><span class="dots"></span><span class="pg">43</span></a></li>
+<li class="toc-section"><a class="entry" href="#panic"><span class="num">16.2</span><span class="title">Panic</span><span class="dots"></span><span class="pg">43</span></a></li>
+<li class="toc-section"><a class="entry" href="#crash-recovery"><span class="num">16.3</span><span class="title">If Cuepoint closes unexpectedly</span><span class="dots"></span><span class="pg">43</span></a></li>
+<li class="toc-section"><a class="entry" href="#unplugged"><span class="num">16.4</span><span class="title">If a sound card is unplugged</span><span class="dots"></span><span class="pg">43</span></a></li>
+<li class="toc-section"><a class="entry" href="#awake-closing"><span class="num">16.5</span><span class="title">Sleep and closing</span><span class="dots"></span><span class="pg">43</span></a></li>
+<li class="toc-section"><a class="entry" href="#self-test"><span class="num">16.6</span><span class="title">The self-test before a gig</span><span class="dots"></span><span class="pg">43</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#shortcuts"><span class="num">17</span><span class="title">Keyboard shortcuts</span><span class="dots"></span><span class="pg">44</span></a></li>
+<li class="toc-section"><a class="entry" href="#shortcuts-decks"><span class="num">17.1</span><span class="title">Deck shortcuts</span><span class="dots"></span><span class="pg">44</span></a></li>
+<li class="toc-section"><a class="entry" href="#shortcuts-general"><span class="num">17.2</span><span class="title">Mixer, library and general shortcuts</span><span class="dots"></span><span class="pg">45</span></a></li>
+<li class="toc-section"><a class="entry" href="#mouse"><span class="num">17.3</span><span class="title">Mouse actions</span><span class="dots"></span><span class="pg">46</span></a></li>
+<li class="toc-section"><a class="entry" href="#mac-function-keys"><span class="num">17.4</span><span class="title">Function keys on a Mac</span><span class="dots"></span><span class="pg">47</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#differences"><span class="num">18</span><span class="title">Windows and Mac differences</span><span class="dots"></span><span class="pg">48</span></a></li>
+<li class="toc-section"><a class="entry" href="#mac-menus"><span class="num">18.1</span><span class="title">The Mac menu bar</span><span class="dots"></span><span class="pg">49</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#troubleshooting"><span class="num">19</span><span class="title">Troubleshooting</span><span class="dots"></span><span class="pg">50</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#appendix"><span class="num">20</span><span class="title">Reference</span><span class="dots"></span><span class="pg">51</span></a></li>
+<li class="toc-section"><a class="entry" href="#file-types"><span class="num">20.1</span><span class="title">Supported audio files</span><span class="dots"></span><span class="pg">51</span></a></li>
+<li class="toc-section"><a class="entry" href="#command-line"><span class="num">20.2</span><span class="title">Command-line options</span><span class="dots"></span><span class="pg">51</span></a></li>
+<li class="toc-section"><a class="entry" href="#glossary"><span class="num">20.3</span><span class="title">Glossary</span><span class="dots"></span><span class="pg">51</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#index"><span class="num"></span><span class="title">Index</span><span class="dots"></span><span class="pg">52</span></a></li>
+</ol>
+</nav>
+
+<!-- ============================================================ -->
+<section class="chapter" id="welcome">
+<h1>Welcome to Cuepoint</h1>
+
+<p>Cuepoint is a two-deck DJ app for playing and mixing songs from the music files on your computer. You can play it entirely from the keyboard, with the mouse, or from a DJ controller, and you can switch between them at any moment.</p>
+
+<p data-ix="Analysis!what it finds" id="ix-1">Every song is analysed in the background: Cuepoint finds its tempo, beat grid, downbeats, key, loudness, energy and sections, so the decks can be kept in sync, songs can be found by what mixes well together, and Auto-Mix can play a whole set by itself.</p>
+
+<h2 id="what-you-can-do">What you can do with it</h2>
+<ul>
+  <li><b>Mix two decks</b> with sync, key lock, key shift and key matching, eight hot cues per deck, memory cues, loops, loop rolls and beat jumps.</li>
+  <li><b>Shape the sound</b> with a full mixer: trim, three-band EQ with kills, filter, vocal cut, crossfader, effects on each deck and on the whole mix, a microphone with talkover and a master limiter.</li>
+  <li><b>Separate stems</b>, so you can drop out a song's vocals, drums, bass or instruments, and make extended DJ edits of songs with drum-only intros and outros.</li>
+  <li><b>Organise your music</b> with virtual folders, smart playlists, ratings, colours, comments and a powerful search, and bring in your Rekordbox, Serato and VirtualDJ libraries.</li>
+  <li><b>Let Auto-Mix play</b> a playlist for you, beat-matched, with transitions chosen to suit each pair of songs.</li>
+  <li><b>Record and stream</b> your mix, with a tracklist written for you.</li>
+  <li><b>Plug in a controller</b>: Pioneer's DDJ-SB3, DDJ-SB, DDJ-FLX4 and DDJ-400 are mapped out of the box, and any MIDI controller can be mapped by MIDI learn.</li>
+  <li><b>Drive lights and gear</b> with OS2L for lighting software and MIDI clock for drum machines.</li>
+</ul>
+
+<h2 id="what-you-need">What you need</h2>
+<table class="grid">
+  <thead><tr><th></th><th>Windows</th><th>Mac</th></tr></thead>
+  <tbody>
+    <tr><th>System</th><td>Windows 10 or later, 64-bit</td><td>macOS 12 (Monterey) or later</td></tr>
+    <tr><th>Processor</th><td>Any 64-bit (x64) processor</td><td>Apple Silicon (M1 or later)</td></tr>
+    <tr><th>Graphics</th><td>A graphics card with Vulkan support</td><td>Any Apple Silicon Mac (Vulkan runs on Metal through MoltenVK, which comes with the app)</td></tr>
+    <tr><th>Anything else to install</th><td>Nothing: the download carries everything it needs</td><td>Nothing: the app carries everything it needs</td></tr>
+  </tbody>
+</table>
+<p>For DJing with headphones you need either a second sound card, or a DJ controller with a four-channel sound card (most have one). Without either, everything still works, but you can't hear a deck in your headphones before the audience does.</p>
+
+<aside class="platform" data-ix="Mac!status of the Mac version" id="ix-2">
+  <p class="platform-title">Windows and Mac</p>
+  <p>Cuepoint works the same way on both, and this guide describes both. Where something differs, a box like this one says so, and <a href="#differences">Windows and Mac differences</a> brings every difference together in one place. The Mac version is new, so expect a few rough edges there.</p>
+</aside>
+
+<h2 id="using-this-guide">Using this guide</h2>
+<ul>
+  <li><b>Buttons and menu items</b> are shown in bold, as on screen: <b>SYNC</b>, <b>Edit details...</b></li>
+  <li><b>Keys</b> are shown like this: <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Where Windows and Mac differ, the Windows key is given first and the Mac key after it: <kbd>Ctrl</kbd> + <kbd>Z</kbd> (Mac: <kbd>⌘ Cmd</kbd> + <kbd>Z</kbd>).</li>
+  <li><b>Right-click</b> means a right mouse click, or on a Mac a two-finger click on the trackpad or a <kbd>Control</kbd>-click.</li>
+  <li><b>Deck A</b> is the left deck and <b>deck B</b> the right. The usual keys for deck A are on the left of the keyboard and those for deck B on the right.</li>
+</ul>
+<p class="tip" data-ix="Shortcuts overlay" id="ix-3"><b>Tip:</b> press <kbd>?</kbd> at any time in Cuepoint to see every keyboard shortcut over the screen. Press it again, or <kbd>Esc</kbd>, to hide it.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="getting-started">
+<h1>Getting started</h1>
+
+<h2 id="install-windows" data-ix="Installing!on Windows; Windows!installing">Installing on Windows</h2>
+<ol>
+  <li>Download <code>Cuepoint-&lt;version&gt;-win-x64.zip</code>.</li>
+  <li>Right-click the zip and choose <b>Extract All...</b>, then pick a folder to keep Cuepoint in, such as a folder in your Documents or <code>C:\Program Files\Cuepoint</code>.</li>
+  <li>Open the folder and double-click <b>Cuepoint.exe</b>. You might like to right-click it and pin it to Start or the taskbar.</li>
+</ol>
+<p>The download is self-contained: it carries the .NET runtime it needs, so nothing else has to be installed. If Windows SmartScreen warns about an unrecognised app the first time, choose <b>More info</b> and then <b>Run anyway</b>.</p>
+<p data-ix="Updating Cuepoint" id="ix-4">To update, extract the new version over the old one, or into a new folder. Your settings, analyses and cues aren't kept in the program's folder, so they carry on as they were.</p>
+
+<h2 id="install-mac" data-ix="Installing!on a Mac; Mac!installing; Gatekeeper">Installing on a Mac</h2>
+<ol>
+  <li>Download <code>Cuepoint-&lt;version&gt;-macos-arm64.zip</code> and double-click it to unzip it.</li>
+  <li>Drag <b>Cuepoint.app</b> into your <b>Applications</b> folder.</li>
+  <li>The first time only, <b>right-click</b> Cuepoint.app (or <kbd>Control</kbd>-click it), choose <b>Open</b>, then choose <b>Open</b> again in the message that appears.</li>
+</ol>
+<aside class="platform">
+  <p class="platform-title">Mac: opening the app the first time</p>
+  <p>Cuepoint isn't signed with an Apple developer certificate, so macOS won't open it from a double-click the first time. Opening it from the right-click menu, as above, tells macOS you trust it. After that it opens normally.</p>
+  <p data-ix="Permissions (Mac)" id="ix-5">macOS also asks whether Cuepoint may use your <b>Music</b> folder and, if you choose a microphone, the <b>microphone</b>. Allow both. Because each new version is a new app as far as macOS is concerned, it may ask again after an update.</p>
+</aside>
+
+<h2 id="first-start" data-ix="Music library!first start; First start">Starting Cuepoint for the first time</h2>
+<p>When Cuepoint starts, it uses your <b>Music</b> folder as its music library and starts looking through it in the background. Songs appear in the song list as they're found, and are analysed as they come into view, and, while nothing's playing, four at a time in the background.</p>
+<p data-ix="Music library!choosing the folder; Use as music library" id="ix-6">If your music is somewhere else, find its folder under <b>Local drives</b> in the folder list, right-click it and choose <b>Use as music library</b>.</p>
+
+<h2 id="setting-up-sound" data-ix="Sound cards!setting up; Main output; Headphones!setting up">Setting up your sound</h2>
+<p>Click the gear on the title bar to open the options, and choose the <b>Sound</b> tab.</p>
+<ol>
+  <li><b>Main output</b> is where the mix goes: your speakers, or your controller's main outputs. <b>System default</b> follows whatever your computer is using.</li>
+  <li><b>Headphones</b> is where you hear decks with headphone cue (PFL) on. Choose a second sound card, or a controller's own sound card marked <b>(channels 3-4)</b>. Leave it <b>Off</b> if you have neither.</li>
+  <li>Optionally, choose a <b>Microphone</b> and a <b>Booth output</b> (see <a href="#microphone">The microphone</a> and <a href="#booth">Booth output</a>).</li>
+</ol>
+<p>The options remember your sound cards between runs. If a sound card is unplugged during a set, the mix moves to the computer's default output within a second or two and comes back when it's plugged in again: see <a href="#unplugged">If a sound card is unplugged</a>.</p>
+
+<h2 id="first-mix">Your first mix in five minutes</h2>
+<ol>
+  <li>Click a song in the song list and press <kbd>1</kbd> to load it onto deck A.</li>
+  <li>Press <kbd>X</kbd> to play it.</li>
+  <li>Pick another song and press <kbd>2</kbd> to load it onto deck B.</li>
+  <li>Press <kbd>Y</kbd> to hear deck B in your headphones, and <kbd>,</kbd> (comma) to sync it to deck A.</li>
+  <li>When deck A reaches a good place to mix, press <kbd>M</kbd> to start deck B. It comes in on the beat.</li>
+  <li>Hold <kbd>]</kbd> to slide the crossfader across to deck B. Swap the bass over with <kbd>F1</kbd> and <kbd>F9</kbd> if you like.</li>
+</ol>
+<p>Or let Cuepoint do it: right-click a playlist and choose <b>Open in Auto-Mix</b> (see <a href="#automix">Auto-Mix and Up next</a>).</p>
+
+<h2 id="where-kept" data-ix="Settings!where they're kept; Files and folders">Where Cuepoint keeps things</h2>
+<table class="grid">
+  <thead><tr><th>What</th><th>Windows</th><th>Mac</th></tr></thead>
+  <tbody>
+    <tr><td>Settings, keys, controller mappings, the app's own analyses and <code>errors.log</code></td><td><code>%LOCALAPPDATA%\Cuepoint</code></td><td><code>~/Library/Application Support/Cuepoint</code></td></tr>
+    <tr><td>Analyses, cues and fixed grids for songs on the system drive</td><td colspan="2">In the app's own <code>library.json</code>, in the folder above</td></tr>
+    <tr><td>Analyses, cues and fixed grids for songs on any other drive</td><td colspan="2">In <code>Cuepoint\library.json</code> at the root of that drive, so they travel with the drive</td></tr>
+    <tr><td>Recordings</td><td><code>Music\Cuepoint Recordings</code></td><td><code>~/Music/Cuepoint Recordings</code></td></tr>
+    <tr><td>Deleted songs</td><td>The Recycle Bin, where the drive has one</td><td>The Trash</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="screen">
+<h1>A tour of the screen</h1>
+
+<figure>
+  <img src="images/main.png" alt="The Cuepoint window" style="width:174.0mm">
+  <figcaption>Cuepoint with a song playing on each deck. From the top: the title bar, the scrolling waveforms with the phase meter between them, deck A, the mixer and deck B, then the folder list and song list.</figcaption>
+</figure>
+
+<h2 id="title-bar" data-ix="Title bar">The title bar</h2>
+<p>From left to right, the title bar holds:</p>
+<figure class="shot"><img src="images/title-bar-left.png" data-scale="0.18" alt="The left half of the title bar" style="width:172.8mm"><img src="images/title-bar-right.png" data-scale="0.18" alt="The right half of the title bar" style="width:172.8mm"><figcaption>The title bar, left half above and right half below.</figcaption></figure>
+<ul>
+  <li><b>Level meters</b> for decks A and B.</li>
+  <li data-ix="Master volume" id="ix-7">The <b>MASTER</b> volume knob and the master level meter, with <b>LIMIT</b>, which lights while the limiter is working.</li>
+  <li><b>FX</b>, the master effect (see <a href="#master-fx">Master FX</a>).</li>
+  <li><b>MIC</b>, the microphone (see <a href="#microphone">The microphone</a>).</li>
+  <li><b>REC</b>, to record the mix, and <b>LIVE</b>, to stream it (see <a href="#recording">Recording and streaming</a>).</li>
+  <li><b>OS2L</b>, shown while lighting is on: green once connected, pulsing orange while looking.</li>
+  <li>How hard the processor is working, and the time of day.</li>
+  <li>The <b>headphones</b> button, lit while a deck is cued, which drops down the headphone mix and volume.</li>
+  <li>The <b>gear</b>, which opens the options.</li>
+</ul>
+<aside class="platform">
+  <p class="platform-title">Windows and Mac</p>
+  <p>On Windows, Cuepoint draws its own title bar, with the minimise, maximise and close buttons at its right-hand end. On a Mac the window has the Mac's own title bar and buttons, with Cuepoint's bar under them, and the Mac's menu bar at the top of the screen (see <a href="#mac-menus">The Mac menu bar</a>).</p>
+</aside>
+
+<h2 id="waveforms-tour">The waveforms</h2>
+<p>Across the top, each deck has a <b>scrolling waveform</b>, deck A above and deck B below, with the beat grid drawn over it. The line down the middle is where the song is playing now. Between the two is the <b>phase meter</b>, which shows how well the decks' beats line up. Each waveform is labelled with its deck's letter, the bar and beat it's on, and a countdown to the next cue. There's more in <a href="#waveforms">Waveforms and song analysis</a>.</p>
+<figure class="shot"><img src="images/waveforms.png" alt="The scrolling waveforms of decks A and B, with the phase meter between them reading in phase." style="width:174.0mm"><figcaption>The scrolling waveforms of decks A and B, with the phase meter between them reading <b>in phase</b>.</figcaption></figure>
+
+
+<h2 id="decks-tour">The decks</h2>
+<p>Each deck shows its song's title, artist and cover picture, its tempo and key, the time played and the time left, the tempo fader, and an <b>overview</b> of the whole song with its cues and loops marked. Below are the transport buttons (<b>CUE</b>, <b>PLAY</b>, <b>SYNC</b>), the pad mode list (<b>HOT CUE</b>), the loop controls, and eight pads.</p>
+<figure class="shot"><img src="images/deck-a.png" data-scale="0.2" alt="Deck A playing. Its overview shows the part already played in a lighter colour; the letters on the buttons are their keys." style="width:168.8mm"><figcaption>Deck A playing. Its overview shows the part already played in a lighter colour; the letters on the buttons are their keys.</figcaption></figure>
+
+<p data-ix="Key letters on buttons" id="ix-8">The small letters at the corner of many buttons are their keyboard shortcuts. If you change the keys, the letters change with them.</p>
+<p data-ix="Narrow windows" id="ix-9">When the window is narrow, the buttons get shorter (<b>4</b> instead of <b>LOOP 4</b>) and lose their key letters; narrower still, <b>IN</b>, <b>OUT</b> and <b>Q</b> move to a row of their own.</p>
+
+<h2 id="mixer-tour">The mixer</h2>
+<p>Between the decks, each channel has <b>PFL</b> (headphone cue) and <b>VOX</b> (vocal cut) buttons, <b>TRIM</b>, <b>HIGH</b>, <b>MID</b> and <b>LOW</b> EQ and <b>FILTER</b> knobs, a level meter and a channel fader. The crossfader is underneath. See <a href="#mixer">The mixer</a>.</p>
+<figure class="shot"><img src="images/mixer.png" data-scale="0.25" alt="The mixer: PFL and VOX, TRIM, the EQ and FILTER knobs, level meters and faders, and the crossfader." style="width:55.0mm"><figcaption>The mixer: PFL and VOX, TRIM, the EQ and FILTER knobs, level meters and faders, and the crossfader.</figcaption></figure>
+
+
+<h2 id="library-tour">The folder list and song list</h2>
+<p>At the bottom left, the <b>folder list</b> shows your music library, drives, virtual folders, smart playlists, lists such as History and Suggested next, filters, and any Rekordbox, Serato and VirtualDJ libraries. On the right, the <b>song list</b> shows the songs in whatever's chosen, with the search box above it. The <b>status line</b> along the bottom says what Cuepoint has just done. See <a href="#library">The library</a>.</p>
+<figure class="shot"><img src="images/library.png" alt="The folder list (left) and the song list (right). The songs on decks A and B are marked, and played songs are ticked." style="width:174.0mm"><figcaption>The folder list (left) and the song list (right). The songs on decks A and B are marked, and played songs are ticked.</figcaption></figure>
+
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="playing">
+<h1>Loading and playing songs</h1>
+
+<h2 id="loading" data-ix="Loading songs">Loading a song</h2>
+<ul>
+  <li>Select a song and press <kbd>1</kbd> for deck A or <kbd>2</kbd> for deck B, or click <b>Load A</b> or <b>Load B</b> above the song list.</li>
+  <li>Press <kbd>Enter</kbd> to load the selected song onto whichever deck is free.</li>
+  <li>Drag a song onto a deck, from the song list or from File Explorer (Mac: Finder).</li>
+  <li data-ix="Unloading a deck" id="ix-10">To unload a deck, leaving it empty, click its eject button or press <kbd>Ctrl</kbd> + <kbd>1</kbd> or <kbd>2</kbd> (Mac: <kbd>⌘ Cmd</kbd> + <kbd>1</kbd> or <kbd>2</kbd>).</li>
+</ul>
+<p data-ix="Load protection" id="ix-11">Cuepoint won't load a song onto a deck that's playing into the main mix, so a stray key press or drag can't stop the music. A deck with its fader down, or heard only in the headphones, can still be loaded. You can turn this off with <b>Protect playing decks</b> in the <b>Mixing</b> options.</p>
+<p data-ix="Auto cue; Cue point!on loading" id="ix-12">A song loads waiting at its cue point. A song without one loads cued to where its music starts, on the beat nearest its first sound, instead of at the silence before it. Turn this off with <b>Auto cue</b> in the <b>Mixing</b> options.</p>
+<p data-ix="Cover pictures" id="ix-13">A song's cover picture shows beside its title, if it's kept in the song's own file (MP3, M4A and, where the system reads them, FLAC and AIFF).</p>
+
+<h2 id="play-cue" data-ix="Play; Cue point!setting and using; CUE button">Play and cue</h2>
+<ul>
+  <li><b>PLAY</b> (<kbd>X</kbd> / <kbd>M</kbd>) starts and pauses the deck.</li>
+  <li><b>CUE</b> (<kbd>Z</kbd> / <kbd>N</kbd>), while the deck is playing, goes back to the cue point and pauses. While it's paused, CUE sets the cue point where the deck is and plays from there for as long as you hold it; let go and it goes back to the cue point. Press <b>PLAY</b> while holding CUE to carry on playing.</li>
+  <li>The cue point is kept with the song, so it's there next time.</li>
+</ul>
+
+<h2 id="tempo" data-ix="Tempo fader; Tempo!range of fader">Tempo</h2>
+<p>Drag a deck's tempo fader, or hold its tempo keys (<kbd>5</kbd> / <kbd>6</kbd> for deck A, <kbd>7</kbd> / <kbd>8</kbd> for deck B). Press both keys together to put the tempo back. The button under the fader sets how far it goes: <b>±8%</b>, <b>±16%</b> or <b>±50%</b>.</p>
+<p data-ix="Nudging; Pitch bend" id="ix-14">To <b>nudge</b> a deck into line by ear without changing its tempo, hold <kbd>Ctrl</kbd> + <kbd>Shift</kbd> with a tempo key (Mac: <kbd>⌘ Cmd</kbd> + <kbd>Shift</kbd>); it plays 4% slower or faster while held. You can also drag the scrolling waveform of a playing deck: left of where you pressed pushes it on, right holds it back. On a stopped deck, dragging the waveform moves through the song.</p>
+
+<h2 id="sync" data-ix="Sync lock; SYNC">Sync lock</h2>
+<p><b>SYNC</b> (<kbd>C</kbd> / <kbd>,</kbd>) locks a deck to the other one. It takes the other deck's tempo and follows it as it changes, and while both play, it keeps to the other's beat too, adjusting its speed gently rather than jumping. A deck that starts playing while locked comes in on the beat.</p>
+<ul>
+  <li><b>SYNC</b> is lit while locked, and faintly lit when the tempos only happen to match.</li>
+  <li>Only one deck follows at a time: locking one unlocks the other, which then leads.</li>
+  <li>Press <b>SYNC</b> again to let go, or move the locked deck's tempo fader, which also lets go.</li>
+</ul>
+
+<h2 id="key" data-ix="Key lock; Key shift; Key match; Camelot wheel">Key lock, key shift and key match</h2>
+<ul>
+  <li><b>KEY</b> (<kbd>G</kbd> / <kbd>H</kbd>) is <b>key lock</b>: with it on, changing the tempo doesn't change the key.</li>
+  <li><b>Key shift</b>: a deck's <b>-</b> and <b>+</b>, beside its key, move the key down or up a semitone, up to an octave, without changing the tempo. Right-click either to put the key back. The keys are <kbd>Alt</kbd> with the tempo keys (Mac: <kbd>⌥ Option</kbd>), and <kbd>Alt</kbd> + <kbd>G</kbd> / <kbd>H</kbd> puts the key back. A new song always starts in its own key.</li>
+  <li><b>Key match</b>: <b>=</b>, between <b>-</b> and <b>+</b>, shifts the key as little as it takes to mix with the other deck: to the same key, or its relative major or minor (the same number on the Camelot wheel). Key lock goes on with it. <b>=</b> is lit while the decks' keys match. The key is <kbd>Ctrl</kbd> + <kbd>G</kbd> / <kbd>H</kbd> (Mac: <kbd>⌘ Cmd</kbd>).</li>
+</ul>
+<figure class="shot"><img src="images/key-shift.png" data-scale="0.2" alt="Deck B shifted up a semitone with +: its key reads 4A Fm (+1)." style="width:152.0mm"><figcaption>Deck B shifted up a semitone with <b>+</b>: its key reads <b>4A Fm (+1)</b>.</figcaption></figure>
+<p>Keys are shown as <b>Camelot codes</b>, such as <b>8A</b>, alongside the musical key, such as <b>Am</b>. Songs mix well in key when their codes have the same number, or numbers one apart with the same letter (see the <a href="#glossary">Glossary</a>).</p>
+
+<h2 id="quantise" data-ix="Quantise; Q button">Quantise</h2>
+<p>With a deck's <b>Q</b> lit, hot cues and the cue point are set on the nearest beat, and jumping to a hot cue while playing lands in time. It's on to begin with.</p>
+
+<h2 id="slip" data-ix="Slip">Slip</h2>
+<p>With a deck's <b>SLIP</b> lit (<kbd>Shift</kbd> + <kbd>G</kbd> / <kbd>H</kbd>), a scratch, a backspin, a held hot cue or a loop lasts only while it's held or looping. The song carries on underneath, shown as a dashed line on the overview, and when you let go the deck drops back in where it would have got to, so the mix stays in time.</p>
+
+<h2 id="censor" data-ix="Censor; Reverse">Censor</h2>
+<p>Hold <kbd>Ctrl</kbd> with a deck's play key (<kbd>Ctrl</kbd> + <kbd>X</kbd> for A, <kbd>Ctrl</kbd> + <kbd>M</kbd> for B; Mac: <kbd>⌘ Cmd</kbd>) and the song plays backwards, as a word kept off the air is. Let go and it drops back in where it would have got to, whether <b>SLIP</b> is lit or not.</p>
+
+<h2 id="end-warning" data-ix="End-of-song warning">End-of-song warning</h2>
+<p>In a song's last 30 seconds, the time left and the end of its overview flash red.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="cues-loops">
+<h1>Cues and loops</h1>
+
+<h2 id="hotcues" data-ix="Hot cues">Hot cues</h2>
+<p>Each deck has eight hot cues, kept with each song. In <b>HOT CUE</b> mode, the pads work them:</p>
+<ul>
+  <li>Click an empty pad, or press its key, to set a hot cue there.</li>
+  <li>Click a set pad to jump to it. With <b>Q</b> on, a jump while playing lands in time.</li>
+  <li><kbd>Shift</kbd>-click a pad, or press <kbd>Shift</kbd> with its key, to clear it.</li>
+</ul>
+<p>The usual keys are <kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> for deck A and <kbd>U</kbd> <kbd>I</kbd> <kbd>O</kbd> <kbd>P</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>;</kbd> for deck B.</p>
+
+<p>When a pad has a hot cue, it lights in that cue's colour and shows its name, if it has one.</p>
+<h3 id="hotcue-edit" data-ix="Hot cues!names and colours; Hot loops">Names, colours and hot loops</h3>
+<p>Right-click a set pad to <b>Rename...</b> it, give it a <b>Colour</b>, make it a <b>Hot loop</b> of 1 to 32 beats, or <b>Clear</b> it. A name shows on the pad and in the countdown to it; a colour on the pad and its marks; and a hot loop's pad jumps there and loops. <kbd>Ctrl</kbd> + <kbd>Z</kbd> takes each change back.</p>
+<figure class="shot"><img src="images/hotcue-menu.png" data-scale="0.2" alt="Right-clicking a set pad." style="width:169.6mm"><figcaption>Right-clicking a set pad.</figcaption></figure>
+
+
+<h3 id="suggested-hotcues" data-ix="Hot cues!suggested; Suggested hot cues">Suggested hot cues</h3>
+<p>Right-click an empty pad and choose <b>Suggest hot cues for this song</b>. Cuepoint adds named, coloured hot cues at the song's start (its first downbeat), its drop, its breakdown and second drop, and its outro, using its analysis. They go on empty pads only, leaving hot cues you've set alone. <kbd>Ctrl</kbd> + <kbd>Z</kbd> takes them back.</p>
+<div class="shots-row">
+<figure class="shot"><img src="images/empty-pad-menu.png" data-scale="0.2" alt="Right-click an empty pad to suggest hot cues." style="width:169.6mm"><figcaption>Right-click an empty pad to suggest hot cues.</figcaption></figure>
+<figure class="shot"><img src="images/suggested-hotcues.png" data-scale="0.2" alt="The suggestions on deck A&#x27;s pads: Start, Drop, Breakdown, Drop 2 and Outro." style="width:168.8mm"><figcaption>The suggestions on deck A's pads: Start, Drop, Breakdown, Drop 2 and Outro.</figcaption></figure>
+</div>
+
+
+<h2 id="memory-cues" data-ix="Memory cues; MEM">Memory cues</h2>
+<p><b>MEM</b> adds a memory cue where the deck is, or removes the one it's at. The arrows beside it go to the previous or next memory cue, making it the cue point. Memory cues show red on the overview, are kept with the song, and can be undone. The keys are <kbd>Alt</kbd> with cue, play and sync (<kbd>Alt</kbd> + <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> for A, <kbd>Alt</kbd> + <kbd>N</kbd> <kbd>M</kbd> <kbd>,</kbd> for B; Mac: <kbd>⌥ Option</kbd>).</p>
+
+<h2 id="loops" data-ix="Loops">Loops</h2>
+<p><b>LOOP</b> (<kbd>V</kbd> / <kbd>.</kbd>) starts a loop fitted to the beat grid, and stops it. The arrows beside it, or <kbd>3</kbd> / <kbd>4</kbd> for A and <kbd>9</kbd> / <kbd>0</kbd> for B, halve and double its length, from 1/16 of a beat to 32 beats.</p>
+<figure class="shot"><img src="images/loop.png" data-scale="0.2" alt="A four-beat loop playing on deck A: LOOP 4 is lit, and the loop is marked on the overview." style="width:168.8mm"><figcaption>A four-beat loop playing on deck A: <b>LOOP 4</b> is lit, and the loop is marked on the overview.</figcaption></figure>
+
+
+<h3 id="manual-loops" data-ix="Loops!set by hand; Loop in and out; Reloop">Loops set by hand</h3>
+<p><b>IN</b> marks where a loop starts and <b>OUT</b> loops back to it from there, on the beat with quantise on. Pressed while looping, <b>OUT</b> moves the end. Halve and double work on it too, and <b>reloop</b> (<kbd>Shift</kbd> + <kbd>V</kbd> / <kbd>.</kbd>) goes back to the loop's start, or plays the last loop again. The keys are <kbd>Shift</kbd> + <kbd>3</kbd> / <kbd>4</kbd> for A and <kbd>Shift</kbd> + <kbd>9</kbd> / <kbd>0</kbd> for B. These work without a beat grid too.</p>
+
+<h3 id="moving-loops" data-ix="Loops!moving">Moving a loop</h3>
+<p>Right-click the arrows either side of the loop button to move the loop back or on by a beat, keeping its length, the music moving with it so it stays in time. <kbd>Ctrl</kbd> with the halve and double keys does the same, and <kbd>Ctrl</kbd> + <kbd>Shift</kbd> moves it by a bar (Mac: <kbd>⌘ Cmd</kbd>).</p>
+
+<h2 id="rolls" data-ix="Loop rolls; ROLL mode">Loop rolls</h2>
+<p>In <b>ROLL</b> mode, each pad loops for as long as it's held, then drops back in where the song would have got to.</p>
+
+<h2 id="beat-jumps" data-ix="Beat jumps; BEAT JUMP mode">Beat jumps</h2>
+<p>In <b>BEAT JUMP</b> mode, the pads jump back or on by 4, 8, 16 or 32 beats, in pairs, staying in time. Each pad has an arrow showing which way it goes. A loop moves with the jump.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="pads">
+<h1>Pads, sampler and stems</h1>
+
+<h2 id="pad-modes" data-ix="Pad modes">Pad modes</h2>
+<p>The list beside <b>SYNC</b> chooses what a deck's eight pads do. The hot cue keys work the pads in whichever mode is chosen.</p>
+<table class="grid">
+  <thead><tr><th>Mode</th><th>What the pads do</th></tr></thead>
+  <tbody>
+    <tr><td><b>HOT CUE</b></td><td>Set, jump to and clear hot cues (<a href="#hotcues">Hot cues</a>).</td></tr>
+    <tr><td><b>ROLL</b></td><td>Loop rolls while held (<a href="#rolls">Loop rolls</a>).</td></tr>
+    <tr><td><b>BEAT JUMP</b></td><td>Jump back or on by 4 to 32 beats (<a href="#beat-jumps">Beat jumps</a>).</td></tr>
+    <tr><td><b>SAMPLER</b> / <b>SAMPLER 2</b></td><td>Play the first or second bank of eight samples (<a href="#sampler">The sampler</a>).</td></tr>
+    <tr><td><b>STEMS</b></td><td>Turn the song's vocals, drums, bass and instruments on and off (<a href="#stems">Stems</a>).</td></tr>
+    <tr><td><b>GRID</b></td><td>Tools for fixing the beat grid (<a href="#fixing-grid">Fixing a beat grid</a>).</td></tr>
+  </tbody>
+</table>
+
+<figure class="shot"><img src="images/pad-modes.png" data-scale="0.2" alt="Choosing a pad mode from the list beside SYNC." style="width:169.6mm"><figcaption>Choosing a pad mode from the list beside <b>SYNC</b>.</figcaption></figure>
+<h2 id="sampler" data-ix="Sampler">The sampler</h2>
+<p>The sampler holds sixteen one-shot samples, such as an air horn or a drop, in two banks of eight. They're played into the main mix from the pads in <b>SAMPLER</b> mode (the first bank) or <b>SAMPLER 2</b> (the second), from either deck, whether or not it has a song loaded. They play past the crossfader, under the master volume.</p>
+<ul>
+  <li><b>Putting a sample on a pad:</b> right-click a song in the song list and choose <b>Put on sampler pad</b>.</li>
+  <li><b>Playing:</b> click its pad or press its key; it plays from the start and its pad is lit while it plays.</li>
+  <li><b>Removing:</b> <kbd>Shift</kbd>-click the pad.</li>
+  <li data-ix="Sampler!sampling from a deck" id="ix-15"><b>Sampling from a deck:</b> right-click a sampler pad to sample either deck into it: the loop that's playing, or otherwise the bar up to the beat just gone. It's kept as a WAV in Cuepoint's own folder, named after the song.</li>
+</ul>
+<figure class="shot"><img src="images/sampler-menu.png" data-scale="0.2" alt="Right-clicking a pad in SAMPLER mode to sample a deck into it." style="width:169.6mm"><figcaption>Right-clicking a pad in SAMPLER mode to sample a deck into it.</figcaption></figure>
+<p>Sampler pads are kept between runs, and included in settings backups.</p>
+
+<h2 id="stems" data-ix="Stems; Demucs">Stems</h2>
+<p>In <b>STEMS</b> mode, the song is separated into its <b>vocals</b>, <b>drums</b>, <b>bass</b> and <b>instruments</b>. Pads 1 to 4 turn each on and off, and pads 5 to 8 play just that one, or everything again. All four on is exactly the original song.</p>
+<ul>
+  <li>Separation happens in the background, and the first pad shows how far it's got.</li>
+  <li>Stems are kept on disk, so a song separated once has them as soon as it's loaded.</li>
+  <li data-ix="Stems!model download" id="ix-16">The separation model (174 MB) isn't included with Cuepoint. The first time you turn on <b>STEMS</b> or make a DJ edit, Cuepoint asks to download it, showing progress on the first pad. If the download fails, turning <b>STEMS</b> on again tries again.</li>
+</ul>
+<aside class="platform" data-ix="Stems!Windows and Mac" id="ix-17">
+  <p class="platform-title">Windows and Mac</p>
+  <table class="grid compact">
+    <thead><tr><th></th><th>Windows</th><th>Mac</th></tr></thead>
+    <tbody>
+      <tr><th>With nothing playing</th><td>On the graphics card, through DirectML: about 20 seconds for a four-minute song</td><td>On the graphics card, through Core ML: about 40 seconds on an M1</td></tr>
+      <tr><th>While a deck plays</th><td colspan="2">On the processor, using half its cores, taking about as long as the song, so the screen never stutters</td></tr>
+      <tr><th>First time</th><td>Starts straight away</td><td>The model is first compiled for Core ML, which takes most of a minute; the result (about 670 MB) is kept, so later it starts in seconds</td></tr>
+    </tbody>
+  </table>
+  <p>On either, if the graphics card ever gives wrong results, the song is separated again on the processor, which is used from then on.</p>
+</aside>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="waveforms">
+<h1>Waveforms and song analysis</h1>
+
+<h2 id="scrolling-waveforms" data-ix="Waveforms!scrolling; Overview">Scrolling waveforms and overviews</h2>
+<p>Each deck has a scrolling waveform, coloured by its bass, mids and treble, and an <b>overview</b> of the whole song showing its hot cues, memory cues, loop and beat grid. When the decks are synced, both waveforms scroll at the same rate.</p>
+<p data-ix="Waveforms!zooming; Waveforms!options" id="ix-18">Turn the mouse wheel over the scrolling waveforms to zoom both together. In the <b>Screen</b> options you can colour them in each deck's colour, in three bands (bass red, mids green, treble blue) or by song structure; hide the beat grid; or make them taller to read from further away.</p>
+
+<h2 id="phase-meter" data-ix="Phase meter">The phase meter</h2>
+<p>The strip between the two scrolling waveforms shows how well the decks' beats line up while both play. A bar runs out from the middle: left when deck B is ahead of deck A, right when it's behind, up to half a beat either way. Beside it is the difference in milliseconds, and once the beats are within 10 ms the meter turns green and reads <b>in phase</b>. Songs in half or double time are compared beat for beat with the faster one.</p>
+
+<h2 id="beat-counter" data-ix="Beat counter; Countdown to cues">Beat counter and cue countdown</h2>
+<p>Beside each scrolling waveform's letter is the bar and beat the deck is on, such as <b>Bar 12.3</b>, counted from the song's first bar (an intro before the first beat reads bar 0). Next to it is a countdown to the next hot cue or memory cue, such as <b>Hot cue 3 in 4.2</b> (or the hot cue's name). It turns orange in the last bar.</p>
+
+<h2 id="intro-outro" data-ix="Intro and outro marks">Intro and outro</h2>
+<p>A strip along the bottom of each overview marks the song's intro and outro: the bars at either end where the bass drops away, which are the places to mix in and out.</p>
+
+<h2 id="structure" data-ix="Song structure; Sections">Song structure</h2>
+<p>Each song is divided into sections from how its bass, mids and treble change along the beat grid: an intro, verses, pre-choruses, choruses, bridge and outro, or for dance music, grooves, breaks, breakdowns, buildups and drops. A song that's been separated into stems is also divided where the singing starts and stops, and a stretch with no singing is marked as instrumental. Post-chorus and trim (a stretch to cut) can be set by hand.</p>
+<p>To see sections, set <b>Waveform colours</b> to song structure in the <b>Screen</b> options. Each section then shows as a named, coloured area on the scrolling waveform and overview.</p>
+<figure class="shot"><img src="images/structure.png" alt="Deck A&#x27;s scrolling waveform coloured by song structure, with the padlock at its top right." style="width:174.0mm"><figcaption>Deck A's scrolling waveform coloured by song structure, with the padlock at its top right.</figcaption></figure>
+
+<p data-ix="Song structure!editing" id="ix-19">To change them, click the <b>padlock</b> at the top right of a deck's scrolling waveform to unlock its sections. Then drag the borders between sections (a section dragged to nothing is removed), or right-click a section to change its kind, split it there, or put the song back as analysed. Changes are saved with the song, and <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes them.</p>
+<figure class="shot"><img src="images/structure-menu.png" alt="With the sections unlocked, right-click one to change its kind, split it there, or put the song back as analysed." style="width:174.0mm"><figcaption>With the sections unlocked, right-click one to change its kind, split it there, or put the song back as analysed.</figcaption></figure>
+
+
+<h2 id="analysis" data-ix="Analysis; Energy rating; Key detection; Beat grid">Song analysis</h2>
+<p>Each song is analysed in the background as it comes into view. The analysis finds its beat grid (including songs whose tempo drifts), its downbeats, its key as a Camelot code, its loudness (for automatic gain), and its <b>energy</b> from 1 to 10, from how loud and fast it is and how much of it is full-on.</p>
+<ul>
+  <li data-ix="Analysis!when idle" id="ix-20"><b>When idle:</b> while no deck is playing, songs not yet analysed are done four at a time, those in the list you're looking at first. Turn this off with <b>Analyse when idle</b> in the <b>Library</b> options.</li>
+  <li data-ix="Analysis!a whole list; Analyse All" id="ix-21"><b>A whole list:</b> right-click a song and choose <b>Analyse All</b> to queue every song in the list that isn't analysed yet. A bar above the list shows progress; the cross beside it stops it.</li>
+  <li data-ix="Analysis!again; Re-analyse" id="ix-22"><b>Again:</b> right-click songs and choose <b>Re-analyse</b> to start again from scratch, after editing a file, for example. A beat grid fixed by hand is kept.</li>
+</ul>
+
+<h3 id="tempo-range" data-ix="Tempo range">Tempo range</h3>
+<p>Tempos are found between 80 and 160 BPM. <b>Tempo range</b> in the <b>Mixing</b> options shows them in another octave instead, anywhere from 60–120 to 100–200: 88–176 shows drum &amp; bass at 174 rather than 87, and 70–140 shows hip-hop at 90 rather than 180. Nothing is analysed again, and a grid fixed by hand or imported is left alone.</p>
+
+<h2 id="fixing-grid" data-ix="Beat grid!fixing; GRID mode">Fixing a beat grid</h2>
+<p>Occasionally a beat grid needs a hand. In a deck's <b>GRID</b> mode, the pads become tools to pin a beat to the music, set the downbeat, nudge the grid, halve or double the tempo, make it steady, or reset it. Hold <kbd>Shift</kbd> for a finer nudge.</p>
+<figure class="shot"><img src="images/grid-mode.png" data-scale="0.2" alt="Deck A in GRID mode: the pads become SET BEAT, DOWNBEAT, NUDGE, ×½, ×2, STEADY and RESET." style="width:168.8mm"><figcaption>Deck A in GRID mode: the pads become SET BEAT, DOWNBEAT, NUDGE, ×½, ×2, STEADY and RESET.</figcaption></figure>
+<ul>
+  <li><b>Dragging:</b> any beat line on the scrolling waveform can be dragged onto the music.</li>
+  <li><b>Several pins:</b> each pin sets the tempo between it and the next, so songs that speed up or slow down can be fixed too.</li>
+</ul>
+<p>A fixed grid is kept with the song, survives re-analysis, and <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes changes.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="mixer">
+<h1>The mixer</h1>
+
+<h2 id="channels" data-ix="Mixer!channels; EQ; Kills; Filter; Trim; PFL">Each channel</h2>
+<p>Each deck's channel has a <b>TRIM</b> (gain), a three-band <b>EQ</b> (<b>HIGH</b>, <b>MID</b>, <b>LOW</b>) with kills, a <b>FILTER</b>, a level meter, a channel fader and <b>PFL</b> (headphone cue).</p>
+<ul>
+  <li data-ix="Knobs" id="ix-23"><b>Knobs:</b> drag up to turn a knob up and down to turn it down. Hold <kbd>Shift</kbd> or <kbd>Ctrl</kbd> to turn it finely, use the mouse wheel to nudge it, and double-click to put it back. A band turned all the way down is killed and lights red.</li>
+  <li><b>Kills from the keyboard:</b> <kbd>F1</kbd> <kbd>F2</kbd> <kbd>F3</kbd> kill deck A's low, mid and high, and <kbd>F9</kbd> <kbd>F10</kbd> <kbd>F11</kbd> deck B's; <kbd>F4</kbd> and <kbd>F12</kbd> reset the EQ and filter.</li>
+  <li><b>Filter from the keyboard:</b> hold <kbd>F5</kbd> / <kbd>F6</kbd> (deck A) or <kbd>F7</kbd> / <kbd>F8</kbd> (deck B) to sweep towards low-pass or high-pass.</li>
+  <li><b>Faders from the keyboard:</b> <kbd>Shift</kbd> with the tempo keys moves the channel fader; hold <kbd>Ctrl</kbd> too for a quarter of the speed.</li>
+  <li data-ix="Automatic gain" id="ix-24"><b>Automatic gain</b>, in the <b>Mixing</b> options, plays every song at about the same loudness. Each deck shows the gain it's applying.</li>
+</ul>
+
+<h2 id="vocal-cut" data-ix="Vocal cut; VOX">Vocal cut</h2>
+<p><b>VOX</b>, beside a channel's <b>PFL</b>, turns down a song's lead vocal, for blending under another song's voice. It removes what's in the middle of the stereo picture, apart from the bass and hi-hats. It isn't stem separation, so the vocal is turned down rather than out; a mono song is left alone. It fades in and out and lights while on.</p>
+
+<h2 id="crossfader" data-ix="Crossfader; Crossfader!curve">Crossfader</h2>
+<p>Drag the crossfader, or hold <kbd>[</kbd> and <kbd>]</kbd> to slide it; <kbd>B</kbd> centres it. <b>Crossfader curve</b> in the <b>Mixing</b> options chooses <b>Smooth blend, for mixing</b> or <b>Sharp cut, for scratching</b>.</p>
+
+<h2 id="headphones" data-ix="Headphones; Headphones!cue mix">Headphones</h2>
+<p>Turn on a deck's <b>PFL</b> (<kbd>T</kbd> / <kbd>Y</kbd>) to hear it in your headphones. The headphones button in the title bar, lit while a deck is cued, drops down what they hear (the cued decks, the main mix, or a blend) and their volume.</p>
+<p data-ix="Preview in headphones" id="ix-25">To hear a song from the list without loading it, right-click it and choose <b>Preview in headphones</b>, or press <kbd>Ctrl</kbd> + <kbd>P</kbd> (Mac: <kbd>⌘ Cmd</kbd> + <kbd>P</kbd>). A bar under the list moves through it. Only the headphones hear it.</p>
+<figure class="shot"><img src="images/headphones-panel.png" data-scale="0.2" alt="The headphones panel, dropped down from the headphones button." style="width:59.6mm"><figcaption>The headphones panel, dropped down from the headphones button.</figcaption></figure>
+
+
+<h2 id="master" data-ix="Master volume; Limiter">Master volume and limiter</h2>
+<p>The <b>MASTER</b> knob on the title bar turns the whole mix down before the limiter, so the speakers, recording and headphones' main mix all follow it. Double-click it for full.</p>
+<p>The <b>master limiter</b> keeps the mix under 1 dB below full scale when the decks are loud together, turning it down smoothly just before each peak rather than clipping. <b>LIMIT</b> lights while it's working. Turn it off with <b>Master limiter</b> in the <b>Mixing</b> options.</p>
+
+<h2 id="microphone" data-ix="Microphone; Talkover; MIC">The microphone</h2>
+<p>Choose a microphone or a sound card's input under <b>Microphone</b> in the <b>Sound</b> options. Then <b>MIC</b> on the title bar drops down <b>ON</b>, its level and <b>Talkover</b>.</p>
+<ul>
+  <li>While it's on, your voice goes into the main mix, past the master effect.</li>
+  <li>With <b>Talkover</b>, the music turns down to a quarter (about −12 dB) as soon as you speak, and comes back up over about half a second once you stop.</li>
+  <li><b>MIC</b> lights while on, brighter while talkover has the music down. It always starts off, so nothing's heard by surprise.</li>
+</ul>
+<figure class="shot"><img src="images/microphone-panel.png" data-scale="0.2" alt="The microphone panel, from MIC on the title bar. Until a microphone is chosen in the options, it says so." style="width:51.6mm"><figcaption>The microphone panel, from <b>MIC</b> on the title bar. Until a microphone is chosen in the options, it says so.</figcaption></figure>
+<aside class="platform"><p class="platform-title">Mac</p><p>macOS asks for permission to use the microphone the first time. If you said no, allow Cuepoint in <b>System Settings › Privacy &amp; Security › Microphone</b>.</p></aside>
+
+<h2 id="booth" data-ix="Booth output">Booth output</h2>
+<p>The main mix can also go to another sound card for monitors in the DJ booth, at its own volume, which the master volume doesn't move. Set <b>Booth output</b> and <b>Booth volume</b> in the <b>Sound</b> options. If the booth's sound card is unplugged, the booth comes back when it's plugged in again.</p>
+
+<h2 id="buffer" data-ix="Buffer size; Latency">Buffer size</h2>
+<p><b>Buffer size</b> in the <b>Sound</b> options trades response for safety: smaller feels tighter under your hands when scratching; larger stops crackles on a busy laptop. The options show the resulting latency.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="effects">
+<h1>Effects</h1>
+
+<h2 id="deck-effects" data-ix="Effects!deck; Echo; Reverb; Flanger; Gate; Bit-crusher">Deck effects</h2>
+<p>Each deck has an <b>echo</b>, a <b>reverb</b>, a <b>flanger</b>, a <b>gate</b> and a <b>bit-crusher</b>, one at a time, chosen from the list beside its times.</p>
+<ul>
+  <li><b>FX</b> switches it on and off, and the slider sets how much.</li>
+  <li>The arrows set its length in beats, from 1/8 to 16: how far apart the echoes are, how long the flanger takes to sweep, or how long the gate takes to open and shut, in time with the deck's tempo.</li>
+  <li>The gate lets through the first half of each length and shuts for the second. The bit-crusher makes the sound rough and lo-fi, more so the higher it's turned.</li>
+  <li>Switched off, the echo and reverb ring on and fade, as a DJ mixer's do.</li>
+</ul>
+<figure class="shot"><img src="images/effect-list.png" data-scale="0.2" alt="Choosing deck A&#x27;s effect. FX switches it on, the slider sets how much, and the arrows set its length in beats." style="width:169.6mm"><figcaption>Choosing deck A's effect. <b>FX</b> switches it on, the slider sets how much, and the arrows set its length in beats.</figcaption></figure>
+<p>Your choice of effect, length and amount is remembered between runs; effects always start switched off.</p>
+
+<h2 id="phrase-effects" data-ix="Effects!to the next phrase; Echo out; Filter sweep">Effects to the next phrase</h2>
+<p>Right-click a deck's <b>FX</b> for an <b>echo out</b> or a <b>filter sweep</b> that builds to the next phrase (every eight bars from the song's first downbeat, at least a bar away) and finishes there, as a transition would.</p>
+<ul>
+  <li><b>Echo out</b> echoes from the press, cuts the song on the phrase so only the repeats ring on for two bars, then stops the deck.</li>
+  <li><b>Filter sweep</b> raises the high-pass filter up to the phrase and drops it back on it.</li>
+</ul>
+<figure class="shot"><img src="images/fx-menu.png" data-scale="0.2" alt="Right-clicking deck B&#x27;s FX." style="width:169.6mm"><figcaption>Right-clicking deck B's <b>FX</b>.</figcaption></figure>
+<p>When done, pressed again, or if the deck is stopped, the deck's EQ, filter and effect go back as they were. These need a song with a beat grid.</p>
+
+<h2 id="master-fx" data-ix="Master FX; Effects!master">Master FX</h2>
+<p><b>FX</b> beside the master meter drops down an effect on the whole mix: any of the decks' effects, its length in beats, how much, and <b>ON</b>. It goes after the decks and before the master volume and limiter, so the room, booth and recording all hear it, and it's timed to the deck leading the mix. It's remembered between runs, apart from being on.</p>
+<figure class="shot"><img src="images/master-fx-panel.png" data-scale="0.2" alt="The master effect panel, from FX on the title bar." style="width:51.0mm"><figcaption>The master effect panel, from <b>FX</b> on the title bar.</figcaption></figure>
+
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="library">
+<h1>The library</h1>
+
+<h2 id="folder-list" data-ix="Folder list">The folder list</h2>
+<table class="grid">
+  <thead><tr><th>Item</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><b>Music library</b></td><td>The songs in your music library folder.</td></tr>
+    <tr><td><b>Local drives</b></td><td>Every drive and its folders.</td></tr>
+    <tr><td><b>Virtual folders</b></td><td>Playlists you've made (<a href="#virtual-folders">Virtual folders</a>).</td></tr>
+    <tr><td><b>Smart playlists</b></td><td>Saved searches (<a href="#smart-playlists">Smart playlists</a>).</td></tr>
+    <tr><td><b>Lists</b></td><td><b>Suggested next</b>, <b>History</b>, <b>Past sets</b>, <b>Recently added</b> and <b>Duplicates</b>.</td></tr>
+    <tr><td><b>Filters</b></td><td>Live filters such as <b>Compatible with deck A</b> (in key and tempo), tempo bands, <b>Variable tempo</b> and <b>Not analysed yet</b>.</td></tr>
+    <tr><td><b>Rekordbox</b>, <b>Serato</b>, <b>VirtualDJ</b></td><td>Playlists and crates from those apps, when found (<a href="#imports">Rekordbox, Serato and VirtualDJ</a>).</td></tr>
+  </tbody>
+</table>
+<figure class="shot"><img src="images/library-menu.png" data-scale="0.2" alt="The Music library&#x27;s right-click menu." style="width:56.6mm"><figcaption>The Music library's right-click menu.</figcaption></figure>
+<p data-ix="Recursive folders" id="ix-26">A folder, drive or the music library lists only the songs directly in it. Right-click it and choose <b>Recursive</b> to include every song in its subfolders. The music library stays recursive between runs until you turn it off.</p>
+<p data-ix="Background scanning; Watched folders" id="ix-27">Folders are looked through in the background, so a big library or a slow drive never holds the screen up. Songs added to, changed in or removed from the library's folder show up a second after they stop changing.</p>
+
+<h2 id="song-list" data-ix="Song list; Columns">The song list</h2>
+<ul>
+  <li>Click a column heading to sort by it. Drag a heading's edge to resize it, and right-click the headings to show or hide columns such as <b>Genre</b>, <b>Rating</b>, <b>Colour</b>, <b>Comment</b> and <b>Energy</b>.</li>
+  <li>Songs loaded on each deck are marked <b>A</b> or <b>B</b>, and songs already played this session are marked too.</li>
+  <li>Move through the list with the arrow keys, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd> and <kbd>End</kbd>. Hold <kbd>Shift</kbd> and use <kbd>↑</kbd> / <kbd>↓</kbd> to move through the folder list, and <kbd>←</kbd> / <kbd>→</kbd> to fold a folder in or open it out.</li>
+</ul>
+
+<figure class="shot"><img src="images/song-menu.png" data-scale="0.17" alt="Right-clicking a song in the song list. With several songs selected, the menu acts on them all." style="width:83.8mm"><figcaption>Right-clicking a song in the song list. With several songs selected, the menu acts on them all.</figcaption></figure>
+<h2 id="search" data-ix="Search; Search!syntax">Searching</h2>
+<p>Press <kbd>Ctrl</kbd> + <kbd>F</kbd> (Mac: <kbd>⌘ Cmd</kbd> + <kbd>F</kbd>) or click the search box. Plain words find titles, artists, albums, genres and comments. <kbd>↑</kbd> and <kbd>↓</kbd> still move through the songs while you type; <kbd>Enter</kbd> goes to the list so <kbd>1</kbd> and <kbd>2</kbd> load from it; <kbd>Esc</kbd> empties the box, then leaves it.</p>
+<table class="grid">
+  <thead><tr><th>Type</th><th>To find</th></tr></thead>
+  <tbody>
+    <tr><td><code>120-126</code></td><td>Songs from 120 to 126 BPM</td></tr>
+    <tr><td><code>124bpm</code></td><td>Songs at 124 BPM</td></tr>
+    <tr><td><code>8A</code></td><td>Songs in key 8A</td></tr>
+    <tr><td><code>~8A</code></td><td>Songs whose key mixes with 8A</td></tr>
+    <tr><td><code>energy:7</code>, <code>energy:6-8</code></td><td>Songs of energy 7, or from 6 to 8</td></tr>
+    <tr><td><code>rating:4</code></td><td>Songs rated 4 or more</td></tr>
+    <tr><td><code>color:red</code></td><td>Songs tagged red</td></tr>
+    <tr><td><code>comment:peak</code></td><td>Songs with "peak" in their comment</td></tr>
+    <tr><td><code>genre:house</code></td><td>Songs with "house" in their genre (Deep House and Tech House too)</td></tr>
+    <tr><td><code>genre:"deep house"</code></td><td>That genre in particular</td></tr>
+    <tr><td><code>played:30d</code></td><td>Songs played in the last 30 days, in any set kept</td></tr>
+    <tr><td><code>notplayed:2w</code></td><td>Songs not played in the last two weeks</td></tr>
+    <tr><td><code>"80-90"</code></td><td>Exactly those characters, rather than a tempo</td></tr>
+  </tbody>
+</table>
+<figure class="shot"><img src="images/search.png" data-scale="0.11" alt="A search for songs that mix with 8A from 120 to 126 BPM." style="width:174.0mm"><figcaption>A search for songs that mix with 8A from 120 to 126 BPM.</figcaption></figure>
+<p>Terms combine: <code>disco 120-126 ~8A</code> finds disco songs from 120 to 126 BPM that mix with 8A. Songs not analysed yet can't be found by tempo or key; the list says how many there are.</p>
+
+<h2 id="notes" data-ix="Ratings; Colours; Comments">Ratings, colours and comments</h2>
+<p>Right-click songs to rate them from one to five, tag them with a colour or write a comment, for as many songs as are selected. The <b>Rating</b>, <b>Colour</b> and <b>Comment</b> columns appear when first used.</p>
+
+<h2 id="edit-details" data-ix="Editing details; Tags">Editing song details</h2>
+<p>Right-click a song and choose <b>Edit details...</b> to change its title, artist, album and genre. They're written into the file's own tags, so other apps see them too, and its analysis and cues stay with it. With several songs selected, you can set their artist, album or genre together; a box left blank leaves each song's own. MP3, M4A and FLAC tags can be written on both Windows and Mac.</p>
+
+<figure class="shot"><img src="images/edit-details.png" data-scale="0.18" alt="The Edit details dialog for one song." style="width:85.0mm"><figcaption>The Edit details dialog for one song.</figcaption></figure>
+<h2 id="virtual-folders" data-ix="Virtual folders; Playlists">Virtual folders</h2>
+<p>Virtual folders are playlists you put together by dragging songs onto them, saved as <code>.m3u8</code> files. Make one from the folder list's right-click menu (Mac: also <b>File › New Virtual Folder…</b>). They can be kept on any drive; one kept on a removable drive goes with it, and its songs are found again whatever drive letter it gets.</p>
+
+<h2 id="smart-playlists" data-ix="Smart playlists">Smart playlists</h2>
+<p>Smart playlists are saved searches that keep themselves up to date. Right-click <b>Smart playlists</b> and choose <b>New smart playlist...</b>, starting from what's in the search box. Rename, change or delete one from its own right-click menu. Each looks through the music library and every song Cuepoint knows of on the drives plugged in.</p>
+
+<h2 id="suggested-next" data-ix="Suggested next">Suggested next</h2>
+<p><b>Lists › Suggested next</b> lists what would mix well after the song playing, best first, and keeps itself up to date. Songs score on a key that mixes on the Camelot wheel, a tempo within reach of the tempo fader (half and double time too) and an energy a step up or down, leaving out songs already played or on a deck. A <b>Why</b> column says why each is there. A song that only mixes after a semitone's key shift is suggested too, showing the shift it needs (such as <b>4B → 5B (key -1)</b>), which loading it from Suggested next applies.</p>
+
+<figure class="shot"><img src="images/suggested-next.png" data-scale="0.11" alt="Suggested next for deck B&#x27;s song, with the Why column showing each song&#x27;s key, tempo and energy." style="width:174.0mm"><figcaption>Suggested next for deck B's song, with the <b>Why</b> column showing each song's key, tempo and energy.</figcaption></figure>
+<h2 id="history" data-ix="History; Past sets; Play history export">History and past sets</h2>
+<ul>
+  <li><b>History</b> lists the songs played this session. A song counts once it has played for ten seconds.</li>
+  <li><b>Lists › Past sets</b> lists every set you've played by day and time. Right-click one to open it in Auto-Mix, check it for a set, or export it.</li>
+  <li><b>Export › Play history</b> on the Music library's right-click menu (Mac: <b>File › Export Play History…</b>) saves this session's songs as an M3U playlist or a plain-text set list with times.</li>
+</ul>
+
+<h2 id="duplicates" data-ix="Duplicates; Find similar songs">Duplicates and similar songs</h2>
+<p>Right-click a folder, drive or the Music library and choose <b>Find duplicates</b> to list every exact, byte-for-byte copy under it in <b>Lists › Duplicates</b>. To clean up, right-click the copy to keep and choose <b>Keep this copy, delete the others...</b>; the others' hot cues, notes and places in virtual folders move onto the one kept.</p>
+<p><b>Find similar songs</b>, beside it, lists songs that look like the same recording: the same artist and title, ignoring case, punctuation, track numbers, "feat." credits and anything in brackets, and lengths within three seconds. Nothing is deleted.</p>
+
+<h2 id="moving-songs" data-ix="Moving songs; Find moved songs">Moving songs</h2>
+<ul>
+  <li><b>Moving:</b> drag songs onto a folder or drive under <b>Local drives</b> to move their files there. Their analysis, cues, notes and places in virtual folders follow them.</li>
+  <li><b>After moving music outside Cuepoint:</b> right-click where it went and choose <b>Find moved songs here</b>. Each missing song is matched to the one file there with the same name and size.</li>
+</ul>
+
+<h2 id="deleting" data-ix="Deleting songs; Recycle Bin; Trash">Deleting songs</h2>
+<p>Right-click songs and choose <b>Delete...</b>. After you confirm, each goes to the Recycle Bin (Mac: the Trash) where its drive has one, and is deleted for good where it hasn't, such as on a memory card or network drive; the confirmation says which. A song on a deck is left alone.</p>
+
+<h2 id="export-drive" data-ix="Export to drive; USB drives">Exporting to a USB drive</h2>
+<p>Right-click a virtual folder, Rekordbox playlist, Serato crate or VirtualDJ folder and choose <b>Export to drive</b> to copy it to a removable drive. Its songs go in a folder of its name under <code>Music</code> on the drive, it shows as a virtual folder there, and the drive's <code>Cuepoint\library.json</code> gets each song's analysis and cues. Songs already copied aren't copied again. A drive prepared on Windows plays on a Mac and the other way round.</p>
+
+<h2 id="imports" data-ix="Rekordbox; Serato; VirtualDJ; Importing">Rekordbox, Serato and VirtualDJ</h2>
+<ul>
+  <li><b>Rekordbox:</b> export your collection as XML from Rekordbox. Cuepoint finds it in the usual places, or choose it with <b>Import › Rekordbox XML</b> on the Music library's right-click menu (Mac: <b>File › Import Rekordbox XML…</b>). Its playlists show under <b>Rekordbox</b>, and its hot cues, memory cues and beat grids come in for songs that don't have their own here.</li>
+  <li><b>Serato:</b> crates show under <b>Serato</b>. Hot cues come in from the song's tags when it's first loaded, with Serato's beat grid if it's locked there. To bring them in for many songs at once, right-click a folder, crate or songs and choose <b>Import Serato cues and grids</b>.</li>
+  <li><b>VirtualDJ:</b> virtual folders show under <b>VirtualDJ</b>, and hot cues from its <code>database.xml</code> come in with their names and colours.</li>
+</ul>
+<p>Hot cues you clear in Cuepoint don't come back from these imports.</p>
+<aside class="platform" data-ix="Rekordbox!finding the XML on a Mac" id="ix-28">
+  <p class="platform-title">Windows and Mac</p>
+  <p>On Windows, Cuepoint looks for a Rekordbox XML in Documents, Music, Desktop, Downloads and the library's folder. On a Mac it looks only in Music and the library's folder, so macOS doesn't ask for permission each time it starts; choose one kept elsewhere with <b>File › Import Rekordbox XML…</b>.</p>
+</aside>
+
+<h2 id="looks" data-ix="Looks; Themes; Large text; Screen size">Looks, text and screen size</h2>
+<ul>
+  <li><b>Look</b> in the <b>Screen</b> options chooses <b>Dark</b>, <b>Light</b> for daylight, or <b>High contrast</b> for bright rooms. Waveforms stay dark in every look.</li>
+  <li><b>Large list text</b> makes the folder list and song list bigger, to read in the dark.</li>
+  <li><b>Screen size</b> draws everything bigger, from 100% to 200%, for a 4K screen or one seen from further away.</li>
+</ul>
+<p>Look and screen size change the next time Cuepoint starts.</p>
+<aside class="platform" data-ix="Screen size!Windows and Mac" id="ix-29">
+  <p class="platform-title">Windows and Mac</p>
+  <p>On Windows, the screen size starts as Windows has it set for your screen. On a Mac it starts at 100%, the same size as everything else, drawn with all of a Retina screen's pixels.</p>
+</aside>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="automix">
+<h1>Auto-Mix and Up next</h1>
+
+<h2 id="automix-start" data-ix="Auto-Mix">Starting Auto-Mix</h2>
+<p>Right-click a virtual folder, Rekordbox playlist, Serato crate, VirtualDJ folder, smart playlist or past set and choose <b>Open in Auto-Mix</b>. A panel slides in beside the song list with the songs in order, how far through it is, and a play/pause button. Press play: Auto-Mix plays the first song (or the one you've picked in its list) and mixes into each next song by itself, moving the crossfader, EQ and filter as a DJ would.</p>
+<div class="shots-row">
+<figure class="shot"><img src="images/playlist-menu.png" data-scale="0.2" alt="Right-click a playlist and choose Open in Auto-Mix." style="width:58.6mm"><figcaption>Right-click a playlist and choose <b>Open in Auto-Mix</b>.</figcaption></figure>
+<figure class="shot"><img src="images/automix.png" data-scale="0.16" alt="The Auto-Mix panel, with its play button, SET END and Order...." style="width:55.7mm"><figcaption>The Auto-Mix panel, with its play button, <b>SET END</b> and <b>Order...</b>.</figcaption></figure>
+</div>
+<ul>
+  <li>Beats are matched whenever both songs are analysed and their tempos are within 8%. The songs are lined up by what's actually heard, so a beat grid that's slightly out doesn't throw it.</li>
+  <li>It picks a transition to suit the songs: a long blend, a bass swap, a filter sweep when keys clash, an echo-out when tempos are too far apart, and so on. It mixes on a phrase as the song's energy falls away.</li>
+</ul>
+
+<h2 id="automix-control" data-ix="Auto-Mix!taking over">Taking over and pausing</h2>
+<p>Move a fader, the crossfader or an EQ, load a deck or seek, and Auto-Mix stops where it is and leaves the music playing. <b>Pause</b> on the panel does the same. Press play again to carry on mixing from the song still playing.</p>
+
+<h2 id="automix-list" data-ix="Auto-Mix!editing the list; Auto-Mix!ordering">Changing the list</h2>
+<ul>
+  <li>Drag songs into another order, remove them with <kbd>Delete</kbd> (Mac: <kbd>fn</kbd> + <kbd>Delete</kbd>), or drag more in from the song list. The song playing and the one loaded next stay put.</li>
+  <li><b>Order...</b> reorders the songs still to come: <b>For mixing</b> (each followed by the one that mixes best after it, walking round the Camelot wheel as the energy builds), <b>by title</b>, <b>by artist</b>, <b>by tempo</b>, <b>by key</b>, <b>by energy</b>, or <b>Shuffle</b>. <kbd>Ctrl</kbd> + <kbd>Z</kbd> puts the order back.</li>
+</ul>
+
+<h2 id="set-end" data-ix="SET END; Set timer">Ending on time</h2>
+<p><b>SET END</b> on the panel sets when the set should end, as <code>23:30</code> or <code>+45</code> for 45 minutes from now. If the list would run over, each song is mixed out sooner, and if that isn't enough, songs at the end are left out; the status line says so. A list that's too short ends early.</p>
+
+<h2 id="check-set" data-ix="Check for a set">Checking a list before a set</h2>
+<p>Choose <b>Check for a set</b> on a list's right-click menu to see whether any songs are missing, on a drive that isn't plugged in, or not analysed yet, and to analyse those that need it.</p>
+
+<h2 id="up-next" data-ix="Up next">Up next</h2>
+<p>Right-click songs and choose <b>Add to Up next</b>, or drag them onto the Auto-Mix panel, to line them up. <kbd>Shift</kbd> + <kbd>1</kbd> or <kbd>Shift</kbd> + <kbd>2</kbd> loads the first one onto deck A or B, or drag one onto a deck. Press play and Auto-Mix mixes through it instead.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="dj-edits">
+<h1>DJ edits</h1>
+
+<p data-ix="DJ edits" id="ix-30">A DJ edit is a new version of a song with 16 bars of its own drums before it starts and after it ends, so you can mix in and out over beats alone. Halfway through each, something changes: the bass comes in, or drops out, for example.</p>
+
+<h2 id="making-edit" data-ix="DJ edits!making">Making a DJ edit</h2>
+<ol>
+  <li>Right-click a song and choose <b>Make a DJ edit...</b>.</li>
+  <li>Choose how it's made, or leave everything on <b>Auto</b>.</li>
+  <li>Cuepoint separates the song into stems if it hasn't already, then makes the edit.</li>
+</ol>
+<p>The edit is saved beside the song as a 16-bit FLAC, titled with "(Cuepoint DJ Edit)", with the song's beat grid, hot cues and memory cues moved along, memory cues where the song starts and where the outro begins, and cued to its first beat. Afterwards, Cuepoint offers to delete the stems to save space.</p>
+<p>Songs that already have long beat-only intros and outros, or whose title says they're an extended mix, DJ edit or intro version, aren't edited.</p>
+
+<figure class="shot"><img src="images/dj-edit.png" data-scale="0.17" alt="The DJ edit dialog, with everything on Auto." style="width:97.2mm"><figcaption>The DJ edit dialog, with everything on Auto.</figcaption></figure>
+<h2 id="edit-options" data-ix="DJ edits!options">Edit options</h2>
+<table class="grid">
+  <thead><tr><th>Option</th><th>Choices</th></tr></thead>
+  <tbody>
+    <tr><td>Length of each end</td><td>8, 16 or 32 bars</td></tr>
+    <tr><td>What changes halfway</td><td>Auto, nothing, the bass, the instruments, both, or a bar without the kick</td></tr>
+    <tr><td>How the intro gives way to the song</td><td>Auto, a hit dying away, a fade, a filter sweep, an echo or a cut, over a beat to 8 bars, before or across the song's start</td></tr>
+    <tr><td>How the outro's beats come in</td><td>Straight in, faded in or filtered in, after the song's beats stop or under its last bars</td></tr>
+    <tr><td>How the outro ends</td><td>A hit, a fade, a filter sweep, an echo or a cut</td></tr>
+  </tbody>
+</table>
+<p><b>Defaults</b> puts everything back to Auto. Each song remembers the choices its edit was made with, and once there's an edit, the menu says <b>Remake the DJ edit...</b>.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="recording">
+<h1>Recording and streaming</h1>
+
+<h2 id="record" data-ix="Recording the mix; REC; Cue sheets">Recording the mix</h2>
+<p>Click <b>REC</b> on the title bar (Mac: also <b>File › Record the Mix</b>) to record the main mix, as the room hears it, to a 24-bit WAV file in <b>Cuepoint Recordings</b> in your Music folder. It shows how long it's been going. A set of over four hours carries on into a second file.</p>
+<figure class="shot"><img src="images/recording.png" data-scale="0.2" alt="REC lit while recording, with how long it&#x27;s been going." style="width:33.2mm"><figcaption><b>REC</b> lit while recording, with how long it's been going.</figcaption></figure>
+
+<p>When you stop, Cuepoint writes a <b>cue sheet</b> (<code>.cue</code>) beside each file marking where each song starts, and a <code>.txt</code> tracklist with times, ready to paste under your mix online.</p>
+
+<h2 id="tracklist" data-ix="Tracklist, editing">Editing a recording's tracklist</h2>
+<p>Right-click the Music library and choose <b>Recording's tracklist</b>, then the last recording or another one's WAV or cue sheet. Change each song's time, artist and title, remove songs, or <b>Add a song</b>. Times are typed as <code>4:05</code> or <code>1:04:05</code>. Saving rewrites the cue sheets and <code>.txt</code>.</p>
+
+<h2 id="streaming" data-ix="Live streaming; Icecast; LIVE">Live streaming</h2>
+<p><b>LIVE</b>, beside <b>REC</b>, drops down where to stream to: an Icecast server's address, port, mount point and source password, a stream name and quality. Then click <b>GO LIVE</b>.</p>
+<figure class="shot"><img src="images/live-panel.png" data-scale="0.17" alt="The live stream panel, from LIVE on the title bar." style="width:63.2mm"><figcaption>The live stream panel, from <b>LIVE</b> on the title bar.</figcaption></figure>
+<ul>
+  <li>The mix is sent as Opus, with the song playing as the stream's title.</li>
+  <li><b>LIVE</b> lights with how long you've been live and how many are listening.</li>
+  <li>If the connection drops, Cuepoint reconnects by itself, waiting a little longer between each try. A wrong password stops it and says so.</li>
+  <li>Icecast 2.4 or later is best. Shoutcast doesn't accept Opus.</li>
+</ul>
+<aside class="platform" data-ix="Streaming password" id="ix-31">
+  <p class="platform-title">Windows and Mac</p>
+  <p>The stream's password is kept encrypted: on Windows, for your Windows account; on a Mac, in the Keychain.</p>
+</aside>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="controllers">
+<h1>Controllers, MIDI clock and lighting</h1>
+
+<h2 id="midi-controllers" data-ix="MIDI controllers; Controllers">Using a MIDI controller</h2>
+<p>Plug in your controller; Cuepoint finds it straight away. Lit buttons follow what the decks are doing.</p>
+<table class="grid">
+  <thead><tr><th>Controller</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td data-ix="DDJ-SB3" id="ix-32">Pioneer DDJ-SB3</td><td>Mapped out of the box, including slip, loop rolls, beat jumps, FX FADE and PAD SCRATCH</td></tr>
+    <tr><td data-ix="DDJ-SB" id="ix-33">Pioneer DDJ-SB</td><td>Mapped out of the box (not yet tried on the hardware)</td></tr>
+    <tr><td data-ix="DDJ-FLX4" id="ix-34">Pioneer DDJ-FLX4</td><td>Mapped out of the box (not yet tried on the hardware)</td></tr>
+    <tr><td data-ix="DDJ-400" id="ix-35">Pioneer DDJ-400</td><td>Mapped out of the box (not yet tried on the hardware)</td></tr>
+    <tr><td>Any other MIDI controller</td><td>Map it yourself with MIDI learn</td></tr>
+  </tbody>
+</table>
+
+<h2 id="midi-learn" data-ix="MIDI learn; Mapping a controller">Mapping controls with MIDI learn</h2>
+<ol>
+  <li>Open the options, choose the <b>Controls</b> tab, and click <b>Map controls</b> beside <b>Controller</b>.</li>
+  <li>Find the function you want, click <b>Learn</b> beside it, then move or press the control on your controller.</li>
+  <li><b>Clear</b> unbinds a control, and <b>Reset to built-in</b> goes back to a controller's built-in mapping.</li>
+</ol>
+<p>Changes are saved for that controller as you make them. On a mapped controller, what you learn sits on top of the built-in mapping.</p>
+<p data-ix="Shift (controllers)" id="ix-36"><b>Controllers that leave Shift to the app:</b> some controllers, including many Numark and Hercules ones, send the same message with Shift held as without. Learn the controller's Shift button to <b>Shift</b>, then hold it while learning another control, and that control works only with Shift held.</p>
+<p>Besides everything on screen, you can learn: each deck's low, mid and high kills, quantise, a needle strip, pitch bend buttons, reverse, set cue, stutter, search, beat here, browse buttons (next and previous song and folder), the headphones mix and volume, the master volume, the master effect, the microphone, the vocal cut, phrase effects, loop moves, the panic and sampler controls.</p>
+
+<h2 id="midi-clock" data-ix="MIDI clock out">MIDI clock out</h2>
+<p>Choose a MIDI output for <b>MIDI clock out</b> in the <b>Controls</b> options to send the tempo of the deck leading the mix as MIDI clock (24 pulses a beat), for drum machines, effects units and lighting desks. Start is sent on the song's next downbeat and Stop when the music stops. To reach another program on the same computer on Windows, use a virtual MIDI port such as loopMIDI; on a Mac, use the IAC Driver in Audio MIDI Setup.</p>
+
+<h2 id="lighting" data-ix="Lighting; OS2L; SoundSwitch">Lighting (OS2L)</h2>
+<p>Turn on <b>Lighting (OS2L)</b> in the <b>Controls</b> options to send each deck's play state and every beat to lighting software such as SoundSwitch, QLC+ or sLight. The software is found on the network by itself. <b>OS2L</b> on the title bar is green once connected and pulses orange while looking.</p>
+
+<aside class="platform" data-ix="CoreMIDI; Controllers!Windows and Mac" id="ix-37">
+  <p class="platform-title">Windows and Mac</p>
+  <p>On a Mac, MIDI goes through CoreMIDI. A controller is recognised by its model whatever each system calls its port, so its built-in mapping is found on either, and a mapping learned on Windows and brought over with <b>Back up...</b> and <b>Restore...</b> works on a Mac, and the other way round.</p>
+</aside>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="options">
+<h1>Options and settings</h1>
+
+<p data-ix="Options" id="ix-38">Click the gear on the title bar to open the options (Mac: <b>Cuepoint › Settings…</b> or <kbd>⌘ Cmd</kbd> + <kbd>,</kbd>). They open on the tab last shown. <kbd>Esc</kbd> or a click outside closes them.</p>
+
+<table class="grid">
+  <thead><tr><th>Tab</th><th>Settings</th></tr></thead>
+  <tbody>
+    <tr><td><b>Mixing</b></td><td>Automatic gain, Protect playing decks, Auto cue, Tempo range, Master limiter, Crossfader curve</td></tr>
+    <tr><td><b>Sound</b></td><td>Main output, Headphones, Microphone, Booth output, Booth volume, Buffer size (with the latency it gives)</td></tr>
+    <tr><td><b>Screen</b></td><td>Waveform zoom, Waveform colours, Beat grid, Tall waveforms, Look, Screen size, Large list text</td></tr>
+    <tr><td><b>Controls</b></td><td>Keyboard (<b>Show the shortcuts</b>, <b>Change keys...</b>), Controller (<b>Map controls</b>), MIDI clock out, Lighting (OS2L)</td></tr>
+    <tr><td><b>Library</b></td><td>Analyse when idle, the music library folder, where analyses and recordings are saved, <b>Back up...</b> and <b>Restore...</b></td></tr>
+    <tr><td><b>About</b></td><td>The version, what it was built from and what it runs on</td></tr>
+  </tbody>
+</table>
+
+<figure class="shot"><img src="images/options-mixing.png" data-scale="0.14" alt="The Mixing tab." style="width:173.7mm"><figcaption>The <b>Mixing</b> tab.</figcaption></figure>
+<figure class="shot"><img src="images/options-sound.png" data-scale="0.14" alt="The Sound tab." style="width:173.7mm"><figcaption>The <b>Sound</b> tab.</figcaption></figure>
+<figure class="shot"><img src="images/options-screen.png" data-scale="0.14" alt="The Screen tab." style="width:173.7mm"><figcaption>The <b>Screen</b> tab.</figcaption></figure>
+<figure class="shot"><img src="images/options-controls.png" data-scale="0.14" alt="The Controls tab." style="width:173.7mm"><figcaption>The <b>Controls</b> tab.</figcaption></figure>
+<figure class="shot"><img src="images/options-library.png" data-scale="0.14" alt="The Library tab." style="width:173.7mm"><figcaption>The <b>Library</b> tab.</figcaption></figure>
+<h2 id="backup" data-ix="Backing up settings; Restoring settings">Backing up and restoring</h2>
+<p><b>Back up...</b> on the <b>Library</b> tab saves everything you've set up in one .zip: the options, smart playlists, sampler pads, keys, controller mappings, virtual folders kept in the app's folder, past sets and samples. Use it to keep a copy or move to another computer, even between Windows and Mac. <b>Restore...</b> puts one back, replacing what's set up now, then closes Cuepoint to take it in.</p>
+<p>Songs, their analyses and cues aren't in the backup, because they're kept with the songs themselves.</p>
+
+<h2 id="changing-keys" data-ix="Changing keys; Keys!changing">Changing the keys</h2>
+<p>Click <b>Change keys...</b> in the <b>Controls</b> options or on the shortcuts overlay. Click a function, then press the key to use instead; a key already in use swaps with it, so no key does two things. <kbd>Shift</kbd>, <kbd>Ctrl</kbd> and <kbd>Alt</kbd> keep working with whichever key you choose. <b>Put back the usual keys</b> undoes it all. The keys for browsing, loading, searching and the shortcuts overlay can't be changed.</p>
+<figure class="shot"><img src="images/change-keys.png" data-scale="0.16" alt="The Change keys dialog. Click a key, then press the one to use instead." style="width:95.4mm"><figcaption>The Change keys dialog. Click a key, then press the one to use instead.</figcaption></figure>
+
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="safe-sets">
+<h1>Keeping a set safe</h1>
+
+<h2 id="undo" data-ix="Undo">Undo</h2>
+<p><kbd>Ctrl</kbd> + <kbd>Z</kbd> (Mac: <kbd>⌘ Cmd</kbd> + <kbd>Z</kbd>) takes back the last hot cue, memory cue, beat grid or song structure change, up to 100, even after the song has left the deck. It also undoes library list changes: songs removed from or reordered in a virtual folder, a deleted virtual folder or smart playlist, a reordered Auto-Mix list, and the panic.</p>
+
+<h2 id="panic" data-ix="Panic">Panic</h2>
+<p>When something sounds wrong and there's no time to find out what, press <kbd>Ctrl</kbd> + <kbd>Backspace</kbd> (Mac: <kbd>⌘ Cmd</kbd> + <kbd>Delete</kbd>). Every deck's EQ, filter and trim go back to the middle, kills are cleared, keys go back to the songs' own, effects go off, loops are left, and the master effect goes off. The music plays on, and the faders and crossfader stay where they are. <kbd>Ctrl</kbd> + <kbd>Z</kbd> puts the settings back, apart from loops.</p>
+
+<h2 id="crash-recovery" data-ix="Crash recovery">If Cuepoint closes unexpectedly</h2>
+<p>Cuepoint notes where each deck is every couple of seconds. If it didn't close properly, the next start puts each deck's song back with its tempo, key lock, key shift, slip and sync lock, and a deck that was playing carries on from where it would have got to. A recording that was going is mended, with its tracklist written.</p>
+<p data-ix="errors.log" id="ix-39">An error in Cuepoint's own code is written to <code>errors.log</code> and mentioned on the status line, and the app carries on. The decks, keyboard, controller and lighting keep working even if the screen can't be drawn.</p>
+
+<h2 id="unplugged" data-ix="Sound cards!unplugged">If a sound card is unplugged</h2>
+<p>If the main output's sound card goes, the mix moves to the computer's default output within a second or two, so the music plays on, and the title bar says what's missing. When it's plugged back in, the mix goes back to it. Headphones and the booth come back the same way.</p>
+
+<h2 id="awake-closing" data-ix="Sleep, preventing; Closing Cuepoint">Sleep and closing</h2>
+<p>While Cuepoint's window is visible, the computer won't sleep and the screen won't switch off. Closing Cuepoint while a deck is playing asks first, so a slip mid-set can't stop the music.</p>
+
+<h2 id="self-test" data-ix="Self-test">The self-test before a gig</h2>
+<p>Cuepoint can check itself on a set of made-up songs, without touching your music: that it starts, analyses songs, loads and plays both decks, keeps sync, records and streams. Run it from a command prompt (Mac: Terminal):</p>
+<table class="grid">
+  <thead><tr><th>Windows</th><th>Mac</th></tr></thead>
+  <tbody><tr><td><code>Cuepoint.exe --self-test</code></td><td><code>Cuepoint.app/Contents/MacOS/Cuepoint --self-test</code></td></tr></tbody>
+</table>
+<p>It says what passed and writes the results to <code>self-test.txt</code>.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="shortcuts">
+<h1>Keyboard shortcuts</h1>
+
+<p data-ix="Keyboard shortcuts; Shortcuts overlay" id="ix-40">Press <kbd>?</kbd> in Cuepoint to see every shortcut over the screen, drawn from the keys as they're set now. These tables show the usual keys; the deck, pad and crossfader keys can be changed (see <a href="#changing-keys">Changing the keys</a>).</p>
+<p>On a Mac, <kbd>⌘ Cmd</kbd> does what <kbd>Ctrl</kbd> does on Windows, and the app's own shortcut list says so; <kbd>Control</kbd> works too. <kbd>Alt</kbd> is the <kbd>⌥ Option</kbd> key, and <kbd>Backspace</kbd> is the key marked <kbd>Delete</kbd>.</p>
+
+<figure class="shot"><img src="images/shortcuts.png" data-scale="0.17" alt="The shortcuts overlay, shown with ?. It lists the keys as they&#x27;re set now." style="width:112.9mm"><figcaption>The shortcuts overlay, shown with <kbd>?</kbd>. It lists the keys as they're set now.</figcaption></figure>
+<h2 id="shortcuts-decks" data-ix="Keyboard shortcuts!decks">Deck shortcuts</h2>
+<table class="grid keys">
+  <thead><tr><th>Action</th><th>Deck A<br><span class="os">Windows</span></th><th>Deck A<br><span class="os">Mac</span></th><th>Deck B<br><span class="os">Windows</span></th><th>Deck B<br><span class="os">Mac</span></th></tr></thead>
+  <tbody>
+    <tr><td>Hot cues 1–8</td><td colspan="2" class="same">Q W E R A S D F</td><td colspan="2" class="same">U I O P J K L ;</td></tr>
+    <tr><td>Clear a hot cue</td><td colspan="4" class="same">Shift + its key</td></tr>
+    <tr><td>Cue</td><td colspan="2" class="same">Z</td><td colspan="2" class="same">N</td></tr>
+    <tr><td>Play / pause</td><td colspan="2" class="same">X</td><td colspan="2" class="same">M</td></tr>
+    <tr><td>Sync</td><td colspan="2" class="same">C</td><td colspan="2" class="same">,</td></tr>
+    <tr><td>Loop on / off</td><td colspan="2" class="same">V</td><td colspan="2" class="same">.</td></tr>
+    <tr><td>Halve / double the loop</td><td colspan="2" class="same">3 / 4</td><td colspan="2" class="same">9 / 0</td></tr>
+    <tr><td>Loop in / out</td><td colspan="2" class="same">Shift + 3 / 4</td><td colspan="2" class="same">Shift + 9 / 0</td></tr>
+    <tr><td>Reloop</td><td colspan="2" class="same">Shift + V</td><td colspan="2" class="same">Shift + .</td></tr>
+    <tr><td>Move the loop back / on a beat</td><td>Ctrl + 3 / 4</td><td>⌘ + 3 / 4</td><td>Ctrl + 9 / 0</td><td>⌘ + 9 / 0</td></tr>
+    <tr><td>Move the loop back / on a bar</td><td>Ctrl + Shift + 3 / 4</td><td>⌘ + Shift + 3 / 4</td><td>Ctrl + Shift + 9 / 0</td><td>⌘ + Shift + 9 / 0</td></tr>
+    <tr><td>Censor (backwards while held)</td><td>Ctrl + X</td><td>⌘ + X</td><td>Ctrl + M</td><td>⌘ + M</td></tr>
+    <tr><td>Tempo down / up (hold); both together resets</td><td colspan="2" class="same">5 / 6</td><td colspan="2" class="same">7 / 8</td></tr>
+    <tr><td>Channel fader down / up (hold)</td><td colspan="2" class="same">Shift + 5 / 6</td><td colspan="2" class="same">Shift + 7 / 8</td></tr>
+    <tr><td>Nudge slower / faster (hold)</td><td>Ctrl + Shift + 5 / 6</td><td>⌘ + Shift + 5 / 6</td><td>Ctrl + Shift + 7 / 8</td><td>⌘ + Shift + 7 / 8</td></tr>
+    <tr><td>Key down / up a semitone</td><td>Alt + 5 / 6</td><td>⌥ + 5 / 6</td><td>Alt + 7 / 8</td><td>⌥ + 7 / 8</td></tr>
+    <tr><td>Put the key back</td><td>Alt + G</td><td>⌥ + G</td><td>Alt + H</td><td>⌥ + H</td></tr>
+    <tr><td>Key match</td><td>Ctrl + G</td><td>⌘ + G</td><td>Ctrl + H</td><td>⌘ + H</td></tr>
+    <tr><td>Key lock</td><td colspan="2" class="same">G</td><td colspan="2" class="same">H</td></tr>
+    <tr><td>Slip</td><td colspan="2" class="same">Shift + G</td><td colspan="2" class="same">Shift + H</td></tr>
+    <tr><td>Headphone cue (PFL)</td><td colspan="2" class="same">T</td><td colspan="2" class="same">Y</td></tr>
+    <tr><td>Memory cue: previous / add or remove / next</td><td>Alt + Z / X / C</td><td>⌥ + Z / X / C</td><td>Alt + N / M / ,</td><td>⌥ + N / M / ,</td></tr>
+    <tr><td>Kill low / mid / high</td><td colspan="2" class="same">F1 / F2 / F3 *</td><td colspan="2" class="same">F9 / F10 / F11 *</td></tr>
+    <tr><td>Reset the EQ and filter</td><td colspan="2" class="same">F4 *</td><td colspan="2" class="same">F12 *</td></tr>
+    <tr><td>Filter to low-pass / high-pass (hold)</td><td colspan="2" class="same">F5 / F6 *</td><td colspan="2" class="same">F7 / F8 *</td></tr>
+  </tbody>
+</table>
+<p class="note">* On a Mac, see <a href="#mac-function-keys">Function keys on a Mac</a>. In GRID, ROLL, BEAT JUMP and SAMPLER modes, the hot cue keys work the pads in that mode instead.</p>
+
+<h2 id="shortcuts-general" data-ix="Keyboard shortcuts!general">Mixer, library and general shortcuts</h2>
+<table class="grid keys">
+  <thead><tr><th>Action</th><th>Windows</th><th>Mac</th></tr></thead>
+  <tbody>
+    <tr><td>Crossfader left / right (hold)</td><td colspan="2" class="same">[ / ]</td></tr>
+    <tr><td>Centre the crossfader</td><td colspan="2" class="same">B</td></tr>
+    <tr><td>Move a fader a quarter as fast</td><td>Ctrl with its key</td><td>⌘ with its key</td></tr>
+    <tr><td>Load the selected song onto deck A / B</td><td colspan="2" class="same">1 / 2</td></tr>
+    <tr><td>Load the selected song onto a free deck</td><td colspan="2" class="same">Enter</td></tr>
+    <tr><td>Load the next song in Up next onto deck A / B</td><td colspan="2" class="same">Shift + 1 / 2</td></tr>
+    <tr><td>Unload deck A / B</td><td>Ctrl + 1 / 2</td><td>⌘ + 1 / 2</td></tr>
+    <tr><td>Move through the songs</td><td colspan="2" class="same">↑ / ↓, Page Up / Page Down, Home / End</td></tr>
+    <tr><td>Move through the folders</td><td colspan="2" class="same">Shift + ↑ / ↓</td></tr>
+    <tr><td>Fold a folder in / open it out</td><td colspan="2" class="same">Shift + ← / →</td></tr>
+    <tr><td>Search</td><td>Ctrl + F</td><td>⌘ + F</td></tr>
+    <tr><td>From the search box: go to the list / clear the box</td><td colspan="2" class="same">Enter / Esc</td></tr>
+    <tr><td>Preview the selected song in the headphones</td><td>Ctrl + P</td><td>⌘ + P</td></tr>
+    <tr><td>Undo</td><td>Ctrl + Z</td><td>⌘ + Z</td></tr>
+    <tr><td>Panic: everything back to neutral</td><td>Ctrl + Backspace</td><td>⌘ + Delete</td></tr>
+    <tr><td>Remove songs from the Auto-Mix list</td><td>Delete</td><td>fn + Delete</td></tr>
+    <tr><td>Next control / press it / leave a box</td><td colspan="2" class="same">Tab / Enter / Esc</td></tr>
+    <tr><td>Close a menu, panel or dialog</td><td colspan="2" class="same">Esc</td></tr>
+    <tr><td>Show or hide these shortcuts</td><td colspan="2" class="same">?</td></tr>
+    <tr><td>Open the options</td><td>Click the gear</td><td>⌘ + ,</td></tr>
+    <tr><td>Full screen, or out of it</td><td>The window's maximise button</td><td>Ctrl + ⌘ + F</td></tr>
+    <tr><td>Hide Cuepoint / hide other apps</td><td>—</td><td>⌘ + H / ⌥ + ⌘ + H</td></tr>
+    <tr><td>Minimise the window</td><td>The window's minimise button</td><td>⌘ + M</td></tr>
+    <tr><td>Quit (asks first while a deck plays)</td><td>Alt + F4</td><td>⌘ + Q</td></tr>
+  </tbody>
+</table>
+
+<h2 id="mouse" data-ix="Mouse actions">Mouse actions</h2>
+<table class="grid">
+  <thead><tr><th>Action</th><th>Does</th></tr></thead>
+  <tbody>
+    <tr><td>Drag a knob up or down</td><td>Turns it; with Shift or Ctrl (Mac: ⌘), finely</td></tr>
+    <tr><td>Mouse wheel over a knob</td><td>Nudges it</td></tr>
+    <tr><td>Double-click a knob</td><td>Puts it back to its usual position</td></tr>
+    <tr><td>Mouse wheel over the waveforms</td><td>Zooms both waveforms</td></tr>
+    <tr><td>Drag a playing deck's waveform</td><td>Nudges it into line</td></tr>
+    <tr><td>Drag a stopped deck's waveform</td><td>Moves through the song</td></tr>
+    <tr><td>Drag a beat line (GRID mode)</td><td>Moves the grid onto the music</td></tr>
+    <tr><td>Shift-click a pad</td><td>Clears a hot cue or sampler pad</td></tr>
+    <tr><td>Right-click a pad, FX, key shift or loop arrow</td><td>Shows more options for it</td></tr>
+    <tr><td>Drag songs onto a deck, virtual folder, drive folder or the Auto-Mix panel</td><td>Loads, adds, moves or queues them</td></tr>
+  </tbody>
+</table>
+
+<h2 id="mac-function-keys" data-ix="Function keys on a Mac; Mac!function keys">Function keys on a Mac</h2>
+<p>On most Mac keyboards, the top row controls brightness, volume and so on, and the F1–F12 keys need the <kbd>fn</kbd> key (or the 🌐 globe key) held down. To use the EQ keys without it, turn on <b>Use F1, F2, etc. keys as standard function keys</b> in <b>System Settings › Keyboard › Keyboard Shortcuts › Function Keys</b>. Some function keys may also be taken by macOS shortcuts, such as Show Desktop; turn those off in <b>System Settings › Keyboard › Keyboard Shortcuts</b>, or give the EQ different keys in Cuepoint.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="differences">
+<h1>Windows and Mac differences</h1>
+
+<p data-ix="Windows and Mac differences; Mac!differences" id="ix-41">Cuepoint works the same way on Windows and Mac, and your library, playlists, analyses, cues and controller mappings work on either. These are the differences.</p>
+
+<table class="grid">
+  <thead><tr><th>Area</th><th>Windows</th><th>Mac</th></tr></thead>
+  <tbody>
+    <tr><td>Computers</td><td>Windows 10 or later, 64-bit, Vulkan graphics</td><td>Apple Silicon (M1 or later), macOS 12 or later</td></tr>
+    <tr><td>First start</td><td>Run Cuepoint.exe</td><td>Right-click Cuepoint.app and choose Open the first time; allow access to Music and the microphone</td></tr>
+    <tr><td>Main modifier key</td><td>Ctrl</td><td>⌘ Cmd (Control works too)</td></tr>
+    <tr><td>Alt key</td><td>Alt</td><td>⌥ Option</td></tr>
+    <tr><td>Panic</td><td>Ctrl + Backspace</td><td>⌘ + Delete</td></tr>
+    <tr><td>Function keys</td><td>F1–F12 directly</td><td>May need fn held (see <a href="#mac-function-keys">Function keys on a Mac</a>)</td></tr>
+    <tr><td>Window</td><td>Cuepoint's own title bar with minimise, maximise and close</td><td>The Mac's own title bar and buttons, with Cuepoint's bar under them</td></tr>
+    <tr><td>Menus</td><td>Right-click menus and the title bar</td><td>The Mac menu bar as well (<a href="#mac-menus">below</a>)</td></tr>
+    <tr><td>Full screen</td><td>Maximise the window</td><td>Ctrl + ⌘ + F or the green button; opens full screen again if it closed that way</td></tr>
+    <tr><td>Drives in the folder list</td><td>Drive letters (C:, D: and so on)</td><td>The startup disk and each drive in <code>/Volumes</code></td></tr>
+    <tr><td>Deleted songs</td><td>The Recycle Bin, where the drive has one</td><td>The Trash</td></tr>
+    <tr><td>Settings and analyses</td><td><code>%LOCALAPPDATA%\Cuepoint</code></td><td><code>~/Library/Application Support/Cuepoint</code></td></tr>
+    <tr><td>Streaming password</td><td>Encrypted for your Windows account</td><td>The Keychain</td></tr>
+    <tr><td>MIDI</td><td>Windows MIDI</td><td>CoreMIDI</td></tr>
+    <tr><td>Stems</td><td>DirectML on the graphics card, about 20 s a song</td><td>Core ML on the graphics card, about 40 s on an M1; first use compiles the model</td></tr>
+    <tr><td>AAC and ALAC (.m4a, .aac)</td><td>Decoded by Media Foundation</td><td>Decoded by Core Audio</td></tr>
+    <tr><td>WMA</td><td>Plays</td><td>Not supported, and not listed</td></tr>
+    <tr><td>Cover pictures</td><td>MP3 and M4A, and FLAC where Windows reads its tags</td><td>MP3, M4A, FLAC and AIFF</td></tr>
+    <tr><td>Rekordbox XML found in</td><td>Documents, Music, Desktop, Downloads and the library's folder</td><td>Music and the library's folder</td></tr>
+    <tr><td>Starting screen size</td><td>As Windows has it for the screen</td><td>100%, drawn at Retina resolution</td></tr>
+    <tr><td>MIDI to another app on the same computer</td><td>A virtual port such as loopMIDI</td><td>The IAC Driver</td></tr>
+  </tbody>
+</table>
+
+<h2 id="mac-menus" data-ix="Mac menu bar; Menu bar (Mac)">The Mac menu bar</h2>
+<table class="grid">
+  <thead><tr><th>Menu</th><th>Items</th></tr></thead>
+  <tbody>
+    <tr><td><b>Cuepoint</b></td><td>About Cuepoint, Settings… (⌘ ,), Services, Hide Cuepoint (⌘ H), Hide Others (⌥ ⌘ H), Show All, Quit Cuepoint (⌘ Q, which asks first while a deck plays)</td></tr>
+    <tr><td><b>File</b></td><td>New Smart Playlist…, New Virtual Folder…, Import Rekordbox XML…, Export Play History…, Record the Mix / Stop Recording, Back Up Settings…, Restore Settings…</td></tr>
+    <tr><td><b>Edit</b></td><td>Undo (⌘ Z), Cut, Copy, Paste, Select All, Find (⌘ F)</td></tr>
+    <tr><td><b>Decks</b></td><td>Load the selected song or the next in Up Next onto deck A or B, Unload deck A or B, Preview in the Headphones (⌘ P), Panic: Everything Back to Neutral (⌘ Delete)</td></tr>
+    <tr><td><b>View</b></td><td>Enter Full Screen (Ctrl ⌘ F)</td></tr>
+    <tr><td><b>Window</b></td><td>Minimize (⌘ M), Zoom, Bring All to Front</td></tr>
+    <tr><td><b>Help</b></td><td>Keyboard Shortcuts</td></tr>
+  </tbody>
+</table>
+<p>On Windows, the same commands are found on right-click menus (mostly the Music library's), on the title bar and in the options.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="troubleshooting">
+<h1>Troubleshooting</h1>
+
+<dl class="faq">
+  <dt data-ix="Troubleshooting!no sound" id="ix-42">There's no sound</dt>
+  <dd>Check <b>Main output</b> in the <b>Sound</b> options, the channel faders, the crossfader and the <b>MASTER</b> knob. If the title bar says a sound card is missing, plug it back in or choose another.</dd>
+
+  <dt data-ix="Troubleshooting!crackles" id="ix-43">The sound crackles</dt>
+  <dd>Choose a larger <b>Buffer size</b> in the <b>Sound</b> options, and close other busy programs.</dd>
+
+  <dt data-ix="Troubleshooting!no headphones" id="ix-44">I can't hear anything in my headphones</dt>
+  <dd>Choose a <b>Headphones</b> output in the <b>Sound</b> options (a second sound card, or a controller's channels 3-4), turn on <b>PFL</b> for a deck, and check the headphone volume under the headphones button.</dd>
+
+  <dt data-ix="Troubleshooting!can't load a song" id="ix-45">A song won't load</dt>
+  <dd>The deck is probably playing into the mix: <b>Protect playing decks</b> stops it. Pull its fader down first, or load the other deck.</dd>
+
+  <dt data-ix="Troubleshooting!songs missing" id="ix-46">My songs aren't listed</dt>
+  <dd>Make sure the right folder is the music library (right-click it and choose <b>Use as music library</b>), and turn on <b>Recursive</b> to include subfolders. On a Mac, check that Cuepoint is allowed into the Music folder in <b>System Settings › Privacy &amp; Security › Files and Folders</b>.</dd>
+
+  <dt data-ix="Troubleshooting!tempo or key search" id="ix-47">Searching by tempo or key misses songs</dt>
+  <dd>Songs not analysed yet can't be found by tempo or key. Right-click a song and choose <b>Analyse All</b>.</dd>
+
+  <dt data-ix="Troubleshooting!beats drift" id="ix-48">The beats drift apart</dt>
+  <dd>Check the beat grid on the waveform; if it's off, fix it in <b>GRID</b> mode (see <a href="#fixing-grid">Fixing a beat grid</a>).</dd>
+
+  <dt data-ix="Troubleshooting!controller" id="ix-49">My controller does nothing</dt>
+  <dd>Check <b>Controller</b> in the <b>Controls</b> options shows it. Unplug it and plug it in again; Cuepoint finds controllers as they're plugged in. For an unmapped controller, use <b>Map controls</b>.</dd>
+
+  <dt data-ix="Troubleshooting!function keys on a Mac" id="ix-50">The EQ keys change my Mac's brightness or volume</dt>
+  <dd>Hold <kbd>fn</kbd> with them, or see <a href="#mac-function-keys">Function keys on a Mac</a>.</dd>
+
+  <dt data-ix="Troubleshooting!Mac won't open" id="ix-51">macOS says Cuepoint can't be opened</dt>
+  <dd>Right-click Cuepoint.app, choose <b>Open</b>, then <b>Open</b> again (see <a href="#install-mac">Installing on a Mac</a>).</dd>
+
+  <dt data-ix="Troubleshooting!stems" id="ix-52">STEMS doesn't work</dt>
+  <dd>The model needs downloading the first time; check your internet connection and turn <b>STEMS</b> on again to retry.</dd>
+
+  <dt data-ix="Troubleshooting!something went wrong" id="ix-53">Something else went wrong</dt>
+  <dd>Look in <code>errors.log</code> in Cuepoint's settings folder (see <a href="#where-kept">Where Cuepoint keeps things</a>), and run the <a href="#self-test">self-test</a>.</dd>
+</dl>
+</section>
+
+<!-- ============================================================ -->
+<section class="chapter" id="appendix">
+<h1>Reference</h1>
+
+<h2 id="file-types" data-ix="File types; Audio formats">Supported audio files</h2>
+<table class="grid">
+  <thead><tr><th>Format</th><th>Windows</th><th>Mac</th></tr></thead>
+  <tbody>
+    <tr><td>MP3, FLAC, WAV, AIFF, OGG</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>AAC and ALAC (.m4a, .aac)</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>WMA</td><td>Yes</td><td>No</td></tr>
+  </tbody>
+</table>
+
+<h2 id="command-line" data-ix="Command line">Command-line options</h2>
+<table class="grid">
+  <thead><tr><th>Option</th><th>Does</th></tr></thead>
+  <tbody>
+    <tr><td><code>--version</code></td><td>Says which version and build this is</td></tr>
+    <tr><td><code>--scale 1.5</code></td><td>Tries a screen size for one run without changing the setting</td></tr>
+    <tr><td><code>--self-test</code></td><td>Runs the self-test (see <a href="#self-test">The self-test before a gig</a>)</td></tr>
+  </tbody>
+</table>
+
+<h2 id="glossary" data-ix="Glossary">Glossary</h2>
+<dl class="glossary">
+  <dt data-ix="Beat grid" id="ix-54">Beat grid</dt><dd>The positions of a song's beats, found by analysis and drawn on its waveform.</dd>
+  <dt data-ix="Camelot wheel" id="ix-55">Camelot code</dt><dd>A key written as a number from 1 to 12 and a letter (A for minor, B for major). Songs mix well in key with the same code, the same number with the other letter, or a number one either side with the same letter.</dd>
+  <dt>Cue point</dt><dd>Where a deck waits when a song is loaded and where <b>CUE</b> returns to.</dd>
+  <dt data-ix="Downbeat" id="ix-56">Downbeat</dt><dd>The first beat of a bar.</dd>
+  <dt>Energy</dt><dd>A rating from 1 to 10 of how intense a song is.</dd>
+  <dt>Hot cue</dt><dd>A saved place in a song you can jump to instantly from a pad.</dd>
+  <dt>Key lock</dt><dd>Keeps a song's key the same when its tempo is changed.</dd>
+  <dt>Memory cue</dt><dd>A saved place in a song you step between with the arrows by <b>MEM</b>.</dd>
+  <dt>PFL</dt><dd>Pre-fader listen: hearing a deck in your headphones.</dd>
+  <dt data-ix="Phrase" id="ix-57">Phrase</dt><dd>A block of bars, usually eight, that a song is built from; the natural places to mix.</dd>
+  <dt>Quantise</dt><dd>Snapping cues and jumps to the nearest beat.</dd>
+  <dt>Slip</dt><dd>Letting the song carry on silently underneath a scratch, loop or held cue, then dropping back in.</dd>
+  <dt>Stems</dt><dd>A song's separate parts: vocals, drums, bass and instruments.</dd>
+  <dt>Trim</dt><dd>A channel's input gain.</dd>
+</dl>
+</section>
+
+<section class="index" id="index">
+  <h1 class="unnumbered">Index</h1>
+  <div class="columns">
+<div class="letter">A</div>
+<div class="term">Analyse All, <a class="page" href="#ix-21">19</a></div>
+<div class="term">Analysis, <a class="page" href="#analysis">19</a></div>
+<div class="sub">a whole list, <a class="page" href="#ix-21">19</a></div>
+<div class="sub">again, <a class="page" href="#ix-22">19</a></div>
+<div class="sub">what it finds, <a class="page" href="#ix-1">5</a></div>
+<div class="sub">when idle, <a class="page" href="#ix-20">19</a></div>
+<div class="term">Audio formats, <a class="page" href="#file-types">51</a></div>
+<div class="term">Auto cue, <a class="page" href="#ix-12">12</a></div>
+<div class="term">Automatic gain, <a class="page" href="#ix-24">21</a></div>
+<div class="term">Auto-Mix, <a class="page" href="#automix-start">31</a></div>
+<div class="sub">editing the list, <a class="page" href="#automix-list">31</a></div>
+<div class="sub">ordering, <a class="page" href="#automix-list">31</a></div>
+<div class="sub">taking over, <a class="page" href="#automix-control">31</a></div>
+<div class="letter">B</div>
+<div class="term">Background scanning, <a class="page" href="#ix-27">25</a></div>
+<div class="term">Backing up settings, <a class="page" href="#backup">41</a></div>
+<div class="term">Beat counter, <a class="page" href="#beat-counter">18</a></div>
+<div class="term">Beat grid, <a class="page" href="#analysis">19</a>, <a class="page" href="#ix-54">51</a></div>
+<div class="sub">fixing, <a class="page" href="#fixing-grid">19</a></div>
+<div class="term">BEAT JUMP mode, <a class="page" href="#beat-jumps">15</a></div>
+<div class="term">Beat jumps, <a class="page" href="#beat-jumps">15</a></div>
+<div class="term">Bit-crusher, <a class="page" href="#deck-effects">23</a></div>
+<div class="term">Booth output, <a class="page" href="#booth">22</a></div>
+<div class="term">Buffer size, <a class="page" href="#buffer">22</a></div>
+<div class="letter">C</div>
+<div class="term">Camelot wheel, <a class="page" href="#key">13</a>, <a class="page" href="#ix-55">51</a></div>
+<div class="term">Censor, <a class="page" href="#censor">13</a></div>
+<div class="term">Changing keys, <a class="page" href="#changing-keys">41</a></div>
+<div class="term">Check for a set, <a class="page" href="#check-set">32</a></div>
+<div class="term">Closing Cuepoint, <a class="page" href="#awake-closing">43</a></div>
+<div class="term">Colours, <a class="page" href="#notes">27</a></div>
+<div class="term">Columns, <a class="page" href="#song-list">25</a></div>
+<div class="term">Command line, <a class="page" href="#command-line">51</a></div>
+<div class="term">Comments, <a class="page" href="#notes">27</a></div>
+<div class="term">Controllers, <a class="page" href="#midi-controllers">37</a></div>
+<div class="sub">Windows and Mac, <a class="page" href="#ix-37">38</a></div>
+<div class="term">CoreMIDI, <a class="page" href="#ix-37">38</a></div>
+<div class="term">Countdown to cues, <a class="page" href="#beat-counter">18</a></div>
+<div class="term">Cover pictures, <a class="page" href="#ix-13">12</a></div>
+<div class="term">Crash recovery, <a class="page" href="#crash-recovery">43</a></div>
+<div class="term">Crossfader, <a class="page" href="#crossfader">21</a></div>
+<div class="sub">curve, <a class="page" href="#crossfader">21</a></div>
+<div class="term">CUE button, <a class="page" href="#play-cue">12</a></div>
+<div class="term">Cue point</div>
+<div class="sub">on loading, <a class="page" href="#ix-12">12</a></div>
+<div class="sub">setting and using, <a class="page" href="#play-cue">12</a></div>
+<div class="term">Cue sheets, <a class="page" href="#record">35</a></div>
+<div class="letter">D</div>
+<div class="term">DDJ-400, <a class="page" href="#ix-35">37</a></div>
+<div class="term">DDJ-FLX4, <a class="page" href="#ix-34">37</a></div>
+<div class="term">DDJ-SB, <a class="page" href="#ix-33">37</a></div>
+<div class="term">DDJ-SB3, <a class="page" href="#ix-32">37</a></div>
+<div class="term">Deleting songs, <a class="page" href="#deleting">29</a></div>
+<div class="term">Demucs, <a class="page" href="#stems">17</a></div>
+<div class="term">DJ edits, <a class="page" href="#ix-30">33</a></div>
+<div class="sub">making, <a class="page" href="#making-edit">33</a></div>
+<div class="sub">options, <a class="page" href="#edit-options">34</a></div>
+<div class="term">Downbeat, <a class="page" href="#ix-56">51</a></div>
+<div class="term">Duplicates, <a class="page" href="#duplicates">28</a></div>
+<div class="letter">E</div>
+<div class="term">Echo, <a class="page" href="#deck-effects">23</a></div>
+<div class="term">Echo out, <a class="page" href="#phrase-effects">23</a></div>
+<div class="term">Editing details, <a class="page" href="#edit-details">27</a></div>
+<div class="term">Effects</div>
+<div class="sub">deck, <a class="page" href="#deck-effects">23</a></div>
+<div class="sub">master, <a class="page" href="#master-fx">24</a></div>
+<div class="sub">to the next phrase, <a class="page" href="#phrase-effects">23</a></div>
+<div class="term">End-of-song warning, <a class="page" href="#end-warning">13</a></div>
+<div class="term">Energy rating, <a class="page" href="#analysis">19</a></div>
+<div class="term">EQ, <a class="page" href="#channels">21</a></div>
+<div class="term">errors.log, <a class="page" href="#ix-39">43</a></div>
+<div class="term">Export to drive, <a class="page" href="#export-drive">29</a></div>
+<div class="letter">F</div>
+<div class="term">File types, <a class="page" href="#file-types">51</a></div>
+<div class="term">Files and folders, <a class="page" href="#where-kept">8</a></div>
+<div class="term">Filter, <a class="page" href="#channels">21</a></div>
+<div class="term">Filter sweep, <a class="page" href="#phrase-effects">23</a></div>
+<div class="term">Find moved songs, <a class="page" href="#moving-songs">29</a></div>
+<div class="term">Find similar songs, <a class="page" href="#duplicates">28</a></div>
+<div class="term">First start, <a class="page" href="#first-start">7</a></div>
+<div class="term">Flanger, <a class="page" href="#deck-effects">23</a></div>
+<div class="term">Folder list, <a class="page" href="#folder-list">25</a></div>
+<div class="term">Function keys on a Mac, <a class="page" href="#mac-function-keys">47</a></div>
+<div class="letter">G</div>
+<div class="term">Gate, <a class="page" href="#deck-effects">23</a></div>
+<div class="term">Gatekeeper, <a class="page" href="#install-mac">7</a></div>
+<div class="term">Glossary, <a class="page" href="#glossary">51</a></div>
+<div class="term">GRID mode, <a class="page" href="#fixing-grid">19</a></div>
+<div class="letter">H</div>
+<div class="term">Headphones, <a class="page" href="#headphones">21</a></div>
+<div class="sub">cue mix, <a class="page" href="#headphones">21</a></div>
+<div class="sub">setting up, <a class="page" href="#setting-up-sound">7</a></div>
+<div class="term">History, <a class="page" href="#history">28</a></div>
+<div class="term">Hot cues, <a class="page" href="#hotcues">14</a></div>
+<div class="sub">names and colours, <a class="page" href="#hotcue-edit">14</a></div>
+<div class="sub">suggested, <a class="page" href="#suggested-hotcues">14</a></div>
+<div class="term">Hot loops, <a class="page" href="#hotcue-edit">14</a></div>
+<div class="letter">I</div>
+<div class="term">Icecast, <a class="page" href="#streaming">35</a></div>
+<div class="term">Importing, <a class="page" href="#imports">29</a></div>
+<div class="term">Installing</div>
+<div class="sub">on a Mac, <a class="page" href="#install-mac">7</a></div>
+<div class="sub">on Windows, <a class="page" href="#install-windows">7</a></div>
+<div class="term">Intro and outro marks, <a class="page" href="#intro-outro">18</a></div>
+<div class="letter">K</div>
+<div class="term">Key detection, <a class="page" href="#analysis">19</a></div>
+<div class="term">Key letters on buttons, <a class="page" href="#ix-8">10</a></div>
+<div class="term">Key lock, <a class="page" href="#key">13</a></div>
+<div class="term">Key match, <a class="page" href="#key">13</a></div>
+<div class="term">Key shift, <a class="page" href="#key">13</a></div>
+<div class="term">Keyboard shortcuts, <a class="page" href="#ix-40">44</a></div>
+<div class="sub">decks, <a class="page" href="#shortcuts-decks">44</a></div>
+<div class="sub">general, <a class="page" href="#shortcuts-general">45</a></div>
+<div class="term">Keys</div>
+<div class="sub">changing, <a class="page" href="#changing-keys">41</a></div>
+<div class="term">Kills, <a class="page" href="#channels">21</a></div>
+<div class="term">Knobs, <a class="page" href="#ix-23">21</a></div>
+<div class="letter">L</div>
+<div class="term">Large text, <a class="page" href="#looks">29</a></div>
+<div class="term">Latency, <a class="page" href="#buffer">22</a></div>
+<div class="term">Lighting, <a class="page" href="#lighting">37</a></div>
+<div class="term">Limiter, <a class="page" href="#master">22</a></div>
+<div class="term">LIVE, <a class="page" href="#streaming">35</a></div>
+<div class="term">Live streaming, <a class="page" href="#streaming">35</a></div>
+<div class="term">Load protection, <a class="page" href="#ix-11">12</a></div>
+<div class="term">Loading songs, <a class="page" href="#loading">12</a></div>
+<div class="term">Looks, <a class="page" href="#looks">29</a></div>
+<div class="term">Loop in and out, <a class="page" href="#manual-loops">15</a></div>
+<div class="term">Loop rolls, <a class="page" href="#rolls">15</a></div>
+<div class="term">Loops, <a class="page" href="#loops">15</a></div>
+<div class="sub">moving, <a class="page" href="#moving-loops">15</a></div>
+<div class="sub">set by hand, <a class="page" href="#manual-loops">15</a></div>
+<div class="letter">M</div>
+<div class="term">Mac</div>
+<div class="sub">differences, <a class="page" href="#ix-41">48</a></div>
+<div class="sub">function keys, <a class="page" href="#mac-function-keys">47</a></div>
+<div class="sub">installing, <a class="page" href="#install-mac">7</a></div>
+<div class="sub">status of the Mac version, <a class="page" href="#ix-2">6</a></div>
+<div class="term">Mac menu bar, <a class="page" href="#mac-menus">49</a></div>
+<div class="term">Main output, <a class="page" href="#setting-up-sound">7</a></div>
+<div class="term">Mapping a controller, <a class="page" href="#midi-learn">37</a></div>
+<div class="term">Master FX, <a class="page" href="#master-fx">24</a></div>
+<div class="term">Master volume, <a class="page" href="#ix-7">9</a>, <a class="page" href="#master">22</a></div>
+<div class="term">MEM, <a class="page" href="#memory-cues">15</a></div>
+<div class="term">Memory cues, <a class="page" href="#memory-cues">15</a></div>
+<div class="term">Menu bar (Mac), <a class="page" href="#mac-menus">49</a></div>
+<div class="term">MIC, <a class="page" href="#microphone">22</a></div>
+<div class="term">Microphone, <a class="page" href="#microphone">22</a></div>
+<div class="term">MIDI clock out, <a class="page" href="#midi-clock">37</a></div>
+<div class="term">MIDI controllers, <a class="page" href="#midi-controllers">37</a></div>
+<div class="term">MIDI learn, <a class="page" href="#midi-learn">37</a></div>
+<div class="term">Mixer</div>
+<div class="sub">channels, <a class="page" href="#channels">21</a></div>
+<div class="term">Mouse actions, <a class="page" href="#mouse">46</a></div>
+<div class="term">Moving songs, <a class="page" href="#moving-songs">29</a></div>
+<div class="term">Music library</div>
+<div class="sub">choosing the folder, <a class="page" href="#ix-6">7</a></div>
+<div class="sub">first start, <a class="page" href="#first-start">7</a></div>
+<div class="letter">N</div>
+<div class="term">Narrow windows, <a class="page" href="#ix-9">10</a></div>
+<div class="term">Nudging, <a class="page" href="#ix-14">12</a></div>
+<div class="letter">O</div>
+<div class="term">Options, <a class="page" href="#ix-38">39</a></div>
+<div class="term">OS2L, <a class="page" href="#lighting">37</a></div>
+<div class="term">Overview, <a class="page" href="#scrolling-waveforms">18</a></div>
+<div class="letter">P</div>
+<div class="term">Pad modes, <a class="page" href="#pad-modes">16</a></div>
+<div class="term">Panic, <a class="page" href="#panic">43</a></div>
+<div class="term">Past sets, <a class="page" href="#history">28</a></div>
+<div class="term">Permissions (Mac), <a class="page" href="#ix-5">7</a></div>
+<div class="term">PFL, <a class="page" href="#channels">21</a></div>
+<div class="term">Phase meter, <a class="page" href="#phase-meter">18</a></div>
+<div class="term">Phrase, <a class="page" href="#ix-57">51</a></div>
+<div class="term">Pitch bend, <a class="page" href="#ix-14">12</a></div>
+<div class="term">Play, <a class="page" href="#play-cue">12</a></div>
+<div class="term">Play history export, <a class="page" href="#history">28</a></div>
+<div class="term">Playlists, <a class="page" href="#virtual-folders">27</a></div>
+<div class="term">Preview in headphones, <a class="page" href="#ix-25">21</a></div>
+<div class="letter">Q</div>
+<div class="term">Q button, <a class="page" href="#quantise">13</a></div>
+<div class="term">Quantise, <a class="page" href="#quantise">13</a></div>
+<div class="letter">R</div>
+<div class="term">Ratings, <a class="page" href="#notes">27</a></div>
+<div class="term">Re-analyse, <a class="page" href="#ix-22">19</a></div>
+<div class="term">REC, <a class="page" href="#record">35</a></div>
+<div class="term">Recording the mix, <a class="page" href="#record">35</a></div>
+<div class="term">Recursive folders, <a class="page" href="#ix-26">25</a></div>
+<div class="term">Recycle Bin, <a class="page" href="#deleting">29</a></div>
+<div class="term">Rekordbox, <a class="page" href="#imports">29</a></div>
+<div class="sub">finding the XML on a Mac, <a class="page" href="#ix-28">29</a></div>
+<div class="term">Reloop, <a class="page" href="#manual-loops">15</a></div>
+<div class="term">Restoring settings, <a class="page" href="#backup">41</a></div>
+<div class="term">Reverb, <a class="page" href="#deck-effects">23</a></div>
+<div class="term">Reverse, <a class="page" href="#censor">13</a></div>
+<div class="term">ROLL mode, <a class="page" href="#rolls">15</a></div>
+<div class="letter">S</div>
+<div class="term">Sampler, <a class="page" href="#sampler">16</a></div>
+<div class="sub">sampling from a deck, <a class="page" href="#ix-15">16</a></div>
+<div class="term">Screen size, <a class="page" href="#looks">29</a></div>
+<div class="sub">Windows and Mac, <a class="page" href="#ix-29">30</a></div>
+<div class="term">Search, <a class="page" href="#search">26</a></div>
+<div class="sub">syntax, <a class="page" href="#search">26</a></div>
+<div class="term">Sections, <a class="page" href="#structure">18</a></div>
+<div class="term">Self-test, <a class="page" href="#self-test">43</a></div>
+<div class="term">Serato, <a class="page" href="#imports">29</a></div>
+<div class="term">SET END, <a class="page" href="#set-end">32</a></div>
+<div class="term">Set timer, <a class="page" href="#set-end">32</a></div>
+<div class="term">Settings</div>
+<div class="sub">where they&#x27;re kept, <a class="page" href="#where-kept">8</a></div>
+<div class="term">Shift (controllers), <a class="page" href="#ix-36">37</a></div>
+<div class="term">Shortcuts overlay, <a class="page" href="#ix-3">6</a>, <a class="page" href="#ix-40">44</a></div>
+<div class="term">Sleep, preventing, <a class="page" href="#awake-closing">43</a></div>
+<div class="term">Slip, <a class="page" href="#slip">13</a></div>
+<div class="term">Smart playlists, <a class="page" href="#smart-playlists">28</a></div>
+<div class="term">Song list, <a class="page" href="#song-list">25</a></div>
+<div class="term">Song structure, <a class="page" href="#structure">18</a></div>
+<div class="sub">editing, <a class="page" href="#ix-19">18</a></div>
+<div class="term">Sound cards</div>
+<div class="sub">setting up, <a class="page" href="#setting-up-sound">7</a></div>
+<div class="sub">unplugged, <a class="page" href="#unplugged">43</a></div>
+<div class="term">SoundSwitch, <a class="page" href="#lighting">37</a></div>
+<div class="term">Stems, <a class="page" href="#stems">17</a></div>
+<div class="sub">model download, <a class="page" href="#ix-16">17</a></div>
+<div class="sub">Windows and Mac, <a class="page" href="#ix-17">17</a></div>
+<div class="term">Streaming password, <a class="page" href="#ix-31">36</a></div>
+<div class="term">Suggested hot cues, <a class="page" href="#suggested-hotcues">14</a></div>
+<div class="term">Suggested next, <a class="page" href="#suggested-next">28</a></div>
+<div class="term">SYNC, <a class="page" href="#sync">12</a></div>
+<div class="term">Sync lock, <a class="page" href="#sync">12</a></div>
+<div class="letter">T</div>
+<div class="term">Tags, <a class="page" href="#edit-details">27</a></div>
+<div class="term">Talkover, <a class="page" href="#microphone">22</a></div>
+<div class="term">Tempo</div>
+<div class="sub">range of fader, <a class="page" href="#tempo">12</a></div>
+<div class="term">Tempo fader, <a class="page" href="#tempo">12</a></div>
+<div class="term">Tempo range, <a class="page" href="#tempo-range">19</a></div>
+<div class="term">Themes, <a class="page" href="#looks">29</a></div>
+<div class="term">Title bar, <a class="page" href="#title-bar">9</a></div>
+<div class="term">Tracklist, editing, <a class="page" href="#tracklist">35</a></div>
+<div class="term">Trash, <a class="page" href="#deleting">29</a></div>
+<div class="term">Trim, <a class="page" href="#channels">21</a></div>
+<div class="term">Troubleshooting</div>
+<div class="sub">beats drift, <a class="page" href="#ix-48">50</a></div>
+<div class="sub">can&#x27;t load a song, <a class="page" href="#ix-45">50</a></div>
+<div class="sub">controller, <a class="page" href="#ix-49">50</a></div>
+<div class="sub">crackles, <a class="page" href="#ix-43">50</a></div>
+<div class="sub">function keys on a Mac, <a class="page" href="#ix-50">50</a></div>
+<div class="sub">Mac won&#x27;t open, <a class="page" href="#ix-51">50</a></div>
+<div class="sub">no headphones, <a class="page" href="#ix-44">50</a></div>
+<div class="sub">no sound, <a class="page" href="#ix-42">50</a></div>
+<div class="sub">something went wrong, <a class="page" href="#ix-53">50</a></div>
+<div class="sub">songs missing, <a class="page" href="#ix-46">50</a></div>
+<div class="sub">stems, <a class="page" href="#ix-52">50</a></div>
+<div class="sub">tempo or key search, <a class="page" href="#ix-47">50</a></div>
+<div class="letter">U</div>
+<div class="term">Undo, <a class="page" href="#undo">43</a></div>
+<div class="term">Unloading a deck, <a class="page" href="#ix-10">12</a></div>
+<div class="term">Up next, <a class="page" href="#up-next">32</a></div>
+<div class="term">Updating Cuepoint, <a class="page" href="#ix-4">7</a></div>
+<div class="term">USB drives, <a class="page" href="#export-drive">29</a></div>
+<div class="term">Use as music library, <a class="page" href="#ix-6">7</a></div>
+<div class="letter">V</div>
+<div class="term">Virtual folders, <a class="page" href="#virtual-folders">27</a></div>
+<div class="term">VirtualDJ, <a class="page" href="#imports">29</a></div>
+<div class="term">Vocal cut, <a class="page" href="#vocal-cut">21</a></div>
+<div class="term">VOX, <a class="page" href="#vocal-cut">21</a></div>
+<div class="letter">W</div>
+<div class="term">Watched folders, <a class="page" href="#ix-27">25</a></div>
+<div class="term">Waveforms</div>
+<div class="sub">options, <a class="page" href="#ix-18">18</a></div>
+<div class="sub">scrolling, <a class="page" href="#scrolling-waveforms">18</a></div>
+<div class="sub">zooming, <a class="page" href="#ix-18">18</a></div>
+<div class="term">Windows</div>
+<div class="sub">installing, <a class="page" href="#install-windows">7</a></div>
+<div class="term">Windows and Mac differences, <a class="page" href="#ix-41">48</a></div>
+</div>
+</section>
+
+</body>
+</html>

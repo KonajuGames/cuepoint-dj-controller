@@ -54,7 +54,14 @@ sealed partial class ScreenshotTool
     /// What the command line asked for: where to put what's made, the look, and whether it's the self-test rather
     /// than the screenshot.
     /// </summary>
-    public sealed record Request(string Folder, string? Look, bool SelfTest, bool Tour = false, string Ffmpeg = "ffmpeg");
+    public sealed record Request(string Folder, string? Look, bool SelfTest, bool Tour = false, string Ffmpeg = "ffmpeg", bool Guide = false)
+    {
+        /// <summary>
+        /// Whether the app's driven by a pretend mouse and keyboard, the tour or the guide's pictures: on the tour's
+        /// longer songs, heard by no sound card, and with the real mouse passing through the window.
+        /// </summary>
+        public bool Driven => Tour || Guide;
+    }
 
     abstract record Step;
 
@@ -62,7 +69,11 @@ sealed partial class ScreenshotTool
 
     sealed record Until(Func<bool> Ready, int MaxFrames, string What) : Step;
 
-    sealed record Shot(string Name) : Step;
+    /// <summary>
+    /// A picture of the window saved as <paramref name="Name"/>.png, or of only the part <paramref name="Crop"/> finds
+    /// when it's taken, in the UI's units.
+    /// </summary>
+    sealed record Shot(string Name, Func<(float2 At, float2 Size)?>? Crop = null) : Step;
 
     /// <summary>
     /// A check of the self-test, passed or not, and what was found.
@@ -134,15 +145,17 @@ sealed partial class ScreenshotTool
         var selfTest = testAt >= 0;
         var tourAt = Array.IndexOf(args, "--tour");
         var tour = !selfTest && tourAt >= 0;
-        var at = selfTest ? testAt : tour ? tourAt : Array.IndexOf(args, "--capture");
+        var guideAt = Array.IndexOf(args, "--guide");
+        var guide = !selfTest && !tour && guideAt >= 0;
+        var at = selfTest ? testAt : tour ? tourAt : guide ? guideAt : Array.IndexOf(args, "--capture");
         if (at < 0)
             return null;
         var folder = at + 1 < args.Length && !args[at + 1].StartsWith("--", StringComparison.Ordinal)
             ? Path.GetFullPath(args[at + 1])
-            : Path.Combine(Environment.CurrentDirectory, selfTest ? "." : tour ? "tour" : "screenshots");
+            : Path.Combine(Environment.CurrentDirectory, selfTest ? "." : tour ? "tour" : guide ? "guide" : "screenshots");
         var look = Array.IndexOf(args, "--look") is var lookAt and >= 0 && lookAt + 1 < args.Length ? args[lookAt + 1] : null;
         var ffmpeg = Array.IndexOf(args, "--ffmpeg") is var ffmpegAt and >= 0 && ffmpegAt + 1 < args.Length ? args[ffmpegAt + 1] : "ffmpeg";
-        return new Request(Path.GetFullPath(folder), look, selfTest, tour, ffmpeg);
+        return new Request(Path.GetFullPath(folder), look, selfTest, tour, ffmpeg, guide);
     }
 
     /// <summary>
@@ -189,7 +202,7 @@ sealed partial class ScreenshotTool
         Directory.CreateDirectory(_out);
         _tour = request.Tour;
         _ffmpeg = request.Ffmpeg;
-        _script = (_selfTest ? SelfTest() : _tour ? Tour() : Run()).GetEnumerator();
+        _script = (_selfTest ? SelfTest() : _tour ? Tour() : request.Guide ? Guide() : Run()).GetEnumerator();
     }
 
     /// <summary>
@@ -214,8 +227,11 @@ sealed partial class ScreenshotTool
                 return;
             }
             var path = Path.Combine(_out, shot.Name + ".png");
-            File.WriteAllBytes(path, Png.Encode(new Png.Image(picture.Width, picture.Height, picture.Rgba)));
-            Console.WriteLine($"saved {path} ({picture.Width}x{picture.Height})");
+            var image = new Png.Image(picture.Width, picture.Height, picture.Rgba);
+            if (shot.Crop?.Invoke() is var (at, size))
+                image = Cropped(image, at, size, picture.Width / _app.Screen.ScreenSize.X);
+            File.WriteAllBytes(path, Png.Encode(image));
+            Console.WriteLine($"saved {path} ({image.Width}x{image.Height})");
             _taking = null;
         }
         if (_until is { } until)
@@ -284,6 +300,23 @@ sealed partial class ScreenshotTool
                     break;
             }
         }
+    }
+
+    /// <summary>
+    /// The part of <paramref name="image"/> at <paramref name="at"/>, <paramref name="size"/> big in the UI's units,
+    /// which are <paramref name="scale"/> pixels each; kept inside the picture.
+    /// </summary>
+    static Png.Image Cropped(Png.Image image, float2 at, float2 size, float scale)
+    {
+        var left = Math.Clamp((int)MathF.Floor(at.X * scale), 0, image.Width - 1);
+        var top = Math.Clamp((int)MathF.Floor(at.Y * scale), 0, image.Height - 1);
+        var right = Math.Clamp((int)MathF.Ceiling((at.X + size.X) * scale), left + 1, image.Width);
+        var bottom = Math.Clamp((int)MathF.Ceiling((at.Y + size.Y) * scale), top + 1, image.Height);
+        var (width, height) = (right - left, bottom - top);
+        var rgba = new byte[width * height * 4];
+        for (var y = 0; y < height; y++)
+            Array.Copy(image.Pixels, ((top + y) * image.Width + left) * 4, rgba, y * width * 4, width * 4);
+        return new Png.Image(width, height, rgba);
     }
 
     IEnumerable<Step> Run()
