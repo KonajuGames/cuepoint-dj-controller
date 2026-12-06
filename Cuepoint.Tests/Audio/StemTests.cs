@@ -72,13 +72,16 @@ public class StemTests
     }
 
     [Fact]
-    public void A_change_is_heard_straight_away_just_after_the_playhead_easing_in()
+    public async Task A_change_is_heard_straight_away_just_after_the_playhead_easing_in()
     {
         var (song, stems, rest) = MakeSong();
-        var mixer = new StemMixer(song, stems);
+        // The background pass held back until the change written straight away is checked, as it would otherwise
+        // soon write the new levels over the song before the playhead too.
+        Func<Task>? background = null;
+        var mixer = new StemMixer(song, stems, work => { background = work; return Task.CompletedTask; });
         var playhead = RATE;
 
-        _ = mixer.Set([1, 0, 1, 1], playhead);
+        await mixer.Set([1, 0, 1, 1], playhead);
 
         // Before the change, as it was; a little after, the drums gone, without waiting for the rest of the song.
         var lead = (int)(0.08 * RATE);
@@ -90,6 +93,11 @@ public class StemTests
         var after = (playhead + lead + (int)(0.015 * RATE)) * CHANNELS;
         for (var i = after; i < after + RATE; i++)
             Close(stems.Vocals[i] + stems.Bass[i] + rest[i], song.Samples[i], 1e-5f);
+
+        // Then the background pass, and the drums are gone from the whole song.
+        Assert.NotNull(background);
+        await background();
+        AssertMix(song, stems, rest, [1, 0, 1, 1]);
     }
 
     [Fact]

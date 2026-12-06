@@ -50,6 +50,9 @@ sealed class StemMixer
     readonly int _channels;
     readonly long _frames;
 
+    // Starts the background pass: Task.Run, unless a test wants to hold it back.
+    readonly Func<Func<Task>, Task> _background;
+
     // Taken while writing, so a background pass and a change written straight away never write over each other.
     readonly Lock _lock = new();
 
@@ -57,8 +60,10 @@ sealed class StemMixer
     int _version;
 
     /// <param name="target">The samples the deck plays from, which this writes the mix into.</param>
-    public StemMixer(PcmAudio target, SongStems stems)
+    /// <param name="background">Starts each change's background pass; Task.Run if not given. For tests.</param>
+    public StemMixer(PcmAudio target, SongStems stems, Func<Func<Task>, Task>? background = null)
     {
+        _background = background ?? Task.Run;
         if (target.Channels != stems.Channels || target.Frames != stems.Frames)
             throw new ArgumentException("The stems aren't in the same format as the song", nameof(stems));
         _target = target.Samples;
@@ -105,7 +110,7 @@ sealed class StemMixer
             Write(rampEnd, nearEnd, next);
         }
 
-        return Task.Run(async () =>
+        return _background(async () =>
         {
             // Everything but the ease, starting after it: the song still to come first.
             foreach (var (from, to) in new[] { (nearEnd, _frames), (0L, rampStart) })
