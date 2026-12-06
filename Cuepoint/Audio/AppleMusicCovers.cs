@@ -6,9 +6,10 @@ namespace Cuepoint.Audio;
 
 /// <summary>
 /// The covers Apple Music keeps in its own library on a Mac, rather than in the songs' files, found through Apple's
-/// iTunesLibrary framework. The library is read once, the first time a cover is asked for, and kept; a Mac without
-/// one, or that won't let Cuepoint read it, gives no covers. The first read can make macOS ask whether Cuepoint may use
-/// the media library. Safe to call from any thread, but it's for a worker thread rather than the UI's.
+/// iTunesLibrary framework. The library is read once and kept: as the app starts, by <see cref="ReadSoon"/>, so that
+/// macOS asks whether Cuepoint may use the media library then rather than in the middle of a mix, or else the first
+/// time a cover is asked for. A Mac without one, or that won't let Cuepoint read it, gives no covers. Safe to call from
+/// any thread, but it's for a worker thread rather than the UI's.
 /// </summary>
 /// <remarks>
 /// A song's file in the library is found by its size first, and only then by its path: off the main thread, the
@@ -32,6 +33,16 @@ static unsafe partial class AppleMusicCovers
 
     // The Key of each song's path, once it's been asked for; empty for a song without a file.
     static readonly Dictionary<nint, string> Paths = [];
+
+    /// <summary>
+    /// Reads the library in the background, so macOS asks for it now, as the app starts, and the first cover from it
+    /// doesn't wait for it.
+    /// </summary>
+    public static void ReadSoon() => Task.Run(() =>
+    {
+        lock (Gate)
+            _bySize ??= Load();
+    });
 
     /// <summary>
     /// The picture file (a JPEG or PNG, nearly always) Apple Music keeps for the song at <paramref name="path"/>;

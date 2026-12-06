@@ -4178,6 +4178,10 @@ static int Run(ScreenshotTool.Request? capture)
             // Full screen again if it was as the app last closed, once there's a window to take there.
             if (OperatingSystem.IsMacOS() && capture is null && settings.FullScreen)
                 MacFullScreen.Toggle(window);
+            // Apple Music's library, for its covers, read now the window's up, so macOS asks whether Cuepoint may use
+            // it at the start rather than over the decks partway through a mix.
+            if (OperatingSystem.IsMacOS() && capture is null)
+                AppleMusicCovers.ReadSoon();
         }
     }
 
