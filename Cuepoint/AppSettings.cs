@@ -114,6 +114,11 @@ sealed class AppSettings
     public float? ScreenScale { get; set; }
 
     /// <summary>
+    /// Whether the window was full screen as the app closed, so it opens that way again; on a Mac only.
+    /// </summary>
+    public bool FullScreen { get; set; }
+
+    /// <summary>
     /// Whether the music library takes in every song in its folder's subfolders too, rather than only those directly
     /// in it.
     /// </summary>

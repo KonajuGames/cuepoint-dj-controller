@@ -268,6 +268,7 @@ What's different on a Mac:
 
 - **Cmd** does what Ctrl does on Windows (Cmd + Z, Cmd + F, and the rest), and the shortcuts say so. Ctrl works too.
 - The window has the Mac's own title bar and buttons, with Cuepoint's bar under them.
+- **Full screen:** Ctrl + Cmd + F, or the window's green button, takes Cuepoint full screen in a Space of its own, and back. It opens full screen again if it was full screen when it closed.
 - The drives in the folder list are the startup disk and each drive in `/Volumes`. A drive's library and playlists work on either computer, so a USB stick prepared on one plays on the other.
 - Deleted files go to the Trash, the streaming password is kept in the Keychain, and settings and analyses are in `~/Library/Application Support/Cuepoint`.
 - MIDI controllers and MIDI clock go through CoreMIDI. Controllers are found by the names the Mac gives them, so a mapping learned on Windows may need learning again.

@@ -80,6 +80,7 @@ static class KeyboardShortcuts
         new("Panic: EQs, trims, keys, effects and loops back to neutral", $"{GlfwUiInput.CtrlName} + Backspace"),
         new("In GRID, ROLL or BEAT JUMP mode", "Hotcue keys work the pads"),
         new("Next control / press it / leave a box", "Tab / Enter / Esc"),
+        .. OperatingSystem.IsMacOS() ? new[] { new Shortcut("Full screen, or out of it", "Ctrl + Cmd + F") } : [],
         new("These shortcuts", "?"),
     ];
 }

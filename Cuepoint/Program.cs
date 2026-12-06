@@ -1984,6 +1984,15 @@ static int Run(ScreenshotTool.Request? capture)
             return;
         }
 
+        // Ctrl + Cmd + F, the Mac's own shortcut, takes the window full screen or out of it. Cmd comes through as Ctrl
+        // too, so Ctrl itself is looked for on the keyboard.
+        if (OperatingSystem.IsMacOS() && key == GlfwKey.F && (mods & GlfwModifier.Super) != 0 && (window.GetKey(GlfwKey.LeftControl) != GlfwKeyAction.Release || window.GetKey(GlfwKey.RightControl) != GlfwKeyAction.Release))
+        {
+            if (pressed)
+                MacFullScreen.Toggle(window);
+            return;
+        }
+
         if (key == GlfwKey.F && (mods & GlfwModifier.Control) != 0)
         {
             if (pressed)
@@ -4019,7 +4028,12 @@ static int Run(ScreenshotTool.Request? capture)
             }
         );
         if (!windowShown)
+        {
             window.Visible = windowShown = true;
+            // Full screen again if it was as the app last closed, once there's a window to take there.
+            if (OperatingSystem.IsMacOS() && capture is null && settings.FullScreen)
+                MacFullScreen.Toggle(window);
+        }
     }
 
     // Closing properly, nothing needs picking up next time.
@@ -4051,6 +4065,8 @@ static int Run(ScreenshotTool.Request? capture)
     // the browser was left, and the devices chosen, whether or not they're plugged in.
     settings.Browser = browser.Layout;
     settings.BrowserFolder = browser.Source is { } shown && shown != folders[0] ? [.. LibraryTree.PathOf(shown)] : null;
+    if (OperatingSystem.IsMacOS() && capture is null)
+        settings.FullScreen = MacFullScreen.Is(window);
     KeepWaveformSettings();
     SaveSettings();
 
