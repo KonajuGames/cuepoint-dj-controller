@@ -992,8 +992,9 @@ sealed partial class Deck : IDisposable
         var (decoded, title, artist) = AudioDecoder.Decode(path);
         var pcm = decoded.Pinned();
 
-        // Media Foundation decodes but brings no tags, and SDL_mixer can't read .m4a tags, so ask Windows.
-        if (string.IsNullOrEmpty(title) && OperatingSystem.IsWindows())
+        // Media Foundation and Core Audio decode but bring no tags, and SDL_mixer can't read .m4a tags, so ask Windows
+        // or the Mac.
+        if (string.IsNullOrEmpty(title) && (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()))
         {
             var tags = WavFile.ReadAnyTags(path);
             (title, artist) = (tags.Title, tags.Artist);

@@ -23,3 +23,15 @@ public sealed class MacTheoryAttribute : TheoryAttribute
             Skip = "Needs a Mac";
     }
 }
+
+/// <summary>
+/// A test of what Windows and the Mac each do their own way (reading songs' tags), skipped elsewhere.
+/// </summary>
+public sealed class WindowsOrMacFactAttribute : FactAttribute
+{
+    public WindowsOrMacFactAttribute()
+    {
+        if (!OperatingSystem.IsWindows() && !OperatingSystem.IsMacOS())
+            Skip = "Needs Windows or a Mac";
+    }
+}

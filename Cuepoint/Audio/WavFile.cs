@@ -22,13 +22,14 @@ static class WavFile
     public static bool IsWav(string path) => Path.GetExtension(path).Equals(".wav", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// The tags of any song: read here for a WAV or an AIFF, which Windows has no tags for, and from Windows for the
-    /// rest. All null if there are none, or the file can't be read.
+    /// The tags of any song: read here for a WAV or an AIFF, which Windows has no tags for, and from Windows or the
+    /// Mac's Core Audio for the rest. All null if there are none, or the file can't be read.
     /// </summary>
     public static SongTags ReadAnyTags(string path) =>
         Aiff.IsAiff(path) ? Aiff.ReadTags(path)
         : IsWav(path) ? ReadTags(path)
         : OperatingSystem.IsWindows() ? WindowsTags.Read(path)
+        : OperatingSystem.IsMacOS() ? MacTags.Read(path)
         : default;
 
     /// <summary>

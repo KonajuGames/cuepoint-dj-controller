@@ -273,11 +273,11 @@ What's different on a Mac:
 - Deleted files go to the Trash, the streaming password is kept in the Keychain, and settings and analyses are in `~/Library/Application Support/Cuepoint`.
 - MIDI controllers and MIDI clock go through CoreMIDI. Controllers are found by the names the Mac gives them, so a mapping learned on Windows may need learning again.
 - Songs in AAC and ALAC (.m4a and .aac) are decoded by the Mac's own Core Audio, as Windows decodes them with Media Foundation; MP3, FLAC, WAV, AIFF and OGG play as on Windows.
+- Songs' titles, artists, albums, genres and lengths are read from their tags by Core Audio, as Windows reads them, for every kind of file it opens (MP3, M4A and FLAC among them); WAV and AIFF tags are read by Cuepoint itself, as on Windows.
 
 Not on a Mac yet:
 
 - WMA songs can't be played, as a Mac has no decoder for them, so they aren't listed.
-- The song list's titles, artists and albums come from the songs' file and folder names until each is loaded, rather than from their tags. An .m4a song keeps its file name even once loaded, since its tags are read only on Windows.
 - Editing songs' details, and their cover art, are Windows-only.
 - Stems are separated on the processor, which takes several times as long as on Windows' graphics card.
 

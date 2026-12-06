@@ -84,6 +84,27 @@ public sealed class CoreAudioTests : IDisposable
         Assert.Contains("Core Audio:", error.Message);
     }
 
+    [MacFact]
+    public void An_m4a_s_length_comes_from_Core_Audio_with_no_names_where_it_has_no_tags()
+    {
+        var path = Convert("song.m4a", "m4af", "aac");
+
+        var tags = WavFile.ReadAnyTags(path);
+
+        Assert.Equal((null, null, null, null), (tags.Title, tags.Artist, tags.Album, tags.Genre));
+        Assert.NotNull(tags.Duration);
+        Assert.Equal(2, tags.Duration!.Value.TotalSeconds, 1);
+    }
+
+    [MacFact]
+    public void A_file_Core_Audio_cant_open_has_no_tags()
+    {
+        var path = _folder["broken.mp3"];
+        File.WriteAllBytes(path, [1, 2, 3, 4, 5, 6, 7, 8]);
+
+        Assert.Equal(default, WavFile.ReadAnyTags(path));
+    }
+
     [Theory]
     [InlineData(0x666D743F, "'fmt?'")]
     [InlineData(-50, "error -50")]

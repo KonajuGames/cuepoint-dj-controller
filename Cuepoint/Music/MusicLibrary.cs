@@ -153,7 +153,7 @@ sealed partial class MusicLibrary : IDisposable
     /// <see cref="BeginScan"/>, as the app does, to look through it in the background.</param>
     public MusicLibrary(string root, bool recursive = false, bool scan = true)
     {
-        if (OperatingSystem.IsWindows())
+        if (ReadsTags)
             _reader = StartReadingTags(_stop.Token);
         if (scan)
             Scan(root, recursive);
@@ -280,10 +280,11 @@ sealed partial class MusicLibrary : IDisposable
         }
     }
 
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    // Windows and the Mac read songs' tags, each its own way (see WavFile.ReadAnyTags).
+    static bool ReadsTags => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS();
+
     Task StartReadingTags(CancellationToken stop) => Task.Run(() => ReadTags(stop));
 
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     void ReadTags(CancellationToken stop)
     {
         try
@@ -292,7 +293,7 @@ sealed partial class MusicLibrary : IDisposable
             {
                 _toTag.Wait(stop);
                 if (_browsedToTag.TryDequeue(out var song) || _libraryToTag.TryDequeue(out song))
-                    // Windows has no tags for an AIFF or a WAV, so those are read here.
+                    // Neither Windows nor the Mac has tags for an AIFF or a WAV, so those are read here.
                     _readTags.Enqueue((song, WavFile.ReadAnyTags(song.Path)));
             }
         }
@@ -344,7 +345,7 @@ sealed partial class MusicLibrary : IDisposable
                 // Found from further up, the folders on the way down name the artist and album, as in the library.
                 song = Guess(recursive ? folder : file.DirectoryName ?? folder, file);
                 _byPath[song.Path] = song;
-                if (OperatingSystem.IsWindows())
+                if (ReadsTags)
                 {
                     _browsedToTag.Enqueue(song);
                     _toTag.Release();
@@ -434,8 +435,8 @@ sealed partial class MusicLibrary : IDisposable
     }
 
     /// <summary>
-    /// A first guess from where the file is, for the list to show before its tags arrive (and all there is on a Mac,
-    /// which doesn't read tags yet). Assumes the common "Artist/Album/01 Title.ext" layout at the end of the path,
+    /// A first guess from where the file is, for the list to show before its tags arrive (and all there is for a
+    /// song without them). Assumes the common "Artist/Album/01 Title.ext" layout at the end of the path,
     /// whatever's above it (Apple Music's "Music/Media.localized/Music", or a genre), skipping folders like "_CDs"
     /// that group rather than name an artist, and an album's "CD 1" or "Disc 2".
     /// </summary>
