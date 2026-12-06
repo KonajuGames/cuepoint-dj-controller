@@ -162,7 +162,7 @@ sealed class AutoMixPanel : Panel
             : !mix.IsWaiting(row.Index) ? Theme.Muted
             : null;
         _titleColumn = new ListColumn<AutoMixRow>("Title", 160, row => row.Song.Title) { Color = Pick, Resizable = false };
-        List.Columns.Add(new ListColumn<AutoMixRow>("#", 36, row => (row.Index + 1).ToString()) { AlignRight = true, Color = Pick, Resizable = false });
+        List.Columns.Add(new ListColumn<AutoMixRow>("#", 36, row => (row.Index + 1).ToString()) { AlignRight = true, Color = Pick, Resizable = false, FitsText = true });
         List.Columns.Add(_titleColumn);
         List.Columns.Add(new ListColumn<AutoMixRow>("Length", 76, row => Length(row.Song)) { AlignRight = true, Color = Pick, Resizable = false });
         List.Columns.Add(new ListColumn<AutoMixRow>("BPM", 62, row => row.Song.Analysis is { } analysis ? $"{analysis.Bpm:F1}" : "") { AlignRight = true, Color = Pick, Resizable = false });
