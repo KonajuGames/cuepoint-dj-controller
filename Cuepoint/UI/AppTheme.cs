@@ -66,6 +66,13 @@ static class AppTheme
     /// </summary>
     public static float4 OnPage(float4 color) => Theme.IsLight ? Theme.Mix(color, Colors.Hex(0x000000), 0.35f) : color;
 
+    /// <summary>
+    /// The tips of the bar lines on the scrolling waveforms, and of the first bar of every four, until others are chosen
+    /// in the options.
+    /// </summary>
+    public static readonly Srgb BarTip = new(0xFF / 255f, 0xD5 / 255f, 0x4A / 255f);
+    public static readonly Srgb PhraseTip = new(0xFF / 255f, 0x4F / 255f, 0xD8 / 255f);
+
     public static readonly float4 DeckA = Colors.Hex(0x2F8FFF);
     public static readonly float4 DeckB = Colors.Hex(0xEE4444);
 

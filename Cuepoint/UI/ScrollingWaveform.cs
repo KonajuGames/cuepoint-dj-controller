@@ -50,6 +50,9 @@ sealed class ScrollingWaveform : Element
     const double BEND_PER_PIXEL = 0.0005;
     const double MAX_DRAG_BEND = 0.2;
 
+    // A strip at the top and bottom the waveform keeps out of, where the bar lines' tips show clear of it.
+    const float TIP_LANE = 5;
+
     readonly Deck _deck;
     readonly Font _font;
     readonly Font _letterFont;
@@ -173,6 +176,12 @@ sealed class ScrollingWaveform : Element
     public bool ShowBeatGrid { get; set; } = true;
 
     /// <summary>
+    /// The colour of the bar lines' tips, and of the first bar of each four, where phrases start.
+    /// </summary>
+    public float4 BarTip { get; set; } = AppTheme.BarTip.ToLinear();
+    public float4 PhraseTip { get; set; } = AppTheme.PhraseTip.ToLinear();
+
+    /// <summary>
     /// The mouse wheel turned over the waveform, by this many notches, up to zoom in: whoever sets
     /// <see cref="PixelsPerSecond"/> zooms it.
     /// </summary>
@@ -254,7 +263,7 @@ sealed class ScrollingWaveform : Element
     {
         batch.AddRect(ScreenPosition, Size, Background);
         var middle = MathF.Round(ScreenPosition.Y + Size.Y / 2);
-        var half = MathF.Floor(Size.Y / 2) - 2;
+        var half = MathF.Floor(Size.Y / 2) - 2 - TIP_LANE;
         var centre = MathF.Round(ScreenPosition.X + Size.X / 2);
         var width = (int)Size.X;
 
@@ -526,7 +535,11 @@ sealed class ScrollingWaveform : Element
         var halfSeconds = Size.X / 2 / pps;
         var first = Math.Ceiling(grid.BeatNumberAt(position - halfSeconds));
         var last = Math.Floor(grid.BeatNumberAt(position + halfSeconds));
-        var tick = MathF.Round(Size.Y * 0.18f);
+        var tick = MathF.Round(Size.Y * 0.12f);
+        // Phrases are counted, as the bar counter is, from the bar holding the song's first beat.
+        var firstBeat = (long)Math.Floor(grid.BeatNumberAt(grid.FirstBeat) + 1e-6);
+        var firstBar = firstBeat - grid.BarPosition(firstBeat);
+        const int PHRASE_BEATS = 4 * BeatGrid.BEATS_PER_BAR;
         for (var beat = first; beat <= last; beat++)
         {
             var x = MathF.Round(centre + (float)((grid.TimeOfBeat(beat) - position) * pps));
@@ -537,8 +550,12 @@ sealed class ScrollingWaveform : Element
             batch.AddRect(new float2(x, ScreenPosition.Y), new float2(1, Size.Y), Colors.Hex(0xFFFFFF, isBar ? 0.35f : 0.12f));
             if (isBar)
             {
-                batch.AddRect(new float2(x - 1, ScreenPosition.Y), new float2(3, tick), Colors.Hex(0xFFFFFF, 0.8f));
-                batch.AddRect(new float2(x - 1, ScreenPosition.Y + Size.Y - tick), new float2(3, tick), Colors.Hex(0xFFFFFF, 0.8f));
+                // A coloured tip in the strip clear of the waveform, and a white tick on into it.
+                var tip = ((long)beat - firstBar) % PHRASE_BEATS == 0 ? PhraseTip : BarTip;
+                batch.AddRect(new float2(x - 1, ScreenPosition.Y), new float2(3, TIP_LANE), tip);
+                batch.AddRect(new float2(x - 1, ScreenPosition.Y + Size.Y - TIP_LANE), new float2(3, TIP_LANE), tip);
+                batch.AddRect(new float2(x - 1, ScreenPosition.Y + TIP_LANE), new float2(3, tick), Colors.Hex(0xFFFFFF, 0.8f));
+                batch.AddRect(new float2(x - 1, ScreenPosition.Y + Size.Y - TIP_LANE - tick), new float2(3, tick), Colors.Hex(0xFFFFFF, 0.8f));
             }
         }
     }

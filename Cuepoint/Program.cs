@@ -1266,12 +1266,16 @@ static int Run(ScreenshotTool.Request? capture)
     screen.Options.WaveformColours.Selected = Enum.TryParse<WaveformColours>(settings.WaveformColours, out var colours) ? colours : WaveformColours.Deck;
     screen.Options.WaveformBeatGrid.Checked = settings.WaveformBeatGrid;
     screen.Options.TallWaveforms.Checked = settings.TallWaveforms;
+    screen.Options.BarTipColour = Srgb.TryParseHex(settings.BarTipColour ?? "", out var barTip) ? barTip : AppTheme.BarTip;
+    screen.Options.PhraseTipColour = Srgb.TryParseHex(settings.PhraseTipColour ?? "", out var phraseTip) ? phraseTip : AppTheme.PhraseTip;
     void KeepWaveformSettings()
     {
         settings.WaveformSeconds = screen.Options.WaveformSeconds.Value;
         settings.WaveformColours = screen.Options.WaveformColours.Selected.ToString();
         settings.WaveformBeatGrid = screen.Options.WaveformBeatGrid.Checked;
         settings.TallWaveforms = screen.Options.TallWaveforms.Checked;
+        settings.BarTipColour = screen.Options.BarTipColour == AppTheme.BarTip ? null : screen.Options.BarTipColour.ToHex();
+        settings.PhraseTipColour = screen.Options.PhraseTipColour == AppTheme.PhraseTip ? null : screen.Options.PhraseTipColour.ToHex();
     }
     screen.Options.WaveformsChanged += () =>
     {
@@ -1370,6 +1374,8 @@ static int Run(ScreenshotTool.Request? capture)
 
     var menu = new ContextMenu(fonts.Body);
     screen.Options.Menu = menu;
+    var colourPicker = new ColourPicker(ui, fonts.Body);
+    screen.Options.Picker = colourPicker;
     screen.Menu = menu;
 
     // A song section right-clicked on a waveform, unlocked: what it is, split it, or back to as analysed.
@@ -2153,6 +2159,7 @@ static int Run(ScreenshotTool.Request? capture)
     ui.Add(liveStream);
     ui.Add(djEditDialog);
     ui.Add(menu);
+    ui.Add(colourPicker);
     ui.Add(prompt);
     // A song's properties, under the details and confirmation its buttons bring up.
     ui.Add(properties);
@@ -4150,7 +4157,7 @@ static int Run(ScreenshotTool.Request? capture)
                 screen.ScreenSize = new float2(size.X, size.Y) / screenScale;
                 if (controllerDialog is not null)
                     controllerDialog.ScreenSize = screen.ScreenSize;
-                headphones.ScreenSize = masterFx.ScreenSize = microphone.ScreenSize = liveStream.ScreenSize = menu.ScreenSize = prompt.ScreenSize = djEditDialog.ScreenSize = properties.ScreenSize = details.ScreenSize = confirmation.ScreenSize = tracklistDialog.ScreenSize = screen.ScreenSize;
+                headphones.ScreenSize = masterFx.ScreenSize = microphone.ScreenSize = liveStream.ScreenSize = menu.ScreenSize = colourPicker.ScreenSize = prompt.ScreenSize = djEditDialog.ScreenSize = properties.ScreenSize = details.ScreenSize = confirmation.ScreenSize = tracklistDialog.ScreenSize = screen.ScreenSize;
                 screen.Update();
                 headphones.Refresh();
                 masterFx.Refresh();

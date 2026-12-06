@@ -378,6 +378,8 @@ sealed class MainScreen : Panel
             waveform.FixedSize = new float2(waveformWidth, WaveformHeight);
             waveform.Colours = Options.WaveformColours.Selected;
             waveform.ShowBeatGrid = Options.WaveformBeatGrid.Checked;
+            waveform.BarTip = Options.BarTipColour.ToLinear();
+            waveform.PhraseTip = Options.PhraseTipColour.ToLinear();
             waveform.PixelsPerSecond = waveformWidth / (_gridEditors[i] is { Active: true } ? GRID_EDIT_SECONDS : Options.WaveformSeconds.Value);
         }
         if (_phaseMeter is not null)

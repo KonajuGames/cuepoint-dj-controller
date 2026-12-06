@@ -69,6 +69,13 @@ sealed class AppSettings
     public bool TallWaveforms { get; set; }
 
     /// <summary>
+    /// The colours of the bar lines' tips on the scrolling waveforms, and of every fourth bar's, as "rrggbb"; the
+    /// defaults if null.
+    /// </summary>
+    public string? BarTipColour { get; set; }
+    public string? PhraseTipColour { get; set; }
+
+    /// <summary>
     /// Rekordbox collections chosen to import, by path, as well as any found where exports usually go.
     /// </summary>
     public List<string>? RekordboxXmlFiles { get; set; }

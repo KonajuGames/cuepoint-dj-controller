@@ -102,6 +102,29 @@ sealed class OptionsDialog : Panel
     public Checkbox WaveformBeatGrid { get; }
     public Checkbox TallWaveforms { get; }
 
+    /// <summary>
+    /// The colours of the bar lines' tips on the scrolling waveforms, and of the first bar of every four.
+    /// </summary>
+    public Srgb BarTipColour
+    {
+        get => _barTip.Colour;
+        set => _barTip.Colour = value;
+    }
+
+    public Srgb PhraseTipColour
+    {
+        get => _phraseTip.Colour;
+        set => _phraseTip.Colour = value;
+    }
+
+    /// <summary>
+    /// Where the bar tips' colours are picked.
+    /// </summary>
+    public ColourPicker? Picker { get; set; }
+
+    readonly ColourButton _barTip;
+    readonly ColourButton _phraseTip;
+
     public event Action? WaveformsChanged;
 
     readonly Label _waveformSeconds;
@@ -601,6 +624,30 @@ sealed class OptionsDialog : Panel
         WaveformBeatGrid = gridRow.Add(new Checkbox(body, "On the scrolling waveforms") { Checked = true });
         WaveformBeatGrid.Changed += _ => WaveformsChanged?.Invoke();
 
+        var tipsRow = Row("Bar markers", body);
+        _barTip = tipsRow.Add(new ColourButton(body, "Bars", AppTheme.BarTip));
+        _phraseTip = tipsRow.Add(new ColourButton(body, "Phrases", AppTheme.PhraseTip));
+        foreach (var tip in new[] { _barTip, _phraseTip })
+        {
+            tip.Clicked += _ =>
+                Picker?.Show(
+                    tip.ScreenPosition + new float2(tip.Size.X + 6, 0),
+                    tip.Colour,
+                    picked =>
+                    {
+                        tip.Colour = picked;
+                        WaveformsChanged?.Invoke();
+                    }
+                );
+        }
+        var defaultTips = tipsRow.Add(new Button(body, "Default") { FocusColor = Theme.Focus });
+        defaultTips.Clicked += _ =>
+        {
+            (_barTip.Colour, _phraseTip.Colour) = (AppTheme.BarTip, AppTheme.PhraseTip);
+            WaveformsChanged?.Invoke();
+        };
+        _page.Add(new Label(body, "The tips of the bar lines on the scrolling waveforms, and of the first bar of every four.") { Color = Theme.Muted });
+
         var tallRow = Row("Tall waveforms", body);
         TallWaveforms = tallRow.Add(new Checkbox(body));
         TallWaveforms.Changed += _ => WaveformsChanged?.Invoke();
@@ -883,5 +930,41 @@ sealed class OptionsDialog : Panel
                 return focused;
         }
         return null;
+    }
+
+    /// <summary>
+    /// A colour, as a swatch with its name beside it, to click to pick another.
+    /// </summary>
+    sealed class ColourButton(Font font, string text, Srgb colour) : Element
+    {
+        const float SWATCH_WIDTH = 26;
+        const float PADDING = 6;
+
+        public Srgb Colour { get; set; } = colour;
+
+        public override bool IsInteractive => true;
+        public override bool IsFocusable => true;
+
+        public override bool KeyDown(Key key, Modifiers modifiers)
+        {
+            if (key is not (Key.Space or Key.Enter))
+                return false;
+            RaiseClicked();
+            return true;
+        }
+
+        public override float2 Measure() =>
+            Size = new float2(PADDING + SWATCH_WIDTH + PADDING + MathF.Ceiling(font.Measure(text).X) + PADDING, font.LineHeight + 2 * PADDING);
+
+        public override void Draw(Batch batch)
+        {
+            batch.AddRect(ScreenPosition, Size, IsHovered || IsPressed ? Theme.ControlHover : Theme.Control);
+            var swatch = new float2(SWATCH_WIDTH, Size.Y - 2 * PADDING);
+            batch.AddRect(ScreenPosition + new float2(PADDING, PADDING), swatch, Colour.ToLinear());
+            batch.AddBorder(ScreenPosition + new float2(PADDING, PADDING), swatch, 1, Theme.PanelBorder);
+            batch.AddText(font, text, ScreenPosition + new float2(PADDING + SWATCH_WIDTH + PADDING, PADDING), Theme.Text);
+            if (ShowFocus)
+                batch.AddBorder(ScreenPosition, Size, 2, Theme.Focus);
+        }
     }
 }

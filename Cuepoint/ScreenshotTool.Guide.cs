@@ -290,6 +290,16 @@ sealed partial class ScreenshotTool
         }
         foreach (var step in ClickOn(() => ButtonCalled("Screen", screen.Options), seconds: QUICK))
             yield return step;
+        // The bar markers' colour, picked.
+        Element? BarsColour() => Find(e => e.GetType().Name == "ColourButton", screen.Options);
+        foreach (var step in ClickOn(BarsColour, seconds: QUICK))
+            yield return step;
+        yield return HideMouse();
+        yield return Rest();
+        yield return new Shot("bar-tip-colour", () => Union(4, Box(BarsColour(), 0), Boxed(Find(e => e is ColourPicker), 0)));
+        // Once, which closes the picker and leaves the options open.
+        foreach (var step in Press(GlfwKey.Escape, show: false))
+            yield return step;
         foreach (var step in ClickOn(() => screen.Options.WaveformColours, seconds: QUICK))
             yield return step;
         foreach (var step in ClickOn(() => ButtonCalled("Song structure: each section in its colour", Menu()), seconds: QUICK))

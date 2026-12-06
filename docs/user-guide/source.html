@@ -348,6 +348,11 @@
 <p>Each deck has a scrolling waveform, coloured by its bass, mids and treble, and an <b>overview</b> of the whole song showing its hot cues, memory cues, loop and beat grid. When the decks are synced, both waveforms scroll at the same rate.</p>
 <p data-ix="Waveforms!zooming; Waveforms!options">Turn the mouse wheel over the scrolling waveforms to zoom both together. In the <b>Screen</b> options you can colour them in each deck's colour, in three bands (bass red, mids green, treble blue) or by song structure; hide the beat grid; or make them taller to read from further away.</p>
 
+<h2 id="bar-markers" data-ix="Bar markers; Beat grid!on the waveforms; Phrase!markers">Bar markers</h2>
+<p>The beat grid shows on the scrolling waveforms as a faint line on every beat and a brighter one at the start of every bar. The waveform keeps clear of a narrow strip along its top and bottom edges, so each bar line's tip shows there, where it can't be lost among the peaks. Bars have yellow tips, and every fourth bar has a pink tip, counted from the song's first bar like the bar counter, so phrases start on the pink ones.</p>
+<p data-ix="Bar markers!colours; Colours!bar markers">To change the colours, open the <b>Screen</b> options and click <b>Bars</b> or <b>Phrases</b> beside <b>Bar markers</b>. Pick a colour in the square and the hue strip, or type its hex code; the waveforms change as you go. Press <kbd>Esc</kbd> or click elsewhere to close the picker. <b>Default</b> puts both colours back.</p>
+<figure class="shot"><img src="images/bar-tip-colour.png" data-scale="0.2" alt="Picking the colour of the bar markers' tips."><figcaption>Picking the colour of the bar markers' tips.</figcaption></figure>
+
 <h2 id="phase-meter" data-ix="Phase meter">The phase meter</h2>
 <p>The strip between the two scrolling waveforms shows how well the decks' beats line up while both play. A bar runs out from the middle: left when deck B is ahead of deck A, right when it's behind, up to half a beat either way. Beside it is the difference in milliseconds, and once the beats are within 10 ms the meter turns green and reads <b>in phase</b>. Songs in half or double time are compared beat for beat with the faster one.</p>
 
@@ -723,7 +728,7 @@
   <tbody>
     <tr><td><b>Mixing</b></td><td>Automatic gain, Protect playing decks, Auto cue, Tempo range, Master limiter, Crossfader curve</td></tr>
     <tr><td><b>Sound</b></td><td>Main output, Headphones, Microphone, Booth output, Booth volume, Buffer size (with the latency it gives)</td></tr>
-    <tr><td><b>Screen</b></td><td>Waveform zoom, Waveform colours, Beat grid, Tall waveforms, Look, Screen size, Large list text</td></tr>
+    <tr><td><b>Screen</b></td><td>Waveform zoom, Waveform colours, Beat grid, Bar markers, Tall waveforms, Look, Screen size, Large list text</td></tr>
     <tr><td><b>Controls</b></td><td>Keyboard (<b>Show the shortcuts</b>, <b>Change keys...</b>), Controller (<b>Map controls</b>), MIDI clock out, Lighting (OS2L)</td></tr>
     <tr><td><b>Library</b></td><td>Analyse when idle, the music library folder, where analyses and recordings are saved, <b>Back up...</b> and <b>Restore...</b></td></tr>
     <tr><td><b>About</b></td><td>The version, what it was built from and what it runs on</td></tr>
