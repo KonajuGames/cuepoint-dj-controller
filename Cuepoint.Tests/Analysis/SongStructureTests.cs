@@ -114,7 +114,7 @@ public sealed class SongStructureTests
     }
 
     [Fact]
-    public void Dance_music_has_drops_after_its_break_and_build()
+    public void Dance_music_has_drops_after_its_breakdown_and_build()
     {
         var (structure, _) = Detect(
             16 * BAR,
@@ -127,8 +127,76 @@ public sealed class SongStructureTests
             (16, 0.1f, 0.3f, 0.4f, 0)
         );
 
-        Assert.Equal([SectionKind.Intro, SectionKind.Drop, SectionKind.Break, SectionKind.Build, SectionKind.Drop, SectionKind.Outro], Kinds(structure));
+        Assert.Equal([SectionKind.Intro, SectionKind.Drop, SectionKind.Breakdown, SectionKind.Build, SectionKind.Drop, SectionKind.Outro], Kinds(structure));
         Assert.Equal([0, 16 * BAR, 48 * BAR, 64 * BAR, 72 * BAR, 112 * BAR], structure.Sections.Select(section => section.Start));
+    }
+
+    [Fact]
+    public void Dance_music_grooves_between_its_drops_and_breaks()
+    {
+        var (structure, _) = Detect(
+            16 * BAR,
+            128 * BAR,
+            (16, 0.1f, 0.3f, 0.4f, 0),
+            (16, 1f, 0.4f, 0.3f, 0),
+            (32, 1f, 1f, 0.8f, 0),
+            (16, 0.45f, 0.5f, 0.5f, 0),
+            (16, 0.05f, 0.5f, 0.3f, 0),
+            (32, 1f, 1f, 0.8f, 0),
+            (16, 0.1f, 0.3f, 0.4f, 0)
+        );
+
+        Assert.Equal(
+            [SectionKind.Intro, SectionKind.Groove, SectionKind.Drop, SectionKind.Break, SectionKind.Breakdown, SectionKind.Drop, SectionKind.Outro],
+            Kinds(structure)
+        );
+    }
+
+    [Fact]
+    public void A_song_has_a_pre_chorus_between_verse_and_chorus()
+    {
+        var (structure, _) = Detect(
+            null,
+            null,
+            (16, 0.8f, 0.5f, 0.3f, 0),
+            (8, 0.8f, 0.8f, 0.7f, 0),
+            (16, 1f, 1.2f, 0.9f, 0),
+            (16, 0.8f, 0.5f, 0.3f, 0),
+            (8, 0.8f, 0.8f, 0.7f, 0),
+            (16, 1f, 1.2f, 0.9f, 0)
+        );
+
+        Assert.Equal(
+            [SectionKind.Verse, SectionKind.PreChorus, SectionKind.Chorus, SectionKind.Verse, SectionKind.PreChorus, SectionKind.Chorus],
+            Kinds(structure)
+        );
+    }
+
+    [Fact]
+    public void Kinds_are_shown_as_djs_name_them()
+    {
+        Assert.Equal("Pre-Chorus", SongStructure.Name(SectionKind.PreChorus));
+        Assert.Equal("Post-Chorus", SongStructure.Name(SectionKind.PostChorus));
+        Assert.Equal("Buildup", SongStructure.Name(SectionKind.Build));
+        Assert.Equal("Breakdown", SongStructure.Name(SectionKind.Breakdown));
+    }
+
+    [Fact]
+    public void Every_kind_has_a_colour_of_its_own()
+    {
+        var colours = Enum.GetValues<SectionKind>().Select(Cuepoint.UI.AppTheme.SectionColor).ToList();
+
+        Assert.Equal(colours.Count, colours.Distinct().Count());
+    }
+
+    [Fact]
+    public void Sections_saved_by_name_load_whatever_the_order()
+    {
+        var json = """[{"Start":0,"Kind":"Intro"},{"Start":10,"Kind":"Build"},{"Start":20,"Kind":"Outro"}]""";
+
+        var sections = System.Text.Json.JsonSerializer.Deserialize<SongSection[]>(json)!;
+
+        Assert.Equal([SectionKind.Intro, SectionKind.Build, SectionKind.Outro], sections.Select(section => section.Kind));
     }
 
     [Fact]

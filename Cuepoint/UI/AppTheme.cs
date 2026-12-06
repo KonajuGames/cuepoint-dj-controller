@@ -78,13 +78,19 @@ static class AppTheme
     static readonly float4[] Sections =
     [
         Colors.Hex(0x2EB8B0), // Intro: teal
+        Colors.Hex(0x8C96A8), // Outro: slate
         Colors.Hex(0x4F86F0), // Verse: blue
+        Colors.Hex(0xE8D44D), // Pre-Chorus: yellow
         Colors.Hex(0xF0B23A), // Chorus: amber
+        Colors.Hex(0xE05CB0), // Post-Chorus: pink
         Colors.Hex(0x9C6CF0), // Bridge: purple
+        Colors.Hex(0xB07A4F), // Instrumental: brown
         Colors.Hex(0x6FB85A), // Break: green
+        Colors.Hex(0x3DD68C), // Groove: mint
+        Colors.Hex(0x3F7F3A), // Breakdown: dark green
         Colors.Hex(0xF07A30), // Build: orange
         Colors.Hex(0xE8453C), // Drop: red
-        Colors.Hex(0x8C96A8), // Outro: slate
+        Colors.Hex(0x5A5F6A), // Trim: dark grey
     ];
 
     /// <summary>

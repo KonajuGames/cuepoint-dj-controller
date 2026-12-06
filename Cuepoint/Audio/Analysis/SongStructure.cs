@@ -3,18 +3,25 @@ using System.Text.Json.Serialization;
 namespace Cuepoint.Audio.Analysis;
 
 /// <summary>
-/// What part of a song a section is.
+/// What part of a song a section is: the song's own parts, then dance music's, then a stretch to cut. Saved by name, so
+/// the order is free to change, but a name isn't: <see cref="Build"/> is shown as Buildup.
 /// </summary>
 enum SectionKind
 {
     Intro,
+    Outro,
     Verse,
+    PreChorus,
     Chorus,
+    PostChorus,
     Bridge,
+    Instrumental,
     Break,
+    Groove,
+    Breakdown,
     Build,
     Drop,
-    Outro,
+    Trim,
 }
 
 /// <summary>
@@ -143,5 +150,12 @@ sealed class SongStructure
     /// <summary>
     /// A section kind's name, as it's shown.
     /// </summary>
-    public static string Name(SectionKind kind) => kind.ToString();
+    public static string Name(SectionKind kind) =>
+        kind switch
+        {
+            SectionKind.PreChorus => "Pre-Chorus",
+            SectionKind.PostChorus => "Post-Chorus",
+            SectionKind.Build => "Buildup",
+            _ => kind.ToString(),
+        };
 }

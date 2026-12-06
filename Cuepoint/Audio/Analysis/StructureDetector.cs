@@ -6,9 +6,10 @@ namespace Cuepoint.Audio.Analysis;
 /// <item>The intro and outro are where the auto-mix finds them, the bars at either end with sparse bass.</item>
 /// <item>Between them, the song's cut where its sound changes and stays changed, into stretches of eight bars or more
 /// (four for a sudden change).</item>
-/// <item>A stretch with its bass gone is a break; one rising into the loudest is a build; the loudest are drops in a
-/// song that has builds or breaks with no bass at all, as dance music does, and choruses in any other; the rest are
-/// verses, but for one late in a song with choruses that sounds unlike its verses, between two choruses: its bridge.</item>
+/// <item>A stretch with its bass thinned out is a break, and with it gone altogether a breakdown; one rising into the
+/// loudest is a build. A song with builds or breakdowns is dance music: its loudest are drops and the rest grooves. In
+/// any other the loudest are choruses and the rest verses, but for a short one between a verse and a chorus, its
+/// pre-chorus, and one late in the song that sounds unlike its verses, between two choruses: its bridge.</item>
 /// </list>
 /// It's a guess from the sound's levels, not its notes, and can be put right by hand.
 /// </summary>
@@ -55,6 +56,11 @@ static class StructureDetector
     /// The longest a build is, in blocks.
     /// </summary>
     const int MAX_BUILD_BLOCKS = 4;
+
+    /// <summary>
+    /// The longest a pre-chorus is, in blocks.
+    /// </summary>
+    const int MAX_PRE_CHORUS_BLOCKS = 2;
 
     readonly record struct Levels(double Bass, double Mids, double Treble, double Loudness, bool Rising = false);
 
@@ -110,9 +116,9 @@ static class StructureDetector
                 sections.Add(new SongSection(at, stretches[i].Kind));
             }
             // A quiet stretch at either end of a song with no intro or outro found is its intro or outro.
-            if (introEnd is null && stretches.Count > 1 && stretches[0].Kind is SectionKind.Verse or SectionKind.Break && stretches[0].Count <= 2)
+            if (introEnd is null && stretches.Count > 1 && IsQuiet(stretches[0].Kind) && stretches[0].Count <= 2)
                 sections[0] = sections[0] with { Kind = SectionKind.Intro };
-            if (outroStart is null && stretches.Count > 1 && stretches[^1].Kind is SectionKind.Verse or SectionKind.Break && stretches[^1].Count <= 2)
+            if (outroStart is null && stretches.Count > 1 && IsQuiet(stretches[^1].Kind) && stretches[^1].Count <= 2)
                 sections[^1] = sections[^1] with { Kind = SectionKind.Outro };
         }
         else if (introEnd is null)
@@ -124,6 +130,11 @@ static class StructureDetector
 
         return new SongStructure(Merged(sections), duration);
     }
+
+    /// <summary>
+    /// Whether a stretch of this kind at either end of a song is quiet enough to be its intro or outro.
+    /// </summary>
+    static bool IsQuiet(SectionKind kind) => kind is SectionKind.Verse or SectionKind.Groove or SectionKind.Break or SectionKind.Breakdown;
 
     /// <summary>
     /// A block's levels, and whether it's rising: louder in its second half than its first.
@@ -223,19 +234,41 @@ static class StructureDetector
                 stretch.Kind = SectionKind.Chorus;
             else if (next is not null && IsLoud(next) && stretch.Count <= MAX_BUILD_BLOCKS && stretch.Rising)
                 stretch.Kind = SectionKind.Build;
+            else if (stretch.Mean.Bass < NO_BASS)
+                stretch.Kind = SectionKind.Breakdown;
             else if (stretch.Mean.Bass < SPARSE_BASS)
                 stretch.Kind = SectionKind.Break;
             else
                 stretch.Kind = SectionKind.Verse;
         }
 
-        // Dance music builds to drops, and drops its bass altogether in its breaks; songs have choruses.
-        var dance = stretches.Any(stretch => stretch.Kind == SectionKind.Build || stretch.Kind == SectionKind.Break && stretch.Mean.Bass < NO_BASS);
+        // Dance music builds to drops, and drops its bass altogether in its breakdowns, grooving in between; songs have
+        // verses and choruses.
+        var dance = stretches.Any(stretch => stretch.Kind is SectionKind.Build or SectionKind.Breakdown);
         if (dance)
         {
-            foreach (var stretch in stretches.Where(stretch => stretch.Kind == SectionKind.Chorus))
-                stretch.Kind = SectionKind.Drop;
+            foreach (var stretch in stretches)
+            {
+                stretch.Kind = stretch.Kind switch
+                {
+                    SectionKind.Chorus => SectionKind.Drop,
+                    SectionKind.Verse => SectionKind.Groove,
+                    var kind => kind,
+                };
+            }
             return;
+        }
+
+        // A pre-chorus: a short stretch, unlike the verse it follows, leading into a chorus.
+        for (var i = 1; i + 1 < stretches.Count; i++)
+        {
+            if (
+                stretches[i].Kind == SectionKind.Verse
+                && stretches[i].Count <= MAX_PRE_CHORUS_BLOCKS
+                && stretches[i - 1].Kind == SectionKind.Verse
+                && stretches[i + 1].Kind == SectionKind.Chorus
+            )
+                stretches[i].Kind = SectionKind.PreChorus;
         }
 
         // A bridge: the verse most unlike the others, after the second chorus and before another, if it's unlike them.
