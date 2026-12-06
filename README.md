@@ -107,7 +107,7 @@ Each song is analysed in the background as it comes into view in the list. The a
   - sortable by any column
   - resizable columns, which can be shown or hidden
   - marks the songs loaded on each deck and those played this session
-- **Editing details:** right-click a song and choose **Edit details...** to change its title, artist, album and genre. They're written into the file's own tags, as File Explorer does, so other apps see them too, and its analysis, cues and notes stay with it rather than it being analysed again. Windows writes MP3, M4A and FLAC tags; for a kind of file it can't, it says so.
+- **Editing details:** right-click a song and choose **Edit details...** to change its title, artist, album and genre. They're written into the file's own tags, as File Explorer does, so other apps see them too, and its analysis, cues and notes stay with it rather than it being analysed again. Windows writes MP3, M4A and FLAC tags, and so does a Mac; for a kind of file it can't, it says so.
 - **Deleting songs:** right-click songs and choose **Delete...** to delete their files. After you confirm, each goes to the Recycle Bin where its drive has one turned on, and is deleted for good where it hasn't (on a memory card, a network drive, a drive set to delete straight away, or away from Windows); the confirmation says which. They come out of any virtual folders too. A song on a deck is left.
 - **Editing several songs' details:** with several songs selected, **Edit details...** sets their artist, album or genre together, each box starting with what they all share, or blank where they differ. A box left blank leaves each song's own, and their titles stay as they are. The files are written in the background, and the status line says how many were saved and why any weren't.
 - **Ratings, comments and colours:** right-click songs to rate them from one to five, tag them with a colour or write a comment, on as many as are selected. The Rating, Colour and Comment columns appear when first used, and they're hidden again from the column headings' menu. They're kept with the rest of what's known about a song, and go with it when it's exported.
@@ -278,7 +278,6 @@ What's different on a Mac:
 Not on a Mac yet:
 
 - WMA songs can't be played, as a Mac has no decoder for them, so they aren't listed.
-- Editing songs' details is Windows-only.
 - Stems are separated on the processor, which takes several times as long as on Windows' graphics card.
 
 To try it on a Mac, check that the window opens and draws, the sound cards are listed, songs in `~/Music` are found and analysed, both decks play and sync, a controller is found, the Open and Save dialogs open, and a deleted song goes to the Trash. `Cuepoint.app/Contents/MacOS/Cuepoint --self-test` checks the rest, and anything that went wrong is in `errors.log`.

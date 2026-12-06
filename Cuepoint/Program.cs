@@ -2995,7 +2995,7 @@ static int Run(ScreenshotTool.Request? capture)
     // what's known is moved on to the file as it now is, rather than it counting as a new song to analyse.
     void EditDetails(Song song, Action? saved = null)
     {
-        if (!OperatingSystem.IsWindows())
+        if (!FileTags.CanEditDetails)
             return;
         details.Show(
             song.Title,
@@ -3004,11 +3004,9 @@ static int Run(ScreenshotTool.Request? capture)
             song.Genre,
             (title, artist, album, genre) =>
             {
-                if (!OperatingSystem.IsWindows())
-                    throw new InvalidOperationException("Details can only be written on Windows");
                 // The stems stay the song's, though its file's size and time change.
                 var stems = separator.StemsFile(song.Path);
-                if (WindowsTags.Write(song.Path, title, artist, album, genre) is { } error)
+                if (FileTags.WriteDetails(song.Path, title, artist, album, genre) is { } error)
                     throw new InvalidOperationException(error);
                 separator.FollowStems(stems, song.Path);
                 var file = new FileInfo(song.Path);
@@ -3046,7 +3044,7 @@ static int Run(ScreenshotTool.Request? capture)
         properties.Show(
             song.Path,
             TrackProperties.Of(song, stored),
-            OperatingSystem.IsWindows() ? () => EditDetails(song, () => RefreshProperties(song)) : null,
+            FileTags.CanEditDetails ? () => EditDetails(song, () => RefreshProperties(song)) : null,
             () => DeleteStemsOf(song)
         );
     }
@@ -3092,7 +3090,7 @@ static int Run(ScreenshotTool.Request? capture)
     // moved on to its file as it now is.
     void EditManyDetails(IReadOnlyList<Song> songs)
     {
-        if (!OperatingSystem.IsWindows())
+        if (!FileTags.CanEditDetails)
             return;
         string? Shared(Func<Song, string> of) => songs.Select(of).Distinct(StringComparer.Ordinal).Count() == 1 ? of(songs[0]) : null;
         details.ShowMany(
@@ -3109,11 +3107,9 @@ static int Run(ScreenshotTool.Request? capture)
                         paths
                             .Select(path =>
                             {
-                                if (!OperatingSystem.IsWindows())
-                                    return "Not on Windows";
                                 // The stems stay the song's, though its file's size and time change.
                                 var stems = separator.StemsFile(path);
-                                var error = WindowsTags.Write(path, null, artist, album, genre);
+                                var error = FileTags.WriteDetails(path, null, artist, album, genre);
                                 if (error is null)
                                     separator.FollowStems(stems, path);
                                 return error;
@@ -3328,7 +3324,7 @@ static int Run(ScreenshotTool.Request? capture)
                         else
                             EditManyDetails(songs);
                     },
-                    Enabled: songs.Count > 0 && OperatingSystem.IsWindows()
+                    Enabled: songs.Count > 0 && FileTags.CanEditDetails
                 ),
                 new MenuItem("Properties...", () => ShowProperties(songs[0]), Enabled: songs.Count == 1),
                 RatingMenu(songs),
