@@ -901,7 +901,7 @@ public sealed class AutoMixTests
     }
 
     [Fact]
-    public void Started_again_after_a_stop_it_carries_on_from_the_next_song()
+    public void Started_again_after_a_stop_with_nothing_picked_it_starts_from_the_top()
     {
         var rig = new Rig(3).Started();
         rig.Mix.Stop("Stopped");
@@ -910,8 +910,37 @@ public sealed class AutoMixTests
         Assert.True(rig.Mix.IsWaiting(1));
         Assert.False(rig.Mix.IsWaiting(0));
         Assert.Null(rig.Mix.Start());
+        Assert.Equal(0, rig.Mix.CurrentIndex);
+        Assert.Equal("Song 1", rig.Loads[^1].Song.Title);
+    }
+
+    [Fact]
+    public void It_starts_from_the_song_picked()
+    {
+        var rig = new Rig(3);
+
+        Assert.Null(rig.Mix.Start(1));
+
         Assert.Equal(1, rig.Mix.CurrentIndex);
         Assert.Equal("Song 2", rig.Loads[^1].Song.Title);
+        Assert.Equal(rig.A, rig.Loads[^1].Deck);
+    }
+
+    [Fact]
+    public void Carrying_on_from_a_song_still_playing_it_mixes_into_the_song_picked_next()
+    {
+        var rig = new Rig(3).Started();
+        rig.Run(5);
+        rig.Mix.Stop("Paused");
+        rig.A.IsAudible = true;
+
+        Assert.Null(rig.Mix.Start(2));
+        rig.Run(1);
+
+        Assert.Equal(0, rig.Mix.CurrentIndex);
+        Assert.True(rig.A.IsPlaying);
+        Assert.Equal("Song 3", rig.Loads[^1].Song.Title);
+        Assert.Equal(rig.B, rig.Loads[^1].Deck);
     }
 
     [Fact]

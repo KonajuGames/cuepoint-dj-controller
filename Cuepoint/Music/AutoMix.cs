@@ -506,26 +506,29 @@ sealed class AutoMix
     }
 
     /// <summary>
-    /// Starts from the first song still to come (the top, unless it's been stopped partway): the mixer set straight
-    /// and that song on the first deck. If it was stopped with its song still playing, carries on from that instead,
-    /// leaving it to play as it is. Returns why it can't, if it can't, leaving everything as it was.
+    /// Starts from the song at <paramref name="from"/>, or the top if that's null: the mixer set straight and that
+    /// song on the first deck. If it was stopped with its song still playing, carries on from that instead, leaving it
+    /// to play as it is and mixing into the song at <paramref name="from"/> next, or the one after it if that's null.
+    /// Returns why it can't, if it can't, leaving everything as it was.
     /// </summary>
-    public string? Start()
+    public string? Start(int? from = null)
     {
         if (IsRunning)
             return null;
         if (Songs.Count == 0)
             return "There are no songs to mix";
+        if (from is { } at && (at < 0 || at >= Songs.Count))
+            from = null;
         var audible = _decks.Where(deck => deck.IsAudible).ToList();
         if (audible is [var still] && still.IsPlaying && CurrentIndex >= 0 && CurrentIndex < Songs.Count && IsLoaded(still, Songs[CurrentIndex]))
         {
-            CarryOn(still);
+            CarryOn(still, from is { } picked && picked != CurrentIndex ? picked : CurrentIndex + 1);
             return null;
         }
         if (audible.Count > 0)
             return $"Deck {audible[0].Name} is playing. Stop it or turn it down first";
 
-        var first = CurrentIndex >= 0 && CurrentIndex + 1 < Songs.Count ? CurrentIndex + 1 : 0;
+        var first = from ?? 0;
         foreach (var deck in _decks)
         {
             deck.Pause();
@@ -549,9 +552,9 @@ sealed class AutoMix
 
     /// <summary>
     /// Takes up mixing again from the song still playing on <paramref name="deck"/>, where it was stopped: that deck
-    /// left as it's playing, the other made ready for the next song.
+    /// left as it's playing, the other made ready for the song at <paramref name="next"/>.
     /// </summary>
-    void CarryOn(IMixDeck deck)
+    void CarryOn(IMixDeck deck, int next)
     {
         (_current, _other) = (deck, _decks.First(other => other != deck));
         _keyLocks[_current] = _current.KeyLocked;
@@ -561,7 +564,7 @@ sealed class AutoMix
         _other.Volume = 1;
         _other.Tempo = 0;
         FlatEq(_other);
-        (_next, _nextToTry, _nextAsked, _plan, _incomingPlaying, _resynced, _currentEnded, _played, _glideLeft, _sinceStart) = (-1, CurrentIndex + 1, false, null, false, false, false, 0, 0, 0);
+        (_next, _nextToTry, _nextAsked, _plan, _incomingPlaying, _resynced, _currentEnded, _played, _glideLeft, _sinceStart) = (-1, next, false, null, false, false, false, 0, 0, 0);
         _failed.Clear();
         _loading.Clear();
         Status = "";
