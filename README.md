@@ -237,8 +237,8 @@ dotnet run --project Cuepoint -c Release -- --self-test [folder]
 A video tour of the main features is made the same way. The app plays through them by itself, recording every frame it draws and the mix (it needs [ffmpeg](https://ffmpeg.org/) built with libass), and then [docs/tour/annotate.py](docs/tour/annotate.py) (Python 3.8+ with Pillow) adds the captions, highlights, keys and mouse as `cuepoint-tour.mp4`. Nothing is heard while it records, and the window lets the mouse through, so the computer can be used meanwhile:
 
 ```
-dotnet run --project Cuepoint -c Release -- --tour tour --ffmpeg path	ofmpeg.exe
-python docs/tour/annotate.py tour --ffmpeg path	ofmpeg.exe
+dotnet run --project Cuepoint -c Release -- --tour tour --ffmpeg path\to\ffmpeg.exe
+python docs/tour/annotate.py tour --ffmpeg path\to\ffmpeg.exe
 ```
 
 The user guide's pictures are taken the same way (`--guide`), opening each menu, panel and dialog it talks about. [tools/build_user_guide.py](tools/build_user_guide.py) (Python 3.8+ with pypdf, and Pillow for `--capture`) builds the guide from [docs/user-guide/source.html](docs/user-guide/source.html), filling in its contents and index and printing it to PDF with Edge or Chrome; `--capture` takes the pictures again first:
