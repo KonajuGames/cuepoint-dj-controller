@@ -101,6 +101,20 @@ public class StemTests
     }
 
     [Fact]
+    public void A_new_model_at_the_same_path_is_compiled_for_Core_ML_afresh()
+    {
+        using var folder = new TempFolder();
+        var model = folder.File("models", "htdemucs.onnx");
+        var first = Demucs.CoreMlCache(model);
+
+        File.WriteAllBytes(model, new byte[100]);
+        File.SetLastWriteTimeUtc(model, DateTime.UtcNow.AddMinutes(1));
+
+        Assert.Equal(folder["models"], Path.GetDirectoryName(first));
+        Assert.NotEqual(first, Demucs.CoreMlCache(model));
+    }
+
+    [Fact]
     public void Stems_kept_on_disk_come_back_for_the_same_file()
     {
         using var folder = new TempFolder();

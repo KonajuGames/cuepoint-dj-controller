@@ -4,8 +4,9 @@ using Microsoft.ML.OnnxRuntime;
 namespace Cuepoint.Audio.Stems;
 
 /// <summary>
-/// Meta's Demucs (htdemucs, the hybrid transformer model), run with ONNX Runtime: on the graphics card through
-/// DirectML while nothing's playing, about 10 times as fast, and on the processor otherwise. It separates
+/// Meta's Demucs (htdemucs, the hybrid transformer model), run with ONNX Runtime: on the graphics card while nothing's
+/// playing, through DirectML on Windows (about 10 times as fast) and Core ML on a Mac (about 3 times), and on the
+/// processor otherwise. It separates
 /// stereo audio at 44.1 kHz into drums, bass, vocals and everything else, 7.8 seconds at a time with a quarter of
 /// each overlapping the next, as Demucs's own apply_model does.
 /// </summary>
@@ -104,7 +105,49 @@ sealed class Demucs : IDisposable
                 ErrorLog.Write("starting stem separation on the graphics card, so it's on the processor", e);
             }
         }
+        else if (gpu && OperatingSystem.IsMacOS())
+        {
+            try
+            {
+                _gpu = new InferenceSession(modelPath, CoreMlOptions(modelPath));
+            }
+            catch (Exception e) when (e is OnnxRuntimeException or EntryPointNotFoundException)
+            {
+                ErrorLog.Write("starting stem separation on the graphics card, so it's on the processor", e);
+            }
+        }
+    }
 
+    /// <summary>
+    /// A Mac's graphics card, through Core ML: about three times as fast as half the processor's cores on an M1, with
+    /// the same stems to within a ten-thousandth. The model's an ML program, compiled the first time (most of a
+    /// minute) and kept beside it, so it starts again in seconds. The Neural Engine's left out: the model's in 32-bit
+    /// floats, which it doesn't do, so it's no faster, and it would be compiled for again.
+    /// </summary>
+    /// <summary>
+    /// Where the model compiled for Core ML is kept: beside the model, named for the model file as it is, since Core
+    /// ML would otherwise know a new model at the same path by its path alone, and take the old one's.
+    /// </summary>
+    internal static string CoreMlCache(string modelPath)
+    {
+        var model = new FileInfo(modelPath);
+        return Path.Combine(model.DirectoryName!, $"coreml-{model.Length}-{model.LastWriteTimeUtc.Ticks}");
+    }
+
+    static SessionOptions CoreMlOptions(string modelPath)
+    {
+        var options = new SessionOptions { ExecutionMode = ExecutionMode.ORT_SEQUENTIAL };
+        options.AppendExecutionProvider(
+            "CoreML",
+            new Dictionary<string, string>
+            {
+                ["ModelFormat"] = "MLProgram",
+                ["MLComputeUnits"] = "CPUAndGPU",
+                ["RequireStaticInputShapes"] = "1",
+                ["ModelCacheDirectory"] = CoreMlCache(modelPath),
+            }
+        );
+        return options;
     }
 
     // The processor's, loaded the first time it's needed.
