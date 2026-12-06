@@ -49,6 +49,24 @@ public class MusicLibraryTests
     }
 
     [Fact]
+    public void The_artist_is_the_folder_above_the_album_however_deep_it_is()
+    {
+        using var folder = new TempFolder();
+        folder.File("Music", "Media.localized", "Music", "Adele", "21", "01 Rolling In the Deep.m4a");
+        folder.File("Electronic", "Daft Punk", "Discovery", "CD 2", "01 Aerodynamic.mp3");
+        folder.File("Moby", "Porcelain.mp3");
+        using var library = new MusicLibrary(folder.Path, recursive: true);
+
+        var apple = library.Find(folder["Music", "Media.localized", "Music", "Adele", "21", "01 Rolling In the Deep.m4a"])!;
+        var disc = library.Find(folder["Electronic", "Daft Punk", "Discovery", "CD 2", "01 Aerodynamic.mp3"])!;
+        var loose = library.Find(folder["Moby", "Porcelain.mp3"])!;
+
+        Assert.Equal(("Rolling In the Deep", "Adele", "21"), (apple.Title, apple.Artist, apple.Album));
+        Assert.Equal(("Aerodynamic", "Daft Punk", "Discovery"), (disc.Title, disc.Artist, disc.Album));
+        Assert.Equal(("Porcelain", "Moby", ""), (loose.Title, loose.Artist, loose.Album));
+    }
+
+    [Fact]
     public void Scanning_another_folder_moves_the_library_but_keeps_the_songs_it_knew()
     {
         using var folder = Library();

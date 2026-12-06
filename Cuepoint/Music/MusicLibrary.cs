@@ -434,8 +434,10 @@ sealed partial class MusicLibrary : IDisposable
     }
 
     /// <summary>
-    /// A first guess from where the file is, for the list to show before its tags arrive. Assumes the common
-    /// "Artist/Album/01 Title.ext" layout, skipping folders like "_CDs" that group rather than name an artist.
+    /// A first guess from where the file is, for the list to show before its tags arrive (and all there is on a Mac,
+    /// which doesn't read tags yet). Assumes the common "Artist/Album/01 Title.ext" layout at the end of the path,
+    /// whatever's above it (Apple Music's "Music/Media.localized/Music", or a genre), skipping folders like "_CDs"
+    /// that group rather than name an artist, and an album's "CD 1" or "Disc 2".
     /// </summary>
     static Song Guess(string root, FileInfo file)
     {
@@ -444,8 +446,15 @@ sealed partial class MusicLibrary : IDisposable
             .Split(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar)
             .Where(folder => folder is not ("." or "") && !folder.StartsWith('_'))
             .ToList();
+        if (folders.Count > 1 && DiscFolder().IsMatch(folders[^1]))
+            folders.RemoveAt(folders.Count - 1);
 
-        var artist = folders.Count > 0 ? folders[0] : "";
+        var artist = folders.Count switch
+        {
+            0 => "",
+            1 => folders[0],
+            _ => folders[^2],
+        };
         var album = folders.Count > 1 ? folders[^1] : "";
 
         // "01 Title", "01. Title", "01 - Title", and "Artist - Title" all come down to "Title".
@@ -458,6 +467,9 @@ sealed partial class MusicLibrary : IDisposable
 
     [GeneratedRegex(@"^\d{1,3}\s*[.\-_)]?\s+")]
     private static partial Regex LeadingTrackNumber();
+
+    [GeneratedRegex(@"^(cd|disc|disk)\s*\d+$", RegexOptions.IgnoreCase)]
+    private static partial Regex DiscFolder();
 
     public void Dispose()
     {

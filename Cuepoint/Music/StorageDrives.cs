@@ -81,7 +81,8 @@ static class StorageDrives
     {
         var list = volumes.Where(volume => volume.Name.Length > 0 && volume.Name[0] != '.').ToList();
         var startup = list.FirstOrDefault(volume => volume.LinkTarget == "/").Name;
-        var drives = new List<(string Root, string Label)> { ("/", startup ?? "Macintosh HD") };
+        // A startup disk named with nothing but spaces would otherwise show with no name at all.
+        var drives = new List<(string Root, string Label)> { ("/", string.IsNullOrWhiteSpace(startup) ? "Macintosh HD" : startup) };
         drives.AddRange(
             list.Where(volume => volume.LinkTarget != "/")
                 .OrderBy(volume => volume.Name, StringComparer.OrdinalIgnoreCase)

@@ -13,6 +13,12 @@ public class StorageDrivesTests
     }
 
     [Fact]
+    public void A_startup_disk_named_with_only_spaces_is_called_Macintosh_HD()
+    {
+        Assert.Equal([("/", "Macintosh HD"), ("/Volumes/USB Stick/", "USB Stick")], StorageDrives.MacDrives([("   ", "/"), ("USB Stick", null)]));
+    }
+
+    [Fact]
     public void A_Mac_without_a_link_to_its_startup_disk_still_lists_it()
     {
         Assert.Equal([("/", "Macintosh HD")], StorageDrives.MacDrives([]));
