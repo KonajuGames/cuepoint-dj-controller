@@ -160,7 +160,7 @@ static int Run(ScreenshotTool.Request? capture)
             window.SetIcon(1, new GlfwImage { Width = icon.Width, Height = icon.Height, Pixels = pixels });
     }
 
-    using var gpu = new GpuContext(window, ENABLE_VALIDATION);
+    using var gpu = new GpuContext(window, VulkanValidation.Usable(ENABLE_VALIDATION));
     using var renderer = new Renderer(gpu, window, atlas);
 
     // Settings kept between runs, beside the library's database; read before the audio starts, which opens its
