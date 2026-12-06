@@ -1,6 +1,7 @@
 using Brutal.Numerics;
 using Cuepoint.Audio;
 using Cuepoint.Audio.Analysis;
+using Cuepoint.Audio.Stems;
 
 namespace Cuepoint.Music;
 
@@ -37,14 +38,15 @@ sealed class StructureEditor(Deck deck, LibraryDatabase database)
     public event Action<StructureEditor, double, float2>? MenuRequested;
 
     // The song's sections as last worked out, and what from, to be worked out again only when that changes.
-    (string? Path, TrackAnalysis? Analysis, DetailWaveform? Detail, double Duration, IReadOnlyList<SongSection>? Edited, SongStructure? Structure) _cache;
+    (string? Path, TrackAnalysis? Analysis, DetailWaveform? Detail, double Duration, IReadOnlyList<SongSection>? Edited, SongStems? Stems, SongStructure? Structure) _cache;
 
     // A border being dragged: the song, its sections as the drag began, which border, and where it's got to.
     (string Path, SongStructure Start, int Border, SongStructure Now)? _drag;
 
     /// <summary>
-    /// The deck's song's sections: as set by hand if they have been, otherwise as worked out from its sound; mid-drag,
-    /// as they'd be. Null without a song analysed, with its waveform.
+    /// The deck's song's sections: as set by hand if they have been, otherwise as worked out from its sound, and its
+    /// vocals once its stems are on the deck (those already on disk are put there as it loads; it's never separated for
+    /// this); mid-drag, as they'd be. Null without a song analysed, with its waveform.
     /// </summary>
     public SongStructure? Structure
     {
@@ -52,10 +54,17 @@ sealed class StructureEditor(Deck deck, LibraryDatabase database)
         {
             if (_drag is { } drag && drag.Path == Deck.FilePath)
                 return drag.Now;
-            var (path, analysis, detail, duration) = (Deck.FilePath, Deck.Analysis, Deck.Detail, Deck.Duration.TotalSeconds);
+            var (path, analysis, detail, duration, stems) = (Deck.FilePath, Deck.Analysis, Deck.Detail, Deck.Duration.TotalSeconds, Deck.Stems);
             var edited = path is null ? null : database.GetStructure(path);
-            if (_cache.Path != path || _cache.Analysis != analysis || _cache.Detail != detail || _cache.Duration != duration || _cache.Edited != edited)
-                _cache = (path, analysis, detail, duration, edited, WorkOut(analysis, detail, duration, edited));
+            if (
+                _cache.Path != path
+                || _cache.Analysis != analysis
+                || _cache.Detail != detail
+                || _cache.Duration != duration
+                || _cache.Edited != edited
+                || _cache.Stems != stems
+            )
+                _cache = (path, analysis, detail, duration, edited, stems, WorkOut(analysis, detail, duration, edited, stems));
             return _cache.Structure;
         }
     }
@@ -70,7 +79,7 @@ sealed class StructureEditor(Deck deck, LibraryDatabase database)
     /// </summary>
     public bool IsDragging => _drag is not null;
 
-    static SongStructure? WorkOut(TrackAnalysis? analysis, DetailWaveform? detail, double duration, IReadOnlyList<SongSection>? edited)
+    static SongStructure? WorkOut(TrackAnalysis? analysis, DetailWaveform? detail, double duration, IReadOnlyList<SongSection>? edited, SongStems? stems)
     {
         if (duration <= 0)
             return null;
@@ -78,13 +87,19 @@ sealed class StructureEditor(Deck deck, LibraryDatabase database)
             return new SongStructure(edited, duration);
         if (analysis is null || detail is null)
             return null;
-        return Analyse(analysis, detail.Between, duration);
+        return Analyse(analysis, detail.Between, duration, stems is null ? null : new VocalLevels(stems).Between);
     }
 
     /// <summary>
-    /// A song's sections as worked out from its sound: with the intro and outro the auto-mix would find.
+    /// A song's sections as worked out from its sound: with the intro and outro the auto-mix would find. Its vocals'
+    /// level between two times is <paramref name="vocals"/>, from its stems; null if it hasn't any.
     /// </summary>
-    public static SongStructure Analyse(TrackAnalysis analysis, Func<double, double, (float Peak, float Bass, float Mids, float Treble)> levels, double duration)
+    public static SongStructure Analyse(
+        TrackAnalysis analysis,
+        Func<double, double, (float Peak, float Bass, float Mids, float Treble)> levels,
+        double duration,
+        Func<double, double, float>? vocals = null
+    )
     {
         var song = new MixSong(
             analysis,
@@ -97,7 +112,7 @@ sealed class StructureEditor(Deck deck, LibraryDatabase database)
             }
         );
         var (introEnd, outroStart) = TransitionPlanner.Sections(song);
-        return StructureDetector.Detect(analysis.Grid, duration, levels, introEnd, outroStart);
+        return StructureDetector.Detect(analysis.Grid, duration, levels, introEnd, outroStart, vocals);
     }
 
     /// <summary>

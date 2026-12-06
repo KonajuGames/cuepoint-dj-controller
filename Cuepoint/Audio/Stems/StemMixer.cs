@@ -79,6 +79,11 @@ sealed class StemMixer
     public float[] Original => _original;
 
     /// <summary>
+    /// The stems it plays.
+    /// </summary>
+    public SongStems Stems => _stems;
+
+    /// <summary>
     /// Each stem's level, from 0 (silent) to 1, in <see cref="Stem"/> order.
     /// </summary>
     public IReadOnlyList<float> Levels => _levels;

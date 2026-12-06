@@ -10,6 +10,8 @@ namespace Cuepoint.Audio.Analysis;
 /// loudest is a build. A song with builds or breakdowns is dance music: its loudest are drops and the rest grooves. In
 /// any other the loudest are choruses and the rest verses, but for a short one between a verse and a chorus, its
 /// pre-chorus, and one late in the song that sounds unlike its verses, between two choruses: its bridge.</item>
+/// <item>Given the song's vocals, from its stems, it's cut where the singing starts and stops too, and in a song (not
+/// dance music) a verse or chorus with no singing in it is an instrumental.</item>
 /// </list>
 /// It's a guess from the sound's levels, not its notes, and can be put right by hand.
 /// </summary>
@@ -62,7 +64,28 @@ static class StructureDetector
     /// </summary>
     const int MAX_PRE_CHORUS_BLOCKS = 2;
 
-    readonly record struct Levels(double Bass, double Mids, double Treble, double Loudness, bool Rising = false);
+    /// <summary>
+    /// Vocals under this much of the song's singing level are none: an instrumental. Above what a separated vocal stem
+    /// keeps of the rest of the song.
+    /// </summary>
+    const double NO_VOCALS = 0.2;
+
+    /// <summary>
+    /// Of the blocks' vocal levels, how far up from the quietest the one taken as the song's singing level is: high,
+    /// as a song may sing in fewer than half its blocks.
+    /// </summary>
+    const double SINGING = 0.75;
+
+    /// <summary>
+    /// A song whose singing level, root mean square, is under this has no singing to go by: an instrumental song, its
+    /// vocal stem only what leaked into it.
+    /// </summary>
+    const double MIN_SINGING = 0.01;
+
+    /// <summary>
+    /// A block's levels: each band's, the whole's and the vocals' (not a number when not known), and whether it rises.
+    /// </summary>
+    readonly record struct Levels(double Bass, double Mids, double Treble, double Loudness, bool Rising = false, double Vocals = double.NaN);
 
     sealed class Stretch
     {
@@ -76,14 +99,16 @@ static class StructureDetector
     /// <summary>
     /// The sections of a song <paramref name="duration"/> seconds long with <paramref name="grid"/>, from its sound's
     /// levels between two times in seconds (as <see cref="DetailWaveform.Between"/>). Its intro ends at
-    /// <paramref name="introEnd"/> and its outro starts at <paramref name="outroStart"/>, null for none.
+    /// <paramref name="introEnd"/> and its outro starts at <paramref name="outroStart"/>, null for none. Its vocals'
+    /// level between two times, from its stems, is <paramref name="vocals"/>; null if it hasn't been separated.
     /// </summary>
     public static SongStructure Detect(
         BeatGrid grid,
         double duration,
         Func<double, double, (float Peak, float Bass, float Mids, float Treble)> levels,
         double? introEnd,
-        double? outroStart
+        double? outroStart,
+        Func<double, double, float>? vocals = null
     )
     {
         // Blocks of bars from the first downbeat, or the end of the intro, to the outro, or the end.
@@ -103,7 +128,14 @@ static class StructureDetector
             sections.Add(new SongSection(0, SectionKind.Intro));
         if (starts.Count > 0)
         {
-            var blocks = starts.Select(beat => Measure(levels, grid.TimeOfBeat(beat), grid.TimeOfBeat(beat + blockBeats))).ToList();
+            var blocks = starts
+                .Select(beat =>
+                {
+                    var (from, to) = (grid.TimeOfBeat(beat), grid.TimeOfBeat(beat + blockBeats));
+                    var block = Measure(levels, from, to);
+                    return vocals is null ? block : block with { Vocals = vocals(from, to) };
+                })
+                .ToList();
             var usual = Usual(blocks);
             var normal = blocks.Select(block => Relative(block, usual)).ToList();
             var stretches = Segment(normal);
@@ -134,7 +166,8 @@ static class StructureDetector
     /// <summary>
     /// Whether a stretch of this kind at either end of a song is quiet enough to be its intro or outro.
     /// </summary>
-    static bool IsQuiet(SectionKind kind) => kind is SectionKind.Verse or SectionKind.Groove or SectionKind.Break or SectionKind.Breakdown;
+    static bool IsQuiet(SectionKind kind) =>
+        kind is SectionKind.Verse or SectionKind.Groove or SectionKind.Break or SectionKind.Breakdown or SectionKind.Instrumental;
 
     /// <summary>
     /// A block's levels, and whether it's rising: louder in its second half than its first.
@@ -152,37 +185,50 @@ static class StructureDetector
     }
 
     /// <summary>
-    /// Each band's middle level across the blocks.
+    /// Each band's middle level across the blocks, and the song's singing level: not a number if it has none to go by.
     /// </summary>
     static Levels Usual(List<Levels> blocks)
     {
-        static double Middle(IEnumerable<double> values)
+        static double At(IEnumerable<double> values, double fraction)
         {
             var sorted = values.Order().ToList();
-            return Math.Max(1e-6, sorted[sorted.Count / 2]);
+            return sorted[Math.Min(sorted.Count - 1, (int)(sorted.Count * fraction))];
         }
-        return new Levels(Middle(blocks.Select(b => b.Bass)), Middle(blocks.Select(b => b.Mids)), Middle(blocks.Select(b => b.Treble)), Middle(blocks.Select(b => b.Loudness)));
+        static double Middle(IEnumerable<double> values) => Math.Max(1e-6, At(values, 0.5));
+        var singing = double.IsNaN(blocks[0].Vocals) ? double.NaN : At(blocks.Select(b => b.Vocals), SINGING);
+        return new Levels(
+            Middle(blocks.Select(b => b.Bass)),
+            Middle(blocks.Select(b => b.Mids)),
+            Middle(blocks.Select(b => b.Treble)),
+            Middle(blocks.Select(b => b.Loudness)),
+            Vocals: singing >= MIN_SINGING ? singing : double.NaN
+        );
     }
 
     static Levels Relative(Levels block, Levels usual) =>
-        new(block.Bass / usual.Bass, block.Mids / usual.Mids, block.Treble / usual.Treble, block.Loudness / usual.Loudness, block.Rising);
+        new(block.Bass / usual.Bass, block.Mids / usual.Mids, block.Treble / usual.Treble, block.Loudness / usual.Loudness, block.Rising, block.Vocals / usual.Vocals);
 
     /// <summary>
-    /// How different two blocks' levels are: how many times louder or quieter each band and the whole is, in natural
-    /// log, added up. Near silence counts as a little sound, so it doesn't count as endlessly different.
+    /// How different two blocks' levels are: how many times louder or quieter each band, the whole and the vocals (if
+    /// known) are, in natural log, added up. Near silence counts as a little sound, so it doesn't count as endlessly
+    /// different.
     /// </summary>
     static double Distance(Levels a, Levels b)
     {
         static double Ratio(double x, double y) => Math.Abs(Math.Log((x + 0.05) / (y + 0.05)));
-        return Ratio(a.Bass, b.Bass) + Ratio(a.Mids, b.Mids) + Ratio(a.Treble, b.Treble) + Ratio(a.Loudness, b.Loudness);
+        var distance = Ratio(a.Bass, b.Bass) + Ratio(a.Mids, b.Mids) + Ratio(a.Treble, b.Treble) + Ratio(a.Loudness, b.Loudness);
+        return double.IsNaN(a.Vocals) || double.IsNaN(b.Vocals) ? distance : distance + Ratio(a.Vocals, b.Vocals);
     }
 
     static Levels Mean(List<Levels> blocks, int first, int count)
     {
-        double bass = 0, mids = 0, treble = 0, loudness = 0;
+        double bass = 0, mids = 0, treble = 0, loudness = 0, vocals = 0;
         for (var i = first; i < first + count; i++)
+        {
             (bass, mids, treble, loudness) = (bass + blocks[i].Bass, mids + blocks[i].Mids, treble + blocks[i].Treble, loudness + blocks[i].Loudness);
-        return new Levels(bass / count, mids / count, treble / count, loudness / count);
+            vocals += blocks[i].Vocals;
+        }
+        return new Levels(bass / count, mids / count, treble / count, loudness / count, Vocals: vocals / count);
     }
 
     /// <summary>
@@ -258,6 +304,10 @@ static class StructureDetector
             }
             return;
         }
+
+        // An instrumental: any stretch of the song between its intro and outro with no singing in it.
+        foreach (var stretch in stretches.Where(stretch => stretch.Kind is SectionKind.Verse or SectionKind.Chorus && stretch.Mean.Vocals < NO_VOCALS))
+            stretch.Kind = SectionKind.Instrumental;
 
         // A pre-chorus: a short stretch, unlike the verse it follows, leading into a chorus.
         for (var i = 1; i + 1 < stretches.Count; i++)

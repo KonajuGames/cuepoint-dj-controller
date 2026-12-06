@@ -63,6 +63,24 @@ public sealed class StructureEditorTests : IDisposable
     SectionKind[] Kinds() => _editor.Structure!.Sections.Select(section => section.Kind).ToArray();
 
     [Fact]
+    public void Sections_are_worked_out_again_once_the_song_s_stems_are_on_the_deck()
+    {
+        _database.SetStructure(_path, null);
+        var before = _editor.Structure;
+        Assert.NotNull(before);
+        Assert.Same(before, _editor.Structure);
+
+        var audio = _deck.SongAudio!;
+        var silent = new float[audio.Frames * audio.Channels];
+        Assert.True(_deck.AttachStems(_path, new Cuepoint.Audio.Stems.SongStems(silent, silent.ToArray(), silent.ToArray(), audio.Channels, audio.SampleRate)));
+
+        // Worked out again, with vocals to go by; none here, so as it was.
+        var after = _editor.Structure;
+        Assert.NotSame(before, after);
+        Assert.True(after!.SameAs(before));
+    }
+
+    [Fact]
     public void Sections_are_locked_until_unlocked()
     {
         var asked = false;

@@ -16,6 +16,11 @@ sealed partial class Deck
     public bool HasStems => _stems is not null;
 
     /// <summary>
+    /// The loaded song's stems, once they're on the deck; null until then.
+    /// </summary>
+    public SongStems? Stems => _stems?.Stems;
+
+    /// <summary>
     /// The loaded song's samples as decoded, to separate into stems; null once it has them, since the samples are
     /// then the stems' mix.
     /// </summary>

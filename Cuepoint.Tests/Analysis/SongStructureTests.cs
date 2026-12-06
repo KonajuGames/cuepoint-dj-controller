@@ -219,6 +219,123 @@ public sealed class SongStructureTests
         );
     }
 
+    /// <summary>
+    /// As <see cref="Detect"/>, with its vocals from its stems: each stretch's vocal level too.
+    /// </summary>
+    static SongStructure DetectWithVocals(double? introEnd, double? outroStart, params (int Bars, float Bass, float Mids, float Treble, float Vocals)[] stretches)
+    {
+        var duration = stretches.Sum(stretch => stretch.Bars) * BAR;
+        (int Bars, float Bass, float Mids, float Treble, float Vocals) At(double start, double end)
+        {
+            var at = (start + end) / 2;
+            var from = 0.0;
+            foreach (var stretch in stretches)
+            {
+                from += stretch.Bars * BAR;
+                if (at < from)
+                    return stretch;
+            }
+            return default;
+        }
+        return StructureDetector.Detect(
+            BeatGrid.Constant(120, 0, duration),
+            duration,
+            (start, end) => At(start, end) is var s ? (1, s.Bass, s.Mids, s.Treble) : default,
+            introEnd,
+            outroStart,
+            (start, end) => At(start, end).Vocals
+        );
+    }
+
+    [Fact]
+    public void A_song_with_stems_has_an_instrumental_where_no_one_sings()
+    {
+        // The solo sounds like a verse but for its singing, so it's only told apart by the vocals.
+        var structure = DetectWithVocals(
+            null,
+            null,
+            (16, 0.8f, 0.5f, 0.3f, 0.3f),
+            (16, 1f, 1f, 0.6f, 0.4f),
+            (16, 0.8f, 0.5f, 0.3f, 0.3f),
+            (16, 0.8f, 0.5f, 0.3f, 0.002f),
+            (16, 1f, 1f, 0.6f, 0.4f)
+        );
+
+        Assert.Equal([SectionKind.Verse, SectionKind.Chorus, SectionKind.Verse, SectionKind.Instrumental, SectionKind.Chorus], Kinds(structure));
+    }
+
+    [Fact]
+    public void A_loud_stretch_with_no_singing_is_an_instrumental_not_a_chorus()
+    {
+        var structure = DetectWithVocals(
+            null,
+            null,
+            (16, 0.8f, 0.5f, 0.3f, 0.3f),
+            (16, 1f, 1f, 0.6f, 0.4f),
+            (16, 0.8f, 0.5f, 0.3f, 0.3f),
+            (16, 1f, 1f, 0.6f, 0.4f),
+            (16, 1f, 1f, 0.6f, 0.002f),
+            (16, 1f, 1f, 0.6f, 0.4f)
+        );
+
+        Assert.Equal(
+            [SectionKind.Verse, SectionKind.Chorus, SectionKind.Verse, SectionKind.Chorus, SectionKind.Instrumental, SectionKind.Chorus],
+            Kinds(structure)
+        );
+    }
+
+    [Fact]
+    public void A_song_with_no_singing_in_its_stems_is_worked_out_as_without_them()
+    {
+        var structure = DetectWithVocals(
+            null,
+            null,
+            (16, 0.8f, 0.5f, 0.3f, 0.001f),
+            (16, 1f, 1f, 0.6f, 0.002f),
+            (16, 0.8f, 0.5f, 0.3f, 0.001f),
+            (16, 1f, 1f, 0.6f, 0.002f),
+            (8, 0.7f, 0.3f, 0.9f, 0.001f),
+            (16, 1f, 1f, 0.6f, 0.002f)
+        );
+
+        Assert.Equal(
+            [SectionKind.Verse, SectionKind.Chorus, SectionKind.Verse, SectionKind.Chorus, SectionKind.Bridge, SectionKind.Chorus],
+            Kinds(structure)
+        );
+    }
+
+    [Fact]
+    public void Dance_music_with_stems_has_no_instrumentals()
+    {
+        var structure = DetectWithVocals(
+            16 * BAR,
+            112 * BAR,
+            (16, 0.1f, 0.3f, 0.4f, 0),
+            (32, 1f, 0.8f, 0.6f, 0.3f),
+            (16, 0.05f, 0.5f, 0.3f, 0),
+            (8, 0.7f, 0.6f, 0.5f, 0),
+            (40, 1f, 0.8f, 0.6f, 0),
+            (16, 0.1f, 0.3f, 0.4f, 0)
+        );
+
+        Assert.DoesNotContain(SectionKind.Instrumental, Kinds(structure));
+        Assert.Contains(SectionKind.Breakdown, Kinds(structure));
+        Assert.Contains(SectionKind.Drop, Kinds(structure));
+    }
+
+    [Fact]
+    public void Vocal_levels_are_the_stems_vocals_root_mean_square()
+    {
+        // A second of silence, then a second at half, in stereo at 1000 frames a second.
+        var vocals = Enumerable.Range(0, 4000).Select(i => i < 2000 ? 0f : 0.5f).ToArray();
+        var levels = new Cuepoint.Audio.Stems.VocalLevels(new Cuepoint.Audio.Stems.SongStems(vocals, new float[4000], new float[4000], 2, 1000));
+
+        Assert.Equal(0, levels.Between(0, 1), 3);
+        Assert.Equal(0.5, levels.Between(1, 2), 3);
+        Assert.Equal(Math.Sqrt(0.125), levels.Between(0.5, 1.5), 3);
+        Assert.Equal(0, levels.Between(5, 6));
+    }
+
     [Fact]
     public void A_short_song_is_one_section()
     {
