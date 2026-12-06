@@ -221,8 +221,8 @@ sealed class AutoMixPanel : Panel
             : over > 0
                 ? $"The list would finish at {mix.FinishesAt:HH:mm}, {Math.Ceiling(over / 60):0} min after {ends:HH:mm}: each song's mixed out sooner, and songs at the end left out if need be"
                 : $"The list finishes at {mix.FinishesAt:HH:mm}, {Math.Floor((ends - mix.FinishesAt).TotalMinutes):0} min before {ends:HH:mm}. Click to change the end";
-        _play.Icon = mix.IsRunning && !mix.IsPaused ? _pauseIcon : _playIcon;
-        _status.Text = mix.IsPaused ? "Paused" : mix.Status;
+        _play.Icon = mix.IsRunning ? _pauseIcon : _playIcon;
+        _status.Text = mix.Status;
 
         // The song playing is kept in view, as it changes.
         if (mix.CurrentIndex != _shownIndex)

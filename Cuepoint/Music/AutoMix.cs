@@ -211,7 +211,6 @@ sealed class AutoMix
     readonly Dictionary<IMixDeck, bool> _keyLocks = [];
     readonly Dictionary<IMixDeck, string> _loading = [];
     readonly Queue<string> _failed = [];
-    readonly HashSet<IMixDeck> _resume = [];
 
     float _crossfaderLeft;
     Phase _phase;
@@ -259,7 +258,6 @@ sealed class AutoMix
     public int CurrentIndex { get; private set; } = -1;
 
     public bool IsRunning => _phase != Phase.Stopped;
-    public bool IsPaused { get; private set; }
 
     /// <summary>
     /// What's happening, to show: the transition under way or coming up, or why it stopped.
@@ -509,7 +507,8 @@ sealed class AutoMix
 
     /// <summary>
     /// Starts from the first song still to come (the top, unless it's been stopped partway): the mixer set straight
-    /// and that song on the first deck. Returns why it can't, if it can't, leaving everything as it was.
+    /// and that song on the first deck. If it was stopped with its song still playing, carries on from that instead,
+    /// leaving it to play as it is. Returns why it can't, if it can't, leaving everything as it was.
     /// </summary>
     public string? Start()
     {
@@ -517,8 +516,14 @@ sealed class AutoMix
             return null;
         if (Songs.Count == 0)
             return "There are no songs to mix";
-        if (_decks.FirstOrDefault(deck => deck.IsAudible) is { } playing)
-            return $"Deck {playing.Name} is playing. Stop it or turn it down first";
+        var audible = _decks.Where(deck => deck.IsAudible).ToList();
+        if (audible is [var still] && still.IsPlaying && CurrentIndex >= 0 && CurrentIndex < Songs.Count && IsLoaded(still, Songs[CurrentIndex]))
+        {
+            CarryOn(still);
+            return null;
+        }
+        if (audible.Count > 0)
+            return $"Deck {audible[0].Name} is playing. Stop it or turn it down first";
 
         var first = CurrentIndex >= 0 && CurrentIndex + 1 < Songs.Count ? CurrentIndex + 1 : 0;
         foreach (var deck in _decks)
@@ -532,7 +537,7 @@ sealed class AutoMix
         }
         (_current, _other) = (_decks[0], _decks[1]);
         _setCrossfader(_current.CrossfaderEnd);
-        (CurrentIndex, _next, _nextToTry, _nextAsked, _plan, _incomingPlaying, _resynced, _currentEnded, _played, _glideLeft, IsPaused) = (first, -1, first + 1, false, null, false, false, false, 0, 0, false);
+        (CurrentIndex, _next, _nextToTry, _nextAsked, _plan, _incomingPlaying, _resynced, _currentEnded, _played, _glideLeft) = (first, -1, first + 1, false, null, false, false, false, 0, 0);
         _failed.Clear();
         _loading.Clear();
         Status = "Loading the first song";
@@ -543,33 +548,26 @@ sealed class AutoMix
     }
 
     /// <summary>
-    /// Pauses both decks and the transition with them, or carries on.
+    /// Takes up mixing again from the song still playing on <paramref name="deck"/>, where it was stopped: that deck
+    /// left as it's playing, the other made ready for the next song.
     /// </summary>
-    public void TogglePause()
+    void CarryOn(IMixDeck deck)
     {
-        if (!IsRunning)
-            return;
-        if (!IsPaused)
-        {
-            _resume.Clear();
-            foreach (var deck in _decks.Where(deck => deck.IsPlaying))
-            {
-                _resume.Add(deck);
-                deck.Pause();
-            }
-            IsPaused = true;
-        }
-        else
-        {
-            foreach (var deck in _resume)
-                deck.Play();
-            // Started again a moment apart, so the beats are lined up again.
-            if (_incomingPlaying && _plan is { BeatMatched: true } plan)
-                _other.Sync(plan.BeatShift);
-            IsPaused = false;
-            _sinceStart = 0;
-        }
+        (_current, _other) = (deck, _decks.First(other => other != deck));
+        _keyLocks[_current] = _current.KeyLocked;
+        _other.Pause();
+        _keyLocks[_other] = _other.KeyLocked;
+        _other.KeyLocked = true;
+        _other.Volume = 1;
+        _other.Tempo = 0;
+        FlatEq(_other);
+        (_next, _nextToTry, _nextAsked, _plan, _incomingPlaying, _resynced, _currentEnded, _played, _glideLeft, _sinceStart) = (-1, CurrentIndex + 1, false, null, false, false, false, 0, 0, 0);
+        _failed.Clear();
+        _loading.Clear();
+        Status = "";
+        _phase = Phase.Playing;
         LeaveAsIs();
+        Log?.Invoke($"Auto-Mix: carrying on from {Songs[CurrentIndex].Title}");
     }
 
     /// <summary>
@@ -582,7 +580,6 @@ sealed class AutoMix
         if (_phase == Phase.Playing && _plan is not null)
             UnreadyNext();
         _phase = Phase.Stopped;
-        IsPaused = false;
         foreach (var deck in _decks)
         {
             deck.StopFollowing();
@@ -625,12 +622,9 @@ sealed class AutoMix
             Stop("You took over");
             return;
         }
-        if (!IsPaused)
-        {
-            HandleFailures();
-            if (IsRunning)
-                Step(elapsed);
-        }
+        HandleFailures();
+        if (IsRunning)
+            Step(elapsed);
         if (IsRunning)
             LeaveAsIs();
     }

@@ -686,24 +686,38 @@ public sealed class AutoMixTests
     }
 
     [Fact]
-    public void Pausing_stops_both_decks_and_carries_on_where_it_was()
+    public void Pausing_stops_the_mixing_with_the_song_playing_on_and_play_carries_on_from_it()
     {
-        var rig = new Rig(2).Started();
+        var rig = new Rig(3).Started();
         rig.Run(5);
-        var at = rig.A.Seconds;
 
-        rig.Mix.TogglePause();
+        rig.Mix.Stop("Paused");
+        rig.A.IsAudible = true;
         rig.Run(10);
 
-        Assert.False(rig.A.IsPlaying);
-        Assert.Equal(at, rig.A.Seconds);
-        Assert.True(rig.Mix.IsRunning);
+        Assert.True(rig.A.IsPlaying);
+        Assert.False(rig.Mix.IsRunning);
 
-        rig.Mix.TogglePause();
+        Assert.Null(rig.Mix.Start());
         rig.Run(1);
 
-        Assert.True(rig.A.IsPlaying);
         Assert.True(rig.Mix.IsRunning);
+        Assert.True(rig.A.IsPlaying);
+        Assert.Equal(0, rig.Mix.CurrentIndex);
+        Assert.Equal(rig.Mix.Songs[1], rig.Loads[^1].Song);
+        Assert.Equal(rig.B, rig.Loads[^1].Deck);
+    }
+
+    [Fact]
+    public void Play_won_t_carry_on_over_a_song_it_didn_t_leave_playing()
+    {
+        var rig = new Rig(3).Started();
+        rig.Run(5);
+        rig.Mix.Stop("Paused");
+        rig.A.IsAudible = rig.B.IsAudible = true;
+
+        Assert.Contains("Deck", rig.Mix.Start());
+        Assert.False(rig.Mix.IsRunning);
     }
 
     public static TheoryData<string> Interference =>

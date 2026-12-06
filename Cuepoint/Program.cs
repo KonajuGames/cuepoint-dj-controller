@@ -2550,8 +2550,9 @@ static int Run(ScreenshotTool.Request? capture)
     screen.AutoMix.Mix = autoMix;
     screen.AutoMix.PlayPressed += () =>
     {
+        // Pausing stops the mixing, not the music: the song playing plays on, and play carries on from it.
         if (autoMix.IsRunning)
-            autoMix.TogglePause();
+            autoMix.Stop("Paused");
         else if (autoMix.Start() is { } why)
             screen.Log($"Auto-Mix: {why}");
     };
