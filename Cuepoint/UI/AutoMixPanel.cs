@@ -205,7 +205,11 @@ sealed class AutoMixPanel : Panel
         {
             // An edit keeps the place; another list starts at its top.
             _listed = mix.Songs;
+            // The rows are made again, so what was selected is selected again among them.
+            var selected = List.SelectedItems.Select(row => row.Song).ToHashSet(ReferenceEqualityComparer.Instance);
             List.Items = mix.Songs.Select((song, i) => new AutoMixRow(i, song)).ToList();
+            if (selected.Count > 0)
+                List.SelectItems(List.Items.Where(row => selected.Contains(row.Song)));
             if (mix.Name != _listedName)
                 _scroll.ScrollTo(float2.Zero);
             _listedName = mix.Name;
@@ -224,10 +228,12 @@ sealed class AutoMixPanel : Panel
         _play.Icon = mix.IsRunning ? _pauseIcon : _playIcon;
         _status.Text = mix.Status;
 
-        // The song playing is kept in view, as it changes.
+        // The song playing is kept in view and selected, as it changes.
         if (mix.CurrentIndex != _shownIndex)
         {
             _shownIndex = mix.CurrentIndex;
+            if (_shownIndex >= 0 && mix.IsRunning)
+                List.SelectedIndex = _shownIndex;
             if (_shownIndex >= 0)
                 _scroll.ScrollTo(new float2(0, MathF.Max(0, (_shownIndex - 2) * List.RowHeight)));
         }
