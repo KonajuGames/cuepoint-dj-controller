@@ -1020,11 +1020,13 @@ sealed partial class Deck : IDisposable
     /// </summary>
     static CoverPicture? ReadCover(string path)
     {
-        if (!OperatingSystem.IsWindows())
-            return null;
         try
         {
-            return CoverArt.Read(path, COVER_PIXELS);
+            if (OperatingSystem.IsWindows())
+                return CoverArt.Read(path, COVER_PIXELS);
+            if (OperatingSystem.IsMacOS())
+                return MacCoverArt.Read(path, COVER_PIXELS);
+            return null;
         }
         catch (Exception e) when (e is System.Runtime.InteropServices.ExternalException or InvalidCastException)
         {

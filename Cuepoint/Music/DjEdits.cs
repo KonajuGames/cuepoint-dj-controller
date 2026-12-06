@@ -165,7 +165,7 @@ sealed class DjEdits(StemSeparator separator)
         if (edit is not null)
         {
             // The original's cover, as it is, so the edit looks like the song it's of.
-            var cover = OperatingSystem.IsWindows() ? CoverArt.ReadImage(job.Song.Path) : null;
+            var cover = OperatingSystem.IsWindows() ? CoverArt.ReadImage(job.Song.Path) : EmbeddedCover.Read(job.Song.Path);
             FlacFile.Write(job.EditPath, edit.Audio, new SongTags(job.Title, job.Artist, job.Album, null, job.Genre), job.Replace, cover);
         }
         // The samples are big, and done with, so they don't wait on the result being taken in.

@@ -12,7 +12,7 @@ It's written in C# on .NET 10. It draws its own interface with Vulkan through [B
 
 - **Two decks:** play, cue (with a preview while held), sync and key lock on each.
 - **Sync lock:** **SYNC** (C or `,`, or a controller's SYNC) locks a deck to the other: it takes the other's tempo and follows it as it changes, and while both play it keeps to the other's beat too, leaning on its speed rather than jumping, as Auto-Mix does. A deck that starts playing while locked comes in on the beat. SYNC is lit while it's locked, and faintly while the tempos only happen to match. One deck follows at a time, so locking one unlocks the other, which leads. Press SYNC again to let go, or move the locked deck's own tempo, which lets go too.
-- **Cover pictures:** a song's cover, as tagged in an MP3 or M4A (and a FLAC, where Windows reads FLAC tags), shows small beside its title and artist, so which song is on which deck reads at a glance. A song without one leaves a plain square there. Windows decodes the pictures, so this is on Windows only.
+- **Cover pictures:** a song's cover, as tagged in an MP3 or M4A (and a FLAC, where Windows reads FLAC tags; on a Mac, a FLAC and an AIFF too), shows small beside its title and artist, so which song is on which deck reads at a glance. A song without one leaves a plain square there. Only a cover kept in the song's own file shows: Apple Music keeps most of its artwork in its own library instead.
 - **Tempo fader:** ±8%, ±16% or ±50%.
 - **Key shift:** a deck's **-** and **+** (beside its key) move the key down or up a semitone, as far as an octave, without changing the tempo, to bring a song into a key that mixes with the other deck. The key shown moves with it. Right-click either to put the key back. A new song starts in its own key.
 - **Key match:** a deck's **=** (between **-** and **+**) shifts its key as little as it takes to mix with the other deck's: to the same key, or its relative major or minor, the same number on the Camelot wheel. Key lock goes on with it, so the tempo fader doesn't pull the key away again. **=** is lit while the two decks' keys match.
@@ -278,7 +278,7 @@ What's different on a Mac:
 Not on a Mac yet:
 
 - WMA songs can't be played, as a Mac has no decoder for them, so they aren't listed.
-- Editing songs' details, and their cover art, are Windows-only.
+- Editing songs' details is Windows-only.
 - Stems are separated on the processor, which takes several times as long as on Windows' graphics card.
 
 To try it on a Mac, check that the window opens and draws, the sound cards are listed, songs in `~/Music` are found and analysed, both decks play and sync, a controller is found, the Open and Save dialogs open, and a deleted song goes to the Trash. `Cuepoint.app/Contents/MacOS/Cuepoint --self-test` checks the rest, and anything that went wrong is in `errors.log`.
