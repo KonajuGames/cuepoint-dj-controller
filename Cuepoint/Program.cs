@@ -102,21 +102,31 @@ static int Run(ScreenshotTool.Request? capture)
     // decks and mixer to fit side by side.
     using var window = Glfw.CreateWindow(new GlfwWindow.CreateInfo { Title = "Cuepoint", Size = capture is null ? new int2(1440, 860) : ScreenshotTool.Size });
 
-    // How big everything's drawn: as chosen, or as Windows has it for the screen; the screenshot's always as designed.
-    var windowsScale = Glfw.PrimaryMonitor.ContentScale.X;
+    // How big everything's drawn: as chosen, or as the system has it for the screen; the screenshot's always as
+    // designed. On a Mac the window's in points, which a Retina screen draws with two pixels each (see WindowSizing).
+    var mac = OperatingSystem.IsMacOS();
+    var contentScale = Glfw.PrimaryMonitor.ContentScale.X;
+    var windowsScale = WindowSizing.SystemScale(contentScale, mac);
     // "--scale 1.5" on the command line tries another for one run, leaving the setting as it is.
     var arguments = Environment.GetCommandLineArgs();
     var scaleAt = Array.IndexOf(arguments, "--scale");
     float? tried = scaleAt >= 0 && scaleAt + 1 < arguments.Length && float.TryParse(arguments[scaleAt + 1], System.Globalization.CultureInfo.InvariantCulture, out var given) ? given : null;
     // Never so big that the screen hasn't room for the decks and mixer side by side, which would draw them over each
-    // other: on a 1920 by 1080 screen, 150% at most.
-    var screenPixels = Glfw.PrimaryMonitor.VideoMode;
-    var smallestWindow = new float2(1280, 720);
-    var largestScale = ScreenScale.Largest(screenPixels.Width, screenPixels.Height, smallestWindow);
-    var screenScale = capture is null ? ScreenScale.Use(tried ?? AppSettings.Load(Path.Combine(AppFolder.Path, "settings.json")).ScreenScale, windowsScale, largestScale) : 1;
+    // other: on a 1920 by 1080 screen, 150% at most. GLFW gives a screen's size in the window's units, points on a Mac.
+    var screenMode = Glfw.PrimaryMonitor.VideoMode;
+    var sizing = WindowSizing.For(
+        capture is null ? tried ?? AppSettings.Load(Path.Combine(AppFolder.Path, "settings.json")).ScreenScale : 1,
+        contentScale,
+        new int2(screenMode.Width, screenMode.Height),
+        mac
+    );
+    var largestScale = sizing.Largest;
+    // The size chosen, as the options show it, and the window's pixels to each of the UI's units, for drawing.
+    var chosenScale = sizing.Chosen;
+    var screenScale = sizing.Pixels;
     // Never so small that the decks and mixer can't fit side by side, nor bigger than the screen.
     window.SetSizeLimits(
-        new int2((int)Math.Min(smallestWindow.X * screenScale, screenPixels.Width), (int)Math.Min(smallestWindow.Y * screenScale, screenPixels.Height)),
+        sizing.MinimumWindow,
         new int2(-1, -1)
     );
 
@@ -1298,14 +1308,14 @@ static int Run(ScreenshotTool.Request? capture)
         screen.Log($"Tempos shown from {TempoRange.Name(TempoRange.Min)}");
     };
     // A new screen size, taken on the next time the app starts, as the look is.
-    (screen.Options.WindowsScale, screen.Options.RunningScale, screen.Options.LargestScale) = (windowsScale, screenScale, largestScale);
+    (screen.Options.WindowsScale, screen.Options.RunningScale, screen.Options.LargestScale) = (windowsScale, chosenScale, largestScale);
     screen.Options.ChosenScreenSize = settings.ScreenScale;
     screen.Options.ScreenSizeChosen += scale =>
     {
         settings.ScreenScale = scale;
         SaveSettings();
         var drawn = screen.Options.Drawn(scale);
-        screen.Log(drawn == screenScale
+        screen.Log(drawn == chosenScale
             ? $"The screen will stay at {ScreenScale.Name(drawn, windowsScale)}"
             : $"Restart Cuepoint to draw the screen at {ScreenScale.Name(drawn, windowsScale)}");
     };

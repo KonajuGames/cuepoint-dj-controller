@@ -139,7 +139,7 @@ sealed class OptionsDialog : Panel
     }
 
     /// <summary>
-    /// Windows' own scale for the screen, to say what "As Windows has it" is.
+    /// The system's own scale for the screen, to say what "As Windows has it" (or "As the Mac has it") is.
     /// </summary>
     public float WindowsScale { get; set; } = 1;
 
