@@ -5,6 +5,12 @@
 #
 #     tools/package-mac.sh
 #
+# To sign it with a certificate instead, name it in CUEPOINT_SIGN_IDENTITY, as `security find-identity -p codesigning`
+# lists it. Signed with the same certificate each time, macOS remembers what the app's been let into (the Music folder,
+# the microphone) from one build to the next; signed ad hoc, each build is a new app to it and asks again.
+#
+#     CUEPOINT_SIGN_IDENTITY="Cuepoint Developer" tools/package-mac.sh
+#
 # Run it on a Mac with the .NET 10 SDK, and MoltenVK and the Vulkan loader from Homebrew:
 #
 #     brew install molten-vk vulkan-loader
@@ -92,9 +98,11 @@ PLIST
 # everything beside the executable as code, and .NET keeps all its files there (its .dll and .json files, and the
 # shaders), so each one is signed, and the libraries in Frameworks, then the app around them. The executable itself is
 # left to the app's signing: signing it alone signs the whole app, before the rest are.
+# With a certificate, the app's designated requirement is its identifier and that certificate, which stay the same.
+identity="${CUEPOINT_SIGN_IDENTITY:--}"
 find "$app/Contents/MacOS" "$app/Contents/Frameworks" -type f ! -path "$app/Contents/MacOS/Cuepoint" -print0 |
-    xargs -0 codesign --force --sign - --timestamp=none
-codesign --force --sign - --timestamp=none "$app"
+    xargs -0 codesign --force --sign "$identity" --timestamp=none
+codesign --force --sign "$identity" --timestamp=none "$app"
 codesign --verify --deep --strict "$app"
 
 cp "$root/README.md" "$root/LICENSE" "$folder/"

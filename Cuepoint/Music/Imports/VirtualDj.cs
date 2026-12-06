@@ -40,14 +40,38 @@ static class VirtualDj
 
     /// <summary>
     /// The folders VirtualDJ keeps its home in on this computer: in Documents, as it always has, and in the local
-    /// application data folder (on a Mac, Application Support), where newer versions put it.
+    /// application data folder (on a Mac, Application Support), where newer versions put it. Documents is left out
+    /// without <paramref name="documents"/>.
     /// </summary>
-    public static IEnumerable<string> HomeFolders()
+    public static IEnumerable<string> HomeFolders(bool documents = true)
     {
-        yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VirtualDJ");
+        if (documents)
+            yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VirtualDJ");
         yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VirtualDJ");
         if (OperatingSystem.IsMacOS())
             yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support", "VirtualDJ");
+    }
+
+    /// <summary>
+    /// Whether VirtualDJ is installed in the Mac's Applications folder, either the shared one or the user's own; true
+    /// elsewhere, where looking in its folders asks nobody.
+    /// </summary>
+    public static bool IsInstalled()
+    {
+        if (!OperatingSystem.IsMacOS())
+            return true;
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        return new[] { "/Applications", Path.Combine(home, "Applications") }.Any(folder =>
+        {
+            try
+            {
+                return Directory.Exists(folder) && Directory.EnumerateDirectories(folder, "VirtualDJ*.app").Any();
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                return false;
+            }
+        });
     }
 
     /// <summary>

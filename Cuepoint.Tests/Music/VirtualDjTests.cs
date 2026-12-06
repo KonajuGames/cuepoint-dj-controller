@@ -27,6 +27,16 @@ public class VirtualDjTests : IDisposable
         $"""<?xml version="1.0" encoding="UTF-8"?><VirtualFolder noDuplicates="yes">{string.Concat(paths.Select(path => $"<song path=\"{path}\" size=\"1\"/>"))}</VirtualFolder>""";
 
     [Fact]
+    public void Documents_can_be_left_out_of_where_VirtualDJ_is_looked_for()
+    {
+        var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+
+        Assert.Contains(VirtualDj.HomeFolders(), home => home.StartsWith(documents, StringComparison.Ordinal));
+        Assert.DoesNotContain(VirtualDj.HomeFolders(documents: false), home => home.StartsWith(documents, StringComparison.Ordinal));
+        Assert.NotEmpty(VirtualDj.HomeFolders(documents: false));
+    }
+
+    [Fact]
     public void A_virtual_folder_lists_its_songs_in_order()
     {
         var path = Write(Folder(Song("Music", "b.mp3"), Song("Music", "a.mp3")), "Warm up.vdjfolder");

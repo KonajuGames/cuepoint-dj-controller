@@ -43,19 +43,22 @@ sealed class ImportedLibraries
     /// Rekordbox's own, and <paramref name="libraryFolder"/>), as well as those <paramref name="chosen"/> to import,
     /// for Serato's crates in the Music folder and at the root of each of <paramref name="driveRoots"/>, and for
     /// VirtualDJ's folders in <paramref name="virtualDjHomes"/> (where VirtualDJ keeps its home, if not given) and at
-    /// the root of each drive.
+    /// the root of each drive. Without <paramref name="personalFolders"/>, Documents, the Desktop and Downloads are
+    /// left alone, as a Mac asks the user before an app looks in each: only Documents' VirtualDJ folder is looked in,
+    /// and only if VirtualDJ is installed.
     /// </summary>
-    public static ImportedLibraries Find(string libraryFolder, IEnumerable<string> driveRoots, IEnumerable<string>? chosen = null, IEnumerable<string>? virtualDjHomes = null)
+    public static ImportedLibraries Find(string libraryFolder, IEnumerable<string> driveRoots, IEnumerable<string>? chosen = null, IEnumerable<string>? virtualDjHomes = null, bool personalFolders = true)
     {
         driveRoots = driveRoots.ToList();
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var music = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
+        string[] personal = personalFolders
+            ? [Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Path.Combine(home, "Downloads")]
+            : [];
         string[] places =
         [
-            Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            .. personal,
             music,
-            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-            Path.Combine(home, "Downloads"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Pioneer", "rekordbox"),
             libraryFolder,
         ];
@@ -78,7 +81,7 @@ sealed class ImportedLibraries
             .Select(found => (found.Drive, (IReadOnlyList<SeratoCrate>)found.Crates))
             .ToList();
 
-        var virtualDj = Imports.VirtualDj.Find(virtualDjHomes ?? Imports.VirtualDj.HomeFolders(), systemRoot, driveRoots);
+        var virtualDj = Imports.VirtualDj.Find(virtualDjHomes ?? Imports.VirtualDj.HomeFolders(personalFolders || Imports.VirtualDj.IsInstalled()), systemRoot, driveRoots);
 
         return new ImportedLibraries { Rekordbox = rekordbox, Serato = serato, VirtualDj = virtualDj };
     }

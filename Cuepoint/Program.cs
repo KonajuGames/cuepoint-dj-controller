@@ -531,7 +531,9 @@ static int Run(ScreenshotTool.Request? capture)
     library.Background.Start(
         () =>
         {
-            var found = ImportedLibraries.Find(importRoot, VirtualFolders.ReadyDrives().Select(drive => drive.Root), importChosen);
+            // Not on a Mac, which would ask to let the app into Documents, the Desktop and Downloads each time it's
+            // rebuilt, just to look for an export there; one there comes in by being chosen to import.
+            var found = ImportedLibraries.Find(importRoot, VirtualFolders.ReadyDrives().Select(drive => drive.Root), importChosen, personalFolders: !OperatingSystem.IsMacOS());
             var collections = found.Rekordbox.Concat(found.VirtualDj.Select(home => home.Cues).OfType<RekordboxCollection>());
             return (Found: found, Files: collections.ToDictionary(collection => collection, FilesThere));
         },
