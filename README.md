@@ -1,6 +1,6 @@
 # Cuepoint
 
-Cuepoint is a two-deck DJ app for Windows (and, newly and not yet tried, Apple Silicon Macs: see [On a Mac](#on-a-mac)), built for mixing from a library of music files with a keyboard, a mouse or a DJ controller. It analyses every song's tempo, beat grid, key and loudness, keeps the decks in sync, and works with Pioneer's DDJ-SB3, DDJ-SB, DDJ-FLX4 and DDJ-400 out of the box, including the SB3's FX FADE and PAD SCRATCH effects.
+Cuepoint is a two-deck DJ app for Windows and Apple Silicon Macs (see [On a Mac](#on-a-mac)), built for mixing from a library of music files with a keyboard, a mouse or a DJ controller. It analyses every song's tempo, beat grid, key and loudness, keeps the decks in sync, and works with Pioneer's DDJ-SB3, DDJ-SB, DDJ-FLX4 and DDJ-400 out of the box, including the SB3's FX FADE and PAD SCRATCH effects.
 
 ![Cuepoint with a song on each deck: the scrolling waveforms across the top, the decks either side of the mixer, and the folder list and song list below](docs/screenshot.png)
 
@@ -207,7 +207,7 @@ Each deck has its own side of the keyboard.
 
 You'll need:
 
-- Windows 10 or later
+- Windows 10 or later, or an Apple Silicon Mac (see [On a Mac](#on-a-mac))
 - the .NET 10 SDK
 - a graphics card with Vulkan support
 - [cue-framework](https://github.com/KonajuGames/cue-framework) checked out beside this repository (as
@@ -262,7 +262,7 @@ The version is `<Version>` in [Cuepoint.csproj](Cuepoint/Cuepoint.csproj); raise
 
 ## On a Mac
 
-Cuepoint builds for Apple Silicon Macs (M1 and later) on macOS 12 or later. The Mac build is new and hasn't yet been tried on a Mac, so expect rough edges.
+Cuepoint builds for Apple Silicon Macs (M1 and later) on macOS 12 or later. It's been tried on an M1, though it's seen less use than the Windows build, so anything that goes wrong is worth reporting, with what's in `errors.log`.
 
 For each version tag, [the Mac release workflow](.github/workflows/release-mac.yml) builds it on GitHub's Mac runners, runs the tests, checks the app starts, and puts `Cuepoint-<version>-macos-arm64.zip` on the release beside the Windows one. To build it on a Mac yourself, with the .NET 10 SDK and Homebrew:
 
@@ -271,7 +271,9 @@ brew install molten-vk vulkan-loader
 tools/package-mac.sh
 ```
 
-`Cuepoint.app` carries the .NET runtime and MoltenVK, which runs Vulkan on the Mac's Metal, so nothing else needs installing. It's signed ad hoc rather than with a developer certificate, so the first time, macOS won't open it from a double-click: right-click it, choose **Open**, and **Open** again (or run `xattr -dr com.apple.quarantine Cuepoint.app`). Signed ad hoc, each build is a new app to macOS, so it asks again to let it into the Music folder and the microphone. To stop that on your own Mac, make a code-signing certificate once (in Keychain Access, **Certificate Assistant > Create a Certificate…**, with **Certificate Type** set to **Code Signing**) and name it when packaging: `CUEPOINT_SIGN_IDENTITY="Cuepoint Developer" tools/package-mac.sh`.
+`Cuepoint.app` carries the .NET runtime and MoltenVK, which runs Vulkan on the Mac's Metal, so nothing else needs installing. It's signed ad hoc rather than with a developer certificate, so the first time, macOS won't open it from a double-click: right-click it, choose **Open**, and **Open** again (or run `xattr -dr com.apple.quarantine Cuepoint.app`). Signed ad hoc, each build is a new app to macOS, so it asks again to let it into the Music folder, the media library and the microphone. To stop that on your own Mac, make a code-signing certificate once (in Keychain Access, **Certificate Assistant > Create a Certificate…**, with **Certificate Type** set to **Code Signing**) and name it when packaging: `CUEPOINT_SIGN_IDENTITY="Cuepoint Developer" tools/package-mac.sh`.
+
+To run it from its build folder instead, as a debug build is, with `dotnet run --project Cuepoint`, Homebrew's `molten-vk` and `vulkan-loader` are needed too: the build copies Homebrew's Vulkan loader beside the executable, and Cuepoint hands it to GLFW, so an older one left in `/usr/local/lib` by a Vulkan SDK isn't picked up instead. A debug build turns Vulkan's validation layer on only if it's written for Vulkan 1.3 or later; an older one (as an old SDK leaves) crashes on Cuepoint's pipelines, so it's left off, and Cuepoint says why.
 
 What's different on a Mac:
 
@@ -284,6 +286,7 @@ What's different on a Mac:
 - MIDI controllers and MIDI clock go through CoreMIDI. A controller's known by its model whatever each system calls its port (Windows' "2- DDJ-400" or "MIDIIN2 (DDJ-400)", a Mac's "Pioneer DDJ-400 DDJ-400" or "DDJ-400 MIDI 1"), so its built-in mapping is found on either, and a mapping learned on Windows and brought over with **Back up...** and **Restore...** works on a Mac, and the other way round.
 - Songs in AAC and ALAC (.m4a and .aac) are decoded by the Mac's own Core Audio, as Windows decodes them with Media Foundation; MP3, FLAC, WAV, AIFF and OGG play as on Windows.
 - Stems are separated on the graphics card through Core ML. The first time, the model is compiled for it, which takes most of a minute, and the result (about 670 MB) is kept beside the model, so later it starts in seconds.
+- **Apple Music:** a song in Apple Music's library without a cover in its own file shows the cover Apple Music keeps for it, and the playlists made in Apple Music show under **Apple Music** in the folder list, in their folders, smart playlists too. Both come through Apple's iTunesLibrary framework, and macOS asks once, as Cuepoint starts, whether it may use the media library; said no, there are no covers or playlists from it until it's allowed in **System Settings › Privacy & Security › Media & Apple Music**.
 - Songs' titles, artists, albums, genres and lengths are read from their tags by Core Audio, as Windows reads them, for every kind of file it opens (MP3, M4A and FLAC among them); WAV and AIFF tags are read by Cuepoint itself, as on Windows.
 
 Not on a Mac yet:
