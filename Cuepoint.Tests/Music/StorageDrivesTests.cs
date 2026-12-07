@@ -62,4 +62,60 @@ public class StorageDrivesTests
     {
         Assert.Equal(root, StorageDrives.MacRootOf(path, "Macintosh HD"));
     }
+
+    static readonly string LinuxMounts =
+        """
+        /dev/nvme0n1p2 / ext4 rw,relatime 0 0
+        proc /proc proc rw,nosuid 0 0
+        /dev/nvme0n1p1 /boot/efi vfat rw 0 0
+        /dev/nvme0n1p3 /home ext4 rw 0 0
+        tmpfs /run/user/1000 tmpfs rw 0 0
+        /dev/sdb1 /media/dj/DJ\040STICK vfat rw,nosuid 0 0
+        /dev/sdc1 /run/media/dj/Archive exfat rw 0 0
+        //nas/music /media/dj/nas cifs rw 0 0
+        /dev/sdd1 /mnt/music ext4 rw 0 0
+        none /mnt/wsl tmpfs rw 0 0
+        drvfs /mnt/wslg/distro 9p rw 0 0
+        F:\134 /mnt/f 9p rw 0 0
+        """;
+
+    [Fact]
+    public void Linux_s_drives_are_the_computer_then_what_s_in_media_and_mnt_by_where_they_are()
+    {
+        var drives = StorageDrives.LinuxDrives(Cue.Framework.Window.LinuxShell.ParseMounts(LinuxMounts));
+
+        Assert.Equal(
+            [
+                new("/", "Computer", false),
+                new("/media/dj/DJ STICK/", "DJ STICK", true),
+                new("/media/dj/nas/", "nas", false),
+                new("/mnt/f/", "F:", false),
+                new("/mnt/music/", "music", false),
+                new("/run/media/dj/Archive/", "Archive", true),
+            ],
+            drives
+        );
+    }
+
+    [Theory]
+    [InlineData("/home/dj/Music/Song.mp3", "/")]
+    [InlineData("/media/dj/DJ STICK/Music/Song.mp3", "/media/dj/DJ STICK/")]
+    [InlineData("/media/dj/DJ STICK", "/media/dj/DJ STICK/")]
+    [InlineData("/media/dj/DJ STICKER/Song.mp3", "/")]
+    [InlineData("/run/media/dj/Archive/a/b.flac", "/run/media/dj/Archive/")]
+    [InlineData("/mnt/wsl/Song.mp3", "/")]
+    public void A_Linux_file_s_drive_is_the_one_it_s_mounted_in(string path, string root)
+    {
+        var drives = StorageDrives.LinuxDrives(Cue.Framework.Window.LinuxShell.ParseMounts(LinuxMounts));
+
+        Assert.Equal(root, StorageDrives.LinuxRootOf(path, drives));
+    }
+
+    [LinuxFact]
+    public void Linux_lists_the_computer_first_and_its_root_is_the_system_s()
+    {
+        Assert.Equal(("/", "Computer"), StorageDrives.ListedDrives()![0]);
+        Assert.Equal("/", StorageDrives.RootOf("/tmp/song.mp3"));
+        Assert.Equal(StorageDrives.SystemRoot, StorageDrives.RootOf(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)));
+    }
 }

@@ -32,6 +32,9 @@ static partial class RemovableDrives
             // On a Mac, every drive but the startup disk is in /Volumes, and can be ejected; a network share isn't one.
             if (OperatingSystem.IsMacOS())
                 return root.StartsWith("/Volumes/", StringComparison.OrdinalIgnoreCase) && new DriveInfo(root).DriveType != DriveType.Network;
+            // On Linux, what's plugged in is mounted in /media or /run/media.
+            if (OperatingSystem.IsLinux())
+                return StorageDrives.IsLinuxRemovable(root);
             var type = new DriveInfo(root).DriveType;
             return type == DriveType.Removable || (type == DriveType.Fixed && OperatingSystem.IsWindows() && IsOnRemovableBus(root));
         }

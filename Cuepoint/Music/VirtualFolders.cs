@@ -103,10 +103,11 @@ sealed partial class VirtualFolders
     public static IReadOnlyList<StorageDrive> ReadyDrives(Func<string, bool>? readOnly = null)
     {
         var drives = new List<StorageDrive>();
-        // A Mac's are the startup disk and what's in /Volumes; it lists many more mounts, of the system's own.
-        if (StorageDrives.MacDrives() is { } mac)
+        // A Mac's are the startup disk and what's in /Volumes, and Linux's / and what's in /media and /mnt; each lists
+        // many more mounts, of the system's own.
+        if (StorageDrives.ListedDrives() is { } listed)
         {
-            foreach (var (root, label) in mac)
+            foreach (var (root, label) in listed)
                 drives.Add(new StorageDrive(root, label, readOnly?.Invoke(root) != true));
             return drives;
         }

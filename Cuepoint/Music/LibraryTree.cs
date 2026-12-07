@@ -690,10 +690,11 @@ static class LibraryTree
 
     static IEnumerable<LibraryNode> Drives(MusicLibrary library, Func<string, bool> isRecursive)
     {
-        // A Mac's are the startup disk and what's in /Volumes, by name; it lists many more mounts, of the system's own.
-        if (StorageDrives.MacDrives() is { } mac)
+        // A Mac's are the startup disk and what's in /Volumes, and Linux's / and what's in /media and /mnt, by name; each
+        // lists many more mounts, of the system's own.
+        if (StorageDrives.ListedDrives() is { } listed)
         {
-            foreach (var (root, label) in mac)
+            foreach (var (root, label) in listed)
                 yield return Folder(library, isRecursive, root, label, LibraryNodeKind.Drive);
             yield break;
         }
