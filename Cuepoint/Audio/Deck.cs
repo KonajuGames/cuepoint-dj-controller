@@ -993,8 +993,8 @@ sealed partial class Deck : IDisposable
         var pcm = decoded.Pinned();
 
         // Media Foundation and Core Audio decode but bring no tags, and SDL_mixer can't read .m4a tags, so ask Windows
-        // or the Mac.
-        if (string.IsNullOrEmpty(title) && (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()))
+        // or the Mac, or on Linux read them from the file.
+        if (string.IsNullOrEmpty(title) && (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() || OperatingSystem.IsLinux()))
         {
             var tags = WavFile.ReadAnyTags(path);
             (title, artist) = (tags.Title, tags.Artist);
@@ -1026,6 +1026,8 @@ sealed partial class Deck : IDisposable
                 return CoverArt.Read(path, COVER_PIXELS);
             if (OperatingSystem.IsMacOS())
                 return MacCoverArt.Read(path, COVER_PIXELS);
+            if (OperatingSystem.IsLinux())
+                return LinuxCoverArt.Read(path, COVER_PIXELS);
             return null;
         }
         catch (Exception e) when (e is System.Runtime.InteropServices.ExternalException or InvalidCastException)

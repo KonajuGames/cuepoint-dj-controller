@@ -280,8 +280,8 @@ sealed partial class MusicLibrary : IDisposable
         }
     }
 
-    // Windows and the Mac read songs' tags, each its own way (see WavFile.ReadAnyTags).
-    static bool ReadsTags => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS();
+    // Windows, the Mac and Linux read songs' tags, each its own way (see WavFile.ReadAnyTags).
+    static bool ReadsTags => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() || OperatingSystem.IsLinux();
 
     Task StartReadingTags(CancellationToken stop) => Task.Run(() => ReadTags(stop));
 

@@ -67,6 +67,17 @@
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.24.4" />
   </ItemGroup>
 
+  <PropertyGroup>
+    <!-- Built for Linux: for a Linux platform, or for none on a Linux computer. -->
+    <ForLinux Condition="'$(RuntimeIdentifier)' != '' and $(RuntimeIdentifier.StartsWith('linux'))">true</ForLinux>
+    <ForLinux Condition="'$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">true</ForLinux>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(ForLinux)' == 'true'">
+    <!-- stb_image, for songs' cover pictures, which Windows and the Mac decode themselves (LinuxCoverArt). -->
+    <PackageReference Include="Ahwoo.BRUTAL.Stb.Native" Version="2026.10.3" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- Images, by file name; Assets\draw_assets.py draws them. -->
     <EmbeddedResource Include="Assets\*.png" LogicalName="%(Filename)%(Extension)" />

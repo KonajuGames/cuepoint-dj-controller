@@ -5,16 +5,16 @@ namespace Cuepoint.Audio;
 
 /// <summary>
 /// Writes a song's title, artist, album and genre into its own tags, straight into the file, for where there's no
-/// Windows property system to do it (a Mac): an MP3's ID3v2 tag, an M4A's iTunes items, and a FLAC's Vorbis comment.
+/// Windows property system to do it (a Mac, Linux): an MP3's ID3v2 tag, an M4A's iTunes items, and a FLAC's Vorbis comment.
 /// Everything else in the file is kept as it was: its other tags, its cover, and its audio, byte for byte. The new
 /// file is written beside the old and then put in its place, so a song is never left half written.
 /// </summary>
 static class FileTags
 {
     /// <summary>
-    /// Whether songs' details can be edited here: by Windows on Windows, and by this on a Mac.
+    /// Whether songs' details can be edited here: by Windows on Windows, and by this on a Mac and on Linux.
     /// </summary>
-    public static bool CanEditDetails => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS();
+    public static bool CanEditDetails => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() || OperatingSystem.IsLinux();
 
     /// <summary>
     /// Writes a song's details as <see cref="Write"/> does: by Windows on Windows, which can write more kinds of file,
