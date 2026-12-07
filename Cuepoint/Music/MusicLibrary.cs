@@ -78,10 +78,10 @@ sealed partial class MusicLibrary : IDisposable
 {
     /// <summary>
     /// What a deck can decode: SDL_mixer's formats, AIFF, and what the system's own codecs add: AAC and ALAC (.m4a,
-    /// .aac) on Windows and a Mac alike, and WMA on Windows only, as a Mac has no decoder for it.
+    /// .aac) everywhere, and WMA on Windows and Linux (through FFmpeg), as a Mac has no decoder for it.
     /// </summary>
     public static readonly IReadOnlySet<string> Extensions = new HashSet<string>(
-        [".mp3", ".m4a", ".aac", ".wav", ".aif", ".aiff", ".aifc", ".flac", ".ogg", .. OperatingSystem.IsWindows() ? [".wma"] : Array.Empty<string>()],
+        [".mp3", ".m4a", ".aac", ".wav", ".aif", ".aiff", ".aifc", ".flac", ".ogg", .. OperatingSystem.IsWindows() || OperatingSystem.IsLinux() ? [".wma"] : Array.Empty<string>()],
         StringComparer.OrdinalIgnoreCase
     );
 

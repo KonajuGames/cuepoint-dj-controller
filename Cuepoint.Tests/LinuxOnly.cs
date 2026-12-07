@@ -11,3 +11,15 @@ public sealed class LinuxFactAttribute : FactAttribute
             Skip = "Needs Linux";
     }
 }
+
+/// <summary>
+/// A theory about what only the Linux build has, skipped elsewhere.
+/// </summary>
+public sealed class LinuxTheoryAttribute : TheoryAttribute
+{
+    public LinuxTheoryAttribute()
+    {
+        if (!OperatingSystem.IsLinux())
+            Skip = "Needs Linux";
+    }
+}

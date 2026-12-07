@@ -5,7 +5,7 @@ namespace Cuepoint.Audio;
 /// <summary>
 /// Decodes any song a deck can play: <see cref="Aiff"/> for AIFF, SDL_mixer for MP3, WAV, FLAC and OGG, and the
 /// system's own codecs for what it can't (AAC and ALAC in .m4a, chiefly): Media Foundation on Windows, Core Audio on a
-/// Mac.
+/// Mac, FFmpeg's libraries on Linux.
 /// </summary>
 static class AudioDecoder
 {
@@ -50,6 +50,8 @@ static class AudioDecoder
                     MediaFoundationDecoder.Stream(path, sink);
                 else if (OperatingSystem.IsMacOS())
                     CoreAudioDecoder.Stream(path, sink);
+                else if (OperatingSystem.IsLinux())
+                    FfmpegDecoder.Stream(path, sink);
                 return (null, null);
             }
             catch (Exception systemError) when (systemError is not OperationCanceledException)
@@ -64,11 +66,12 @@ static class AudioDecoder
 
     /// <summary>
     /// The system's own decoder, for what SDL_mixer can't decode, by name: Media Foundation on Windows, Core Audio on
-    /// a Mac; null elsewhere.
+    /// a Mac, FFmpeg on Linux; null elsewhere.
     /// </summary>
     static string? SystemDecoder =>
         OperatingSystem.IsWindows() ? "Media Foundation"
         : OperatingSystem.IsMacOS() ? "Core Audio"
+        : OperatingSystem.IsLinux() ? "FFmpeg"
         : null;
 
     sealed class StartWatch(IPcmSink inner) : IPcmSink
