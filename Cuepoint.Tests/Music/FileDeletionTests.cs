@@ -31,11 +31,11 @@ public class FileDeletionTests : IDisposable
     }
 
     [Fact]
-    public void A_Mac_s_own_drive_has_a_Trash_and_elsewhere_nothing_is_recycled()
+    public void A_Mac_s_or_Linux_s_own_drive_has_a_Trash_and_elsewhere_nothing_is_recycled()
     {
         var path = _folder.File("Music", "a.mp3");
 
-        if (OperatingSystem.IsMacOS())
+        if (OperatingSystem.IsMacOS() || OperatingSystem.IsLinux())
             Assert.True(FileDeletion.WouldRecycle(path));
         else if (!OperatingSystem.IsWindows())
             Assert.False(FileDeletion.WouldRecycle(path));

@@ -19,7 +19,7 @@ interface ISecretStore
 /// <summary>
 /// A password kept so it isn't in the settings file to read in plain text. On Windows it's there encrypted by Windows
 /// for the user signed in (DPAPI), so it's no use copied to another account or computer; on a Mac it's in the user's
-/// Keychain, and the settings say only that it is.
+/// Keychain, and on Linux their keyring, and the settings say only that it is.
 /// </summary>
 static partial class SavedSecret
 {
@@ -29,6 +29,14 @@ static partial class SavedSecret
     internal const string IN_KEYCHAIN = "keychain";
 
     /// <summary>
+    /// Where a password's kept away from Windows: the Mac's Keychain, or Linux's keyring; null elsewhere.
+    /// </summary>
+    static ISecretStore? SystemStore =>
+        OperatingSystem.IsMacOS() ? new MacKeychain()
+        : OperatingSystem.IsLinux() ? new LinuxKeyring()
+        : null;
+
+    /// <summary>
     /// <paramref name="secret"/> encrypted, as text for the settings; empty for none. Null if it couldn't be kept.
     /// </summary>
     public static string? Protect(string secret)
@@ -36,7 +44,7 @@ static partial class SavedSecret
         if (secret.Length == 0)
             return "";
         if (!OperatingSystem.IsWindows())
-            return Protect(secret, OperatingSystem.IsMacOS() ? new MacKeychain() : null);
+            return Protect(secret, SystemStore);
         return Crypt(Encoding.UTF8.GetBytes(secret), protect: true) is { } sealedBytes ? Convert.ToBase64String(sealedBytes) : null;
     }
 
@@ -56,7 +64,7 @@ static partial class SavedSecret
         if (string.IsNullOrEmpty(saved))
             return "";
         if (!OperatingSystem.IsWindows())
-            return Unprotect(saved, OperatingSystem.IsMacOS() ? new MacKeychain() : null);
+            return Unprotect(saved, SystemStore);
         try
         {
             return Crypt(Convert.FromBase64String(saved), protect: false) is { } plain ? Encoding.UTF8.GetString(plain) : "";

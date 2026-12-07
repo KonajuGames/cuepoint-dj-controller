@@ -291,7 +291,7 @@ static int Run(ScreenshotTool.Request? capture)
         Path.Combine(AppFolder.Path, "VirtualFolders"),
         () => VirtualFolders.ReadyDrives(WindowsShell.IsReadOnlyVolume)
     );
-    if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS())
+    if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() || OperatingSystem.IsLinux())
         virtualFolders.RemoveFile = WindowsShell.MoveToRecycleBin;
 
     // Other DJ software's playlists and hot cues: Rekordbox collections exported as XML, Serato's crates, and

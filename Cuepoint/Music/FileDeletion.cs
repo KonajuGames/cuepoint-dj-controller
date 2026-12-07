@@ -5,14 +5,16 @@ using Microsoft.Win32;
 namespace Cuepoint.Music;
 
 /// <summary>
-/// Deleting a file: to the Recycle Bin where its drive has one, and for good where it hasn't, or away from Windows.
+/// Deleting a file: to the Recycle Bin (the Trash on a Mac or Linux) where its drive has one, and for good where it
+/// hasn't.
 /// </summary>
 static partial class FileDeletion
 {
     /// <summary>
-    /// What deleted files go to, by its name where the app runs: the Trash on a Mac, the Recycle Bin on Windows.
+    /// What deleted files go to, by its name where the app runs: the Trash on a Mac or Linux, the Recycle Bin on
+    /// Windows.
     /// </summary>
-    public static string BinName { get; } = OperatingSystem.IsMacOS() ? "Trash" : "Recycle Bin";
+    public static string BinName { get; } = OperatingSystem.IsWindows() ? "Recycle Bin" : "Trash";
 
     /// <summary>
     /// Whether deleting <paramref name="path"/> sends it to the Recycle Bin, so it can be got back: on Windows, on a
@@ -33,6 +35,9 @@ static partial class FileDeletion
                 return false;
             }
         }
+        // Linux has a Trash for the home drive, and makes one on any other it can write to, but not a network share.
+        if (OperatingSystem.IsLinux())
+            return LinuxShell.CanTrash(path);
         if (!OperatingSystem.IsWindows())
             return false;
         try
