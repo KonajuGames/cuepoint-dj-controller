@@ -42,9 +42,10 @@ readonly record struct BandLevels(float Peak, float Bass, float Mids, float Treb
 
 /// <summary>
 /// What's known about a song on a deck, for planning a transition: its analysis if it has one, how long it is, its cue
-/// point, and how loud any stretch of it is.
+/// point, how loud any stretch of it is, and where its sections start, in seconds, if they're known (see
+/// <see cref="SongStructure"/>), for its phrases to be counted from.
 /// </summary>
-sealed record MixSong(TrackAnalysis? Analysis, double Duration, double CuePoint, Func<double, double, BandLevels> Levels);
+sealed record MixSong(TrackAnalysis? Analysis, double Duration, double CuePoint, Func<double, double, BandLevels> Levels, IReadOnlyList<double>? Sections = null);
 
 /// <summary>
 /// A transition, all its times in seconds through the song going out, as its own position says, so a pause can't
@@ -52,9 +53,11 @@ sealed record MixSong(TrackAnalysis? Analysis, double Duration, double CuePoint,
 /// into it, which for matched beats is a bar before it's heard, to line up. <paramref name="BeatShift"/> is how far
 /// from the old song's beat the new song's grid should be held, as a fraction of a beat, so that what's heard lands
 /// together even where a grid's a little out, or on the off-beat. <paramref name="Stems"/> is whether it's mixed by
-/// stems too, as both songs have them (see <see cref="TransitionPlanner.SwapsStems"/>).
+/// stems too, as both songs have them (see <see cref="TransitionPlanner.SwapsStems"/>). For matched beats,
+/// <paramref name="IncomingStart"/> is where the new song should be, on a downbeat, as the old one reaches
+/// <paramref name="StartAt"/>, so its bars can be kept in step with the old song's, not just its beats.
 /// </summary>
-sealed record MixPlan(TransitionKind Kind, int Bars, double StartAt, double EndAt, double IncomingAt, double IncomingFrom, bool BeatMatched, double BeatShift = 0, bool Stems = false)
+sealed record MixPlan(TransitionKind Kind, int Bars, double StartAt, double EndAt, double IncomingAt, double IncomingFrom, bool BeatMatched, double BeatShift = 0, bool Stems = false, double IncomingStart = 0)
 {
     /// <summary>
     /// What to call it, to show.
@@ -94,7 +97,9 @@ readonly record struct MixMoves(
 /// Chooses how and when one song should give way to the next, from their beat grids, keys and how their energy changes
 /// over time. There's no knowing a song's genre from these, so it goes by what they can say: how close their tempos are
 /// where they'd meet, whether their keys mix, and whether the ends that would overlap are sparse. Beats are matched
-/// whenever both songs are analysed and their tempos are in reach, drifting tempos included.
+/// whenever both songs are analysed and their tempos are in reach, drifting tempos included, and with them bars and
+/// phrases: the new song's downbeats fall on the old one's, and a phrase of it starts where one of the old one's does,
+/// so the two change together.
 /// </summary>
 static class TransitionPlanner
 {
@@ -127,7 +132,7 @@ static class TransitionPlanner
 
         var (outGrid, inGrid) = (outAnalysis.Grid, inAnalysis.Grid);
         var ratio = Deck.MasterBeatsPerBeat(inGrid.MainBpm, outGrid.MainBpm);
-        var inBeat = IncomingBeat(incoming, inGrid, preroll: true);
+        var inBeat = IncomingBeat(incoming, inGrid);
         var outroBars = OutroBars(outgoing, outGrid, end);
         var introBars = IntroBars(incoming, inGrid, inBeat);
         (TransitionKind Kind, int Bars)[] choices =
@@ -138,16 +143,27 @@ static class TransitionPlanner
             : [(TransitionKind.BassSwap, 8), (TransitionKind.BassSwap, 4), (TransitionKind.Crossfade, 2)];
 
         var bar = BarSeconds(outGrid);
-        var preroll = BeatGrid.BEATS_PER_BAR * ratio * 60 / outGrid.MainBpm;
-        var (inStart, inFrom) = (inGrid.TimeOfBeat(inBeat), inGrid.TimeOfBeat(inBeat - BeatGrid.BEATS_PER_BAR));
+        // It starts a bar early to line up, or from its very start if it hasn't a bar before the downbeat it comes in
+        // on: never a bar in, which would put its phrases a bar out from the old song's.
+        var (inStart, inFrom) = (inGrid.TimeOfBeat(inBeat), Math.Max(0, inGrid.TimeOfBeat(inBeat - BeatGrid.BEATS_PER_BAR)));
+        var preroll = (inBeat - inGrid.BeatNumberAt(inFrom)) * ratio * 60 / outGrid.MainBpm;
+
+        // Coming in partway through a phrase, at a cue or after a pickup, it starts that many bars ahead of a phrase of
+        // the old song, so the next of its own lands on it; and runs that much longer, to end on a phrase as well.
+        var inPhrase = PhraseStarts(incoming, inGrid).FirstOrDefault(beat => beat >= inBeat - 1e-6, inBeat);
+        var leadBars = (int)Math.Round((inPhrase - inBeat) * ratio / BeatGrid.BEATS_PER_BAR);
+        var outPhrases = PhraseStarts(outgoing, outGrid);
         foreach (var (kind, bars) in choices)
         {
-            var seconds = bars * bar;
+            var seconds = (bars + leadBars) * bar;
             if (seconds > (incoming.Duration - inStart) / 2)
                 continue;
-            if (FindStart(outGrid, earliest + preroll, end - seconds, end - outroBars * bar) is not { } start || !InReach(outGrid, inGrid, start, inStart, seconds, ratio))
+            if (
+                FindStart(outGrid, outPhrases, earliest + preroll, end - seconds, end - outroBars * bar, leadBars) is not { } start
+                || !InReach(outGrid, inGrid, start, inStart, seconds, ratio)
+            )
                 continue;
-            return new MixPlan(kind, bars, start, start + seconds, start - preroll, inFrom, true, BeatShift(outgoing, incoming, outGrid, inGrid, start, inStart, seconds, ratio));
+            return new MixPlan(kind, bars + leadBars, start, start + seconds, start - preroll, inFrom, true, BeatShift(outgoing, incoming, outGrid, inGrid, start, inStart, seconds, ratio), IncomingStart: inStart);
         }
         return EchoOut(outgoing, incoming, outGrid, inGrid, end, earliest) ?? Crossfade(incoming, end, earliest);
     }
@@ -249,24 +265,25 @@ static class TransitionPlanner
     {
         var bar = BarSeconds(outGrid);
         var seconds = ECHO_BARS * bar;
-        return FindStart(outGrid, earliest, end - seconds, end) is { } start
-            ? new MixPlan(TransitionKind.EchoOut, ECHO_BARS, start, start + seconds, start + bar, inGrid.TimeOfBeat(IncomingBeat(incoming, inGrid, preroll: false)), false)
+        return FindStart(outGrid, PhraseStarts(outgoing, outGrid), earliest, end - seconds, end) is { } start
+            ? new MixPlan(TransitionKind.EchoOut, ECHO_BARS, start, start + seconds, start + bar, inGrid.TimeOfBeat(IncomingBeat(incoming, inGrid)), false)
             : null;
     }
 
     /// <summary>
-    /// Where to start between <paramref name="soonest"/> and <paramref name="latest"/>: the first phrase once the
-    /// outro's begun, or failing that the last phrase there's time for, or failing that the last bar.
+    /// Where to start between <paramref name="soonest"/> and <paramref name="latest"/>: <paramref name="leadBars"/>
+    /// ahead of the first of <paramref name="phrases"/> (beats) once the outro's begun, or failing that of the last
+    /// phrase there's time for, or failing that the last bar.
     /// </summary>
-    static double? FindStart(BeatGrid grid, double soonest, double latest, double outroStart)
+    static double? FindStart(BeatGrid grid, IReadOnlyList<double> phrases, double soonest, double latest, double outroStart, int leadBars = 0)
     {
         if (latest < soonest)
             return null;
         var first = FirstDownbeat(grid);
         double? lastPhrase = null;
-        for (var beat = first; ; beat += BEATS_PER_PHRASE)
+        foreach (var beat in phrases)
         {
-            var time = grid.TimeOfBeat(beat);
+            var time = grid.TimeOfBeat(beat - leadBars * BeatGrid.BEATS_PER_BAR);
             if (time > latest)
                 break;
             if (time < soonest)
@@ -283,6 +300,36 @@ static class TransitionPlanner
     }
 
     static double BarSeconds(BeatGrid grid) => BeatGrid.BEATS_PER_BAR * 60 / grid.MainBpm;
+
+    /// <summary>
+    /// The downbeats that start the song's phrases, as beat numbers, in order: every <see cref="PHRASE_BARS"/> bars,
+    /// counted from the start of each of its sections where they're known, as a section needn't be a whole number of
+    /// phrases long (and back from the first one, over any pickup before it), or from its first downbeat where they
+    /// aren't.
+    /// </summary>
+    static List<double> PhraseStarts(MixSong song, BeatGrid grid)
+    {
+        var first = FirstDownbeat(grid);
+        var last = grid.BeatNumberAt(song.Duration);
+        var anchors = (song.Sections ?? [])
+            .Select(start => first + Math.Round((grid.BeatNumberAt(start) - first) / BeatGrid.BEATS_PER_BAR) * BeatGrid.BEATS_PER_BAR)
+            .Where(beat => beat > first && beat < last)
+            .Distinct()
+            .Order()
+            .ToList();
+        if (anchors.Count == 0)
+            anchors.Add(first);
+        var starts = new List<double>();
+        for (var beat = anchors[0] - BEATS_PER_PHRASE; beat >= first; beat -= BEATS_PER_PHRASE)
+            starts.Insert(0, beat);
+        for (var i = 0; i < anchors.Count; i++)
+        {
+            var until = i + 1 < anchors.Count ? anchors[i + 1] : last;
+            for (var beat = anchors[i]; beat < until; beat += BEATS_PER_PHRASE)
+                starts.Add(beat);
+        }
+        return starts;
+    }
 
     /// <summary>
     /// Where a song's intro ends and its outro starts, in seconds: the bars at either end with sparse bass, as a
@@ -368,16 +415,12 @@ static class TransitionPlanner
     }
 
     /// <summary>
-    /// The downbeat a song comes in on: the one nearest its cue point, or its first, and with
-    /// <paramref name="preroll"/>, one with a bar of the song before it to line up in.
+    /// The downbeat a song comes in on: the one nearest its cue point, or its first.
     /// </summary>
-    static double IncomingBeat(MixSong song, BeatGrid grid, bool preroll)
+    static double IncomingBeat(MixSong song, BeatGrid grid)
     {
         var first = FirstDownbeat(grid);
-        var beat = song.CuePoint > 0.01 ? first + Math.Max(0, Math.Round((grid.BeatNumberAt(song.CuePoint) - first) / BeatGrid.BEATS_PER_BAR)) * BeatGrid.BEATS_PER_BAR : first;
-        while (preroll && grid.TimeOfBeat(beat - BeatGrid.BEATS_PER_BAR) < 0)
-            beat += BeatGrid.BEATS_PER_BAR;
-        return beat;
+        return song.CuePoint > 0.01 ? first + Math.Max(0, Math.Round((grid.BeatNumberAt(song.CuePoint) - first) / BeatGrid.BEATS_PER_BAR)) * BeatGrid.BEATS_PER_BAR : first;
     }
 
     /// <summary>

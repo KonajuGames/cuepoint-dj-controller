@@ -24,6 +24,12 @@ interface IMixDeck
     TimeSpan Duration { get; }
     TrackAnalysis? Analysis { get; }
     TimeSpan CuePoint { get; }
+
+    /// <summary>
+    /// Where the sections of the song on it start, in seconds, if they're known: for its phrases to be counted from.
+    /// </summary>
+    IReadOnlyList<double>? SectionStarts { get; }
+
     double Tempo { get; set; }
     float Volume { get; set; }
     bool KeyLocked { get; set; }
@@ -91,11 +97,13 @@ sealed class MixDeck : IMixDeck
     (DeckEffect Kind, bool On, float Level, double Beats)? _keptEffect;
 
     readonly StemPads? _stemPads;
+    readonly StructureEditor? _structure;
 
-    public MixDeck(Deck deck, float crossfaderEnd, StemPads? stemPads = null)
+    public MixDeck(Deck deck, float crossfaderEnd, StemPads? stemPads = null, StructureEditor? structure = null)
     {
         Deck = deck;
         _stemPads = stemPads;
+        _structure = structure;
         CrossfaderEnd = crossfaderEnd;
         deck.LoadFailed += (_, path, _) => LoadFailed?.Invoke(path);
     }
@@ -110,6 +118,7 @@ sealed class MixDeck : IMixDeck
     public TimeSpan Duration => Deck.Duration;
     public TrackAnalysis? Analysis => Deck.Analysis;
     public TimeSpan CuePoint => Deck.CuePoint;
+    public IReadOnlyList<double>? SectionStarts => _structure?.Structure?.Sections.Select(section => section.Start).ToList();
 
     public double Tempo
     {
@@ -749,6 +758,7 @@ sealed class AutoMix
         Status = $"Next: {plan.Description} in {Clock(Math.Max(0, plan.StartAt - position))}";
 
         StartIncomingIfDue(plan, position);
+        KeepOnBar(plan, position);
 
         // Once more just before it's heard, as the deck going out may have been gliding when it started.
         if (_incomingPlaying && plan.BeatMatched && !_resynced && position >= plan.StartAt - 60 / (_current.Analysis?.Grid.MainBpm ?? 120))
@@ -781,6 +791,29 @@ sealed class AutoMix
         _sinceStart = 0;
         if (plan.BeatMatched)
             _other.Sync(plan.BeatShift);
+    }
+
+    /// <summary>
+    /// Puts the new song back on the right beat of its bar, while it's still not heard, if it's slipped a whole beat or
+    /// more from where the plan has it (as starting it a frame late, or a hitch, can do): holding it on the old song's
+    /// beat only keeps it to the nearest beat, and its bars and phrases are to fall on the old song's.
+    /// </summary>
+    void KeepOnBar(MixPlan plan, double position)
+    {
+        if (!_incomingPlaying || !plan.BeatMatched || position >= plan.StartAt || _current.Analysis?.Grid is not { } outGrid || _other.Analysis?.Grid is not { } inGrid)
+            return;
+        // Counted in the shorter of the two songs' beats, as the beat's held, and from where it's held, a little off
+        // the old song's beat as the plan may have it.
+        var ratio = Deck.MasterBeatsPerBeat(inGrid.MainBpm, outGrid.MainBpm);
+        var units = Math.Max(ratio, 1);
+        var expected = inGrid.BeatNumberAt(plan.IncomingStart) + (outGrid.BeatNumberAt(position) - outGrid.BeatNumberAt(plan.StartAt)) / ratio;
+        var actual = inGrid.BeatNumberAt(_other.Position.TotalSeconds);
+        var off = Math.Round((actual - expected) * units - plan.BeatShift);
+        if (off == 0)
+            return;
+        _other.Seek(TimeSpan.FromSeconds(inGrid.TimeOfBeat(actual - off / units)));
+        _other.Sync(plan.BeatShift);
+        _sinceStart = 0;
     }
 
     /// <summary>
@@ -826,7 +859,7 @@ sealed class AutoMix
         Log?.Invoke($"Auto-Mix: mixing into {Songs[_next].Title} by stems");
     }
 
-    static MixSong Describe(IMixDeck deck) => new(deck.Analysis, deck.Duration.TotalSeconds, deck.CuePoint.TotalSeconds, deck.LevelsBetween);
+    static MixSong Describe(IMixDeck deck) => new(deck.Analysis, deck.Duration.TotalSeconds, deck.CuePoint.TotalSeconds, deck.LevelsBetween, deck.SectionStarts);
 
     void StepMixing()
     {

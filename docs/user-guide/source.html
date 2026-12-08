@@ -628,6 +628,7 @@
 </div>
 <ul>
   <li>Beats are matched whenever both songs are analysed and their tempos are within 8%. The songs are lined up by what's actually heard, so a beat grid that's slightly out doesn't throw it.</li>
+  <li data-ix="Auto-Mix!bars and phrases; Phrase!in Auto-Mix">With the beats, it matches the bars and phrases: the new song's downbeats land on the old song's, and a phrase of it starts where one of the old song's does, so the two change together. Phrases are counted from the songs' sections where they're known, so a section that isn't a whole number of phrases long doesn't throw it, and a song with a pickup or a cue partway into a phrase comes in that many bars early.</li>
   <li>It picks a transition to suit the songs: a long blend, a bass swap, a filter sweep when keys clash, an echo-out when tempos are too far apart, and so on. It mixes on a phrase as the song's energy falls away.</li>
   <li data-ix="Auto-Mix!by stems; Stems!in Auto-Mix">Where both songs have been separated into stems, it mixes by them too: the song going out loses its vocals before the middle of the transition and the new song's only come in after it, so two singers are never heard at once, and the bass lines change places in the middle. The status line says <b>by stems</b>. Auto-Mix separates each song as it's loaded, once you've downloaded the stem model (turn a deck's <b>STEMS</b> pads on to get it); a song not separated in time is mixed by EQ as usual.</li>
 </ul>

@@ -102,7 +102,7 @@
 <li class="toc-section"><a class="entry" href="#looks"><span class="num">10.15</span><span class="title">Looks, text and screen size</span><span class="dots"></span><span class="pg">30</span></a></li>
 <li class="toc-chapter"><a class="entry" href="#automix"><span class="num">11</span><span class="title">Auto-Mix and Up next</span><span class="dots"></span><span class="pg">32</span></a></li>
 <li class="toc-section"><a class="entry" href="#automix-start"><span class="num">11.1</span><span class="title">Starting Auto-Mix</span><span class="dots"></span><span class="pg">32</span></a></li>
-<li class="toc-section"><a class="entry" href="#automix-control"><span class="num">11.2</span><span class="title">Taking over and pausing</span><span class="dots"></span><span class="pg">32</span></a></li>
+<li class="toc-section"><a class="entry" href="#automix-control"><span class="num">11.2</span><span class="title">Taking over and pausing</span><span class="dots"></span><span class="pg">33</span></a></li>
 <li class="toc-section"><a class="entry" href="#automix-list"><span class="num">11.3</span><span class="title">Changing the list</span><span class="dots"></span><span class="pg">33</span></a></li>
 <li class="toc-section"><a class="entry" href="#set-end"><span class="num">11.4</span><span class="title">Ending on time</span><span class="dots"></span><span class="pg">33</span></a></li>
 <li class="toc-section"><a class="entry" href="#check-set"><span class="num">11.5</span><span class="title">Checking a list before a set</span><span class="dots"></span><span class="pg">33</span></a></li>
@@ -749,8 +749,9 @@
 </div>
 <ul>
   <li>Beats are matched whenever both songs are analysed and their tempos are within 8%. The songs are lined up by what's actually heard, so a beat grid that's slightly out doesn't throw it.</li>
+  <li data-ix="Auto-Mix!bars and phrases; Phrase!in Auto-Mix" id="ix-32">With the beats, it matches the bars and phrases: the new song's downbeats land on the old song's, and a phrase of it starts where one of the old song's does, so the two change together. Phrases are counted from the songs' sections where they're known, so a section that isn't a whole number of phrases long doesn't throw it, and a song with a pickup or a cue partway into a phrase comes in that many bars early.</li>
   <li>It picks a transition to suit the songs: a long blend, a bass swap, a filter sweep when keys clash, an echo-out when tempos are too far apart, and so on. It mixes on a phrase as the song's energy falls away.</li>
-  <li data-ix="Auto-Mix!by stems; Stems!in Auto-Mix" id="ix-32">Where both songs have been separated into stems, it mixes by them too: the song going out loses its vocals before the middle of the transition and the new song's only come in after it, so two singers are never heard at once, and the bass lines change places in the middle. The status line says <b>by stems</b>. Auto-Mix separates each song as it's loaded, once you've downloaded the stem model (turn a deck's <b>STEMS</b> pads on to get it); a song not separated in time is mixed by EQ as usual.</li>
+  <li data-ix="Auto-Mix!by stems; Stems!in Auto-Mix" id="ix-33">Where both songs have been separated into stems, it mixes by them too: the song going out loses its vocals before the middle of the transition and the new song's only come in after it, so two singers are never heard at once, and the bass lines change places in the middle. The status line says <b>by stems</b>. Auto-Mix separates each song as it's loaded, once you've downloaded the stem model (turn a deck's <b>STEMS</b> pads on to get it); a song not separated in time is mixed by EQ as usual.</li>
 </ul>
 
 <h2 id="automix-control" data-ix="Auto-Mix!taking over">Taking over and pausing</h2>
@@ -776,7 +777,7 @@
 <section class="chapter" id="dj-edits">
 <h1>DJ edits</h1>
 
-<p data-ix="DJ edits" id="ix-33">A DJ edit is a new version of a song with 16 bars of its own drums before it starts and after it ends, so you can mix in and out over beats alone. Halfway through each, something changes: the bass comes in, or drops out, for example.</p>
+<p data-ix="DJ edits" id="ix-34">A DJ edit is a new version of a song with 16 bars of its own drums before it starts and after it ends, so you can mix in and out over beats alone. Halfway through each, something changes: the bass comes in, or drops out, for example.</p>
 
 <h2 id="making-edit" data-ix="DJ edits!making">Making a DJ edit</h2>
 <ol>
@@ -824,7 +825,7 @@
   <li>If the connection drops, Cuepoint reconnects by itself, waiting a little longer between each try. A wrong password stops it and says so.</li>
   <li>Icecast 2.4 or later is best. Shoutcast doesn't accept Opus.</li>
 </ul>
-<aside class="platform" data-ix="Streaming password" id="ix-34">
+<aside class="platform" data-ix="Streaming password" id="ix-35">
   <p class="platform-title">Windows, Mac and Linux</p>
   <p>The stream's password is kept encrypted: on Windows, for your Windows account; on a Mac, in the Keychain; on Linux, in the desktop's keyring (GNOME Keyring or KWallet). Without a keyring, it isn't saved.</p>
 </aside>
@@ -839,10 +840,10 @@
 <table class="grid">
   <thead><tr><th>Controller</th><th>Status</th></tr></thead>
   <tbody>
-    <tr><td data-ix="DDJ-SB3" id="ix-35">Pioneer DDJ-SB3</td><td>Mapped out of the box, including slip, loop rolls, beat jumps, FX FADE and PAD SCRATCH</td></tr>
-    <tr><td data-ix="DDJ-SB" id="ix-36">Pioneer DDJ-SB</td><td>Mapped out of the box (not yet tried on the hardware)</td></tr>
-    <tr><td data-ix="DDJ-FLX4" id="ix-37">Pioneer DDJ-FLX4</td><td>Mapped out of the box (not yet tried on the hardware)</td></tr>
-    <tr><td data-ix="DDJ-400" id="ix-38">Pioneer DDJ-400</td><td>Mapped out of the box (not yet tried on the hardware)</td></tr>
+    <tr><td data-ix="DDJ-SB3" id="ix-36">Pioneer DDJ-SB3</td><td>Mapped out of the box, including slip, loop rolls, beat jumps, FX FADE and PAD SCRATCH</td></tr>
+    <tr><td data-ix="DDJ-SB" id="ix-37">Pioneer DDJ-SB</td><td>Mapped out of the box (not yet tried on the hardware)</td></tr>
+    <tr><td data-ix="DDJ-FLX4" id="ix-38">Pioneer DDJ-FLX4</td><td>Mapped out of the box (not yet tried on the hardware)</td></tr>
+    <tr><td data-ix="DDJ-400" id="ix-39">Pioneer DDJ-400</td><td>Mapped out of the box (not yet tried on the hardware)</td></tr>
     <tr><td>Any other MIDI controller</td><td>Map it yourself with MIDI learn</td></tr>
   </tbody>
 </table>
@@ -854,7 +855,7 @@
   <li><b>Clear</b> unbinds a control, and <b>Reset to built-in</b> goes back to a controller's built-in mapping.</li>
 </ol>
 <p>Changes are saved for that controller as you make them. On a mapped controller, what you learn sits on top of the built-in mapping.</p>
-<p data-ix="Shift (controllers)" id="ix-39"><b>Controllers that leave Shift to the app:</b> some controllers, including many Numark and Hercules ones, send the same message with Shift held as without. Learn the controller's Shift button to <b>Shift</b>, then hold it while learning another control, and that control works only with Shift held.</p>
+<p data-ix="Shift (controllers)" id="ix-40"><b>Controllers that leave Shift to the app:</b> some controllers, including many Numark and Hercules ones, send the same message with Shift held as without. Learn the controller's Shift button to <b>Shift</b>, then hold it while learning another control, and that control works only with Shift held.</p>
 <p>Besides everything on screen, you can learn: each deck's low, mid and high kills, quantise, a needle strip, pitch bend buttons, reverse, set cue, stutter, search, beat here, browse buttons (next and previous song and folder), the headphones mix and volume, the master volume, the master effect, the microphone, the vocal cut, phrase effects, loop moves, the panic and sampler controls.</p>
 
 <h2 id="midi-clock" data-ix="MIDI clock out">MIDI clock out</h2>
@@ -863,7 +864,7 @@
 <h2 id="lighting" data-ix="Lighting; OS2L; SoundSwitch">Lighting (OS2L)</h2>
 <p>Turn on <b>Lighting (OS2L)</b> in the <b>Controls</b> options to send each deck's play state and every beat to lighting software such as SoundSwitch, QLC+ or sLight. The software is found on the network by itself. <b>OS2L</b> on the title bar is green once connected and pulses orange while looking.</p>
 
-<aside class="platform" data-ix="CoreMIDI; ALSA; Controllers!Windows, Mac and Linux" id="ix-40">
+<aside class="platform" data-ix="CoreMIDI; ALSA; Controllers!Windows, Mac and Linux" id="ix-41">
   <p class="platform-title">Windows, Mac and Linux</p>
   <p>On a Mac, MIDI goes through CoreMIDI, and on Linux through ALSA's sequencer, which finds USB controllers with nothing to set up. A controller is recognised by its model whatever each system calls its port, so its built-in mapping is found on any of them, and a mapping learned on one and brought over with <b>Back up...</b> and <b>Restore...</b> works on the others.</p>
 </aside>
@@ -873,7 +874,7 @@
 <section class="chapter" id="options">
 <h1>Options and settings</h1>
 
-<p data-ix="Options" id="ix-41">Click the gear on the title bar to open the options (Mac: <b>Cuepoint › Settings…</b> or <kbd>⌘ Cmd</kbd> + <kbd>,</kbd>). They open on the tab last shown. <kbd>Esc</kbd> or a click outside closes them.</p>
+<p data-ix="Options" id="ix-42">Click the gear on the title bar to open the options (Mac: <b>Cuepoint › Settings…</b> or <kbd>⌘ Cmd</kbd> + <kbd>,</kbd>). They open on the tab last shown. <kbd>Esc</kbd> or a click outside closes them.</p>
 
 <table class="grid">
   <thead><tr><th>Tab</th><th>Settings</th></tr></thead>
@@ -914,7 +915,7 @@
 
 <h2 id="crash-recovery" data-ix="Crash recovery">If Cuepoint closes unexpectedly</h2>
 <p>Cuepoint notes where each deck is every couple of seconds. If it didn't close properly, the next start puts each deck's song back with its tempo, key lock, key shift, slip and sync lock, and a deck that was playing carries on from where it would have got to. A recording that was going is mended, with its tracklist written.</p>
-<p data-ix="errors.log" id="ix-42">An error in Cuepoint's own code is written to <code>errors.log</code> and mentioned on the status line, and the app carries on. The decks, keyboard, controller and lighting keep working even if the screen can't be drawn.</p>
+<p data-ix="errors.log" id="ix-43">An error in Cuepoint's own code is written to <code>errors.log</code> and mentioned on the status line, and the app carries on. The decks, keyboard, controller and lighting keep working even if the screen can't be drawn.</p>
 
 <h2 id="unplugged" data-ix="Sound cards!unplugged">If a sound card is unplugged</h2>
 <p>If the main output's sound card goes, the mix moves to the computer's default output within a second or two, so the music plays on, and the title bar says what's missing. When it's plugged back in, the mix goes back to it. Headphones and the booth come back the same way.</p>
@@ -935,7 +936,7 @@
 <section class="chapter" id="shortcuts">
 <h1>Keyboard shortcuts</h1>
 
-<p data-ix="Keyboard shortcuts; Shortcuts overlay" id="ix-43">Press <kbd>?</kbd> in Cuepoint to see every shortcut over the screen, drawn from the keys as they're set now. These tables show the usual keys; the deck, pad and crossfader keys can be changed (see <a href="#changing-keys">Changing the keys</a>).</p>
+<p data-ix="Keyboard shortcuts; Shortcuts overlay" id="ix-44">Press <kbd>?</kbd> in Cuepoint to see every shortcut over the screen, drawn from the keys as they're set now. These tables show the usual keys; the deck, pad and crossfader keys can be changed (see <a href="#changing-keys">Changing the keys</a>).</p>
 <p>On a Mac, <kbd>⌘ Cmd</kbd> does what <kbd>Ctrl</kbd> does on Windows, and the app's own shortcut list says so; <kbd>Control</kbd> works too. <kbd>Alt</kbd> is the <kbd>⌥ Option</kbd> key, and <kbd>Backspace</kbd> is the key marked <kbd>Delete</kbd>.</p>
 
 <figure class="shot"><img src="images/shortcuts.png" data-scale="0.17" alt="The shortcuts overlay, shown with ?. It lists the keys as they&#x27;re set now." style="width:112.9mm"><figcaption>The shortcuts overlay, shown with <kbd>?</kbd>. It lists the keys as they're set now.</figcaption></figure>
@@ -1028,7 +1029,7 @@
 <section class="chapter" id="differences">
 <h1>Windows, Mac and Linux differences</h1>
 
-<p data-ix="Windows and Mac differences; Mac!differences; Linux!differences" id="ix-44">Cuepoint works the same way on Windows, Mac and Linux, and your library, playlists, analyses, cues and controller mappings work on any of them. These are the differences.</p>
+<p data-ix="Windows and Mac differences; Mac!differences; Linux!differences" id="ix-45">Cuepoint works the same way on Windows, Mac and Linux, and your library, playlists, analyses, cues and controller mappings work on any of them. These are the differences.</p>
 
 <table class="grid">
   <thead><tr><th>Area</th><th>Windows</th><th>Mac</th><th>Linux</th></tr></thead>
@@ -1086,49 +1087,49 @@
 <h1>Troubleshooting</h1>
 
 <dl class="faq">
-  <dt data-ix="Troubleshooting!no sound" id="ix-45">There's no sound</dt>
+  <dt data-ix="Troubleshooting!no sound" id="ix-46">There's no sound</dt>
   <dd>Check <b>Main output</b> in the <b>Sound</b> options, the channel faders, the crossfader and the <b>MASTER</b> knob. If the title bar says a sound card is missing, plug it back in or choose another.</dd>
 
-  <dt data-ix="Troubleshooting!crackles" id="ix-46">The sound crackles</dt>
+  <dt data-ix="Troubleshooting!crackles" id="ix-47">The sound crackles</dt>
   <dd>Choose a larger <b>Buffer size</b> in the <b>Sound</b> options, and close other busy programs.</dd>
 
-  <dt data-ix="Troubleshooting!no headphones" id="ix-47">I can't hear anything in my headphones</dt>
+  <dt data-ix="Troubleshooting!no headphones" id="ix-48">I can't hear anything in my headphones</dt>
   <dd>Choose a <b>Headphones</b> output in the <b>Sound</b> options (a second sound card, or a controller's channels 3-4), turn on <b>PFL</b> for a deck, and check the headphone volume under the headphones button.</dd>
 
-  <dt data-ix="Troubleshooting!can't load a song" id="ix-48">A song won't load</dt>
+  <dt data-ix="Troubleshooting!can't load a song" id="ix-49">A song won't load</dt>
   <dd>The deck is probably playing into the mix: <b>Protect playing decks</b> stops it. Pull its fader down first, or load the other deck.</dd>
 
-  <dt data-ix="Troubleshooting!songs missing" id="ix-49">My songs aren't listed</dt>
+  <dt data-ix="Troubleshooting!songs missing" id="ix-50">My songs aren't listed</dt>
   <dd>Make sure the right folder is the music library (right-click it and choose <b>Use as music library</b>), and turn on <b>Recursive</b> to include subfolders. On a Mac, check that Cuepoint is allowed into the Music folder in <b>System Settings › Privacy &amp; Security › Files and Folders</b>.</dd>
 
-  <dt data-ix="Troubleshooting!tempo or key search" id="ix-50">Searching by tempo or key misses songs</dt>
+  <dt data-ix="Troubleshooting!tempo or key search" id="ix-51">Searching by tempo or key misses songs</dt>
   <dd>Songs not analysed yet can't be found by tempo or key. Right-click a song and choose <b>Analyse All</b>.</dd>
 
-  <dt data-ix="Troubleshooting!beats drift" id="ix-51">The beats drift apart</dt>
+  <dt data-ix="Troubleshooting!beats drift" id="ix-52">The beats drift apart</dt>
   <dd>Check the beat grid on the waveform; if it's off, fix it in <b>GRID</b> mode (see <a href="#fixing-grid">Fixing a beat grid</a>).</dd>
 
-  <dt data-ix="Troubleshooting!controller" id="ix-52">My controller does nothing</dt>
+  <dt data-ix="Troubleshooting!controller" id="ix-53">My controller does nothing</dt>
   <dd>Check <b>Controller</b> in the <b>Controls</b> options shows it. Unplug it and plug it in again; Cuepoint finds controllers as they're plugged in. For an unmapped controller, use <b>Map controls</b>.</dd>
 
-  <dt data-ix="Troubleshooting!function keys on a Mac" id="ix-53">The EQ keys change my Mac's brightness or volume</dt>
+  <dt data-ix="Troubleshooting!function keys on a Mac" id="ix-54">The EQ keys change my Mac's brightness or volume</dt>
   <dd>Hold <kbd>fn</kbd> with them, or see <a href="#mac-function-keys">Function keys on a Mac</a>.</dd>
 
-  <dt data-ix="Troubleshooting!Mac won't open" id="ix-54">macOS says Cuepoint can't be opened</dt>
+  <dt data-ix="Troubleshooting!Mac won't open" id="ix-55">macOS says Cuepoint can't be opened</dt>
   <dd>Right-click Cuepoint.app, choose <b>Open</b>, then <b>Open</b> again (see <a href="#install-mac">Installing on a Mac</a>).</dd>
 
-  <dt data-ix="Troubleshooting!m4a on Linux; FFmpeg" id="ix-55">On Linux, .m4a songs won't play</dt>
+  <dt data-ix="Troubleshooting!m4a on Linux; FFmpeg" id="ix-56">On Linux, .m4a songs won't play</dt>
   <dd>AAC, ALAC and WMA songs are played by FFmpeg, which has to be installed (<code>sudo apt install ffmpeg</code> on Debian and Ubuntu). See <a href="#install-linux">Installing on Linux</a>.</dd>
 
-  <dt data-ix="Troubleshooting!Open and Save dialogs on Linux; zenity" id="ix-56">On Linux, nothing opens to choose a file</dt>
+  <dt data-ix="Troubleshooting!Open and Save dialogs on Linux; zenity" id="ix-57">On Linux, nothing opens to choose a file</dt>
   <dd>The Open and Save dialogs are zenity's (or kdialog's on KDE): install <code>zenity</code>.</dd>
 
-  <dt data-ix="Troubleshooting!stems slow on Linux" id="ix-57">On Linux, separating stems takes as long as the song</dt>
+  <dt data-ix="Troubleshooting!stems slow on Linux" id="ix-58">On Linux, separating stems takes as long as the song</dt>
   <dd>Cuepoint didn't find the graphics card, so stems are on the processor. Check the card's Vulkan driver is installed (<code>vulkaninfo --summary</code> lists the cards it can use); started from a terminal, Cuepoint says which way stems went the first time a song is separated.</dd>
 
-  <dt data-ix="Troubleshooting!stems" id="ix-58">STEMS doesn't work</dt>
+  <dt data-ix="Troubleshooting!stems" id="ix-59">STEMS doesn't work</dt>
   <dd>The model needs downloading the first time; check your internet connection and turn <b>STEMS</b> on again to retry.</dd>
 
-  <dt data-ix="Troubleshooting!something went wrong" id="ix-59">Something else went wrong</dt>
+  <dt data-ix="Troubleshooting!something went wrong" id="ix-60">Something else went wrong</dt>
   <dd>Look in <code>errors.log</code> in Cuepoint's settings folder (see <a href="#where-kept">Where Cuepoint keeps things</a>), and run the <a href="#self-test">self-test</a>.</dd>
 </dl>
 </section>
@@ -1159,16 +1160,16 @@
 
 <h2 id="glossary" data-ix="Glossary">Glossary</h2>
 <dl class="glossary">
-  <dt data-ix="Beat grid" id="ix-60">Beat grid</dt><dd>The positions of a song's beats, found by analysis and drawn on its waveform.</dd>
-  <dt data-ix="Camelot wheel" id="ix-61">Camelot code</dt><dd>A key written as a number from 1 to 12 and a letter (A for minor, B for major). Songs mix well in key with the same code, the same number with the other letter, or a number one either side with the same letter.</dd>
+  <dt data-ix="Beat grid" id="ix-61">Beat grid</dt><dd>The positions of a song's beats, found by analysis and drawn on its waveform.</dd>
+  <dt data-ix="Camelot wheel" id="ix-62">Camelot code</dt><dd>A key written as a number from 1 to 12 and a letter (A for minor, B for major). Songs mix well in key with the same code, the same number with the other letter, or a number one either side with the same letter.</dd>
   <dt>Cue point</dt><dd>Where a deck waits when a song is loaded and where <b>CUE</b> returns to.</dd>
-  <dt data-ix="Downbeat" id="ix-62">Downbeat</dt><dd>The first beat of a bar.</dd>
+  <dt data-ix="Downbeat" id="ix-63">Downbeat</dt><dd>The first beat of a bar.</dd>
   <dt>Energy</dt><dd>A rating from 1 to 10 of how intense a song is.</dd>
   <dt>Hot cue</dt><dd>A saved place in a song you can jump to instantly from a pad.</dd>
   <dt>Key lock</dt><dd>Keeps a song's key the same when its tempo is changed.</dd>
   <dt>Memory cue</dt><dd>A saved place in a song you step between with the arrows by <b>MEM</b>.</dd>
   <dt>PFL</dt><dd>Pre-fader listen: hearing a deck in your headphones.</dd>
-  <dt data-ix="Phrase" id="ix-63">Phrase</dt><dd>A block of bars, usually eight, that a song is built from; the natural places to mix.</dd>
+  <dt data-ix="Phrase" id="ix-64">Phrase</dt><dd>A block of bars, usually eight, that a song is built from; the natural places to mix.</dd>
   <dt>Quantise</dt><dd>Snapping cues and jumps to the nearest beat.</dd>
   <dt>Slip</dt><dd>Letting the song carry on silently underneath a scratch, loop or held cue, then dropping back in.</dd>
   <dt>Stems</dt><dd>A song's separate parts: vocals, drums, bass and instruments.</dd>
@@ -1180,7 +1181,7 @@
   <h1 class="unnumbered">Index</h1>
   <div class="columns">
 <div class="letter">A</div>
-<div class="term">ALSA, <a class="page" href="#ix-40">39</a></div>
+<div class="term">ALSA, <a class="page" href="#ix-41">39</a></div>
 <div class="term">Analyse All, <a class="page" href="#ix-23">20</a></div>
 <div class="term">Analysis, <a class="page" href="#analysis">20</a></div>
 <div class="sub">a whole list, <a class="page" href="#ix-23">20</a></div>
@@ -1193,17 +1194,18 @@
 <div class="term">Auto cue, <a class="page" href="#ix-13">13</a></div>
 <div class="term">Automatic gain, <a class="page" href="#ix-26">22</a></div>
 <div class="term">Auto-Mix, <a class="page" href="#automix-start">32</a></div>
-<div class="sub">by stems, <a class="page" href="#ix-32">32</a></div>
+<div class="sub">bars and phrases, <a class="page" href="#ix-32">32</a></div>
+<div class="sub">by stems, <a class="page" href="#ix-33">32</a></div>
 <div class="sub">editing the list, <a class="page" href="#automix-list">33</a></div>
 <div class="sub">ordering, <a class="page" href="#automix-list">33</a></div>
-<div class="sub">taking over, <a class="page" href="#automix-control">32</a></div>
+<div class="sub">taking over, <a class="page" href="#automix-control">33</a></div>
 <div class="letter">B</div>
 <div class="term">Background scanning, <a class="page" href="#ix-29">26</a></div>
 <div class="term">Backing up settings, <a class="page" href="#backup">42</a></div>
 <div class="term">Bar markers, <a class="page" href="#bar-markers">19</a></div>
 <div class="sub">colours, <a class="page" href="#ix-20">19</a></div>
 <div class="term">Beat counter, <a class="page" href="#beat-counter">19</a></div>
-<div class="term">Beat grid, <a class="page" href="#analysis">20</a>, <a class="page" href="#ix-60">54</a></div>
+<div class="term">Beat grid, <a class="page" href="#analysis">20</a>, <a class="page" href="#ix-61">54</a></div>
 <div class="sub">fixing, <a class="page" href="#fixing-grid">21</a></div>
 <div class="sub">on the waveforms, <a class="page" href="#bar-markers">19</a></div>
 <div class="term">BEAT JUMP mode, <a class="page" href="#beat-jumps">16</a></div>
@@ -1212,7 +1214,7 @@
 <div class="term">Booth output, <a class="page" href="#booth">23</a></div>
 <div class="term">Buffer size, <a class="page" href="#buffer">23</a></div>
 <div class="letter">C</div>
-<div class="term">Camelot wheel, <a class="page" href="#key">14</a>, <a class="page" href="#ix-61">54</a></div>
+<div class="term">Camelot wheel, <a class="page" href="#key">14</a>, <a class="page" href="#ix-62">54</a></div>
 <div class="term">Censor, <a class="page" href="#censor">14</a></div>
 <div class="term">Changing keys, <a class="page" href="#changing-keys">43</a></div>
 <div class="term">Check for a set, <a class="page" href="#check-set">33</a></div>
@@ -1223,8 +1225,8 @@
 <div class="term">Command line, <a class="page" href="#command-line">54</a></div>
 <div class="term">Comments, <a class="page" href="#notes">28</a></div>
 <div class="term">Controllers, <a class="page" href="#midi-controllers">38</a></div>
-<div class="sub">Windows, Mac and Linux, <a class="page" href="#ix-40">39</a></div>
-<div class="term">CoreMIDI, <a class="page" href="#ix-40">39</a></div>
+<div class="sub">Windows, Mac and Linux, <a class="page" href="#ix-41">39</a></div>
+<div class="term">CoreMIDI, <a class="page" href="#ix-41">39</a></div>
 <div class="term">Countdown to cues, <a class="page" href="#beat-counter">19</a></div>
 <div class="term">Cover pictures, <a class="page" href="#ix-14">13</a></div>
 <div class="term">Crash recovery, <a class="page" href="#crash-recovery">44</a></div>
@@ -1236,16 +1238,16 @@
 <div class="sub">setting and using, <a class="page" href="#play-cue">13</a></div>
 <div class="term">Cue sheets, <a class="page" href="#record">36</a></div>
 <div class="letter">D</div>
-<div class="term">DDJ-400, <a class="page" href="#ix-38">38</a></div>
-<div class="term">DDJ-FLX4, <a class="page" href="#ix-37">38</a></div>
-<div class="term">DDJ-SB, <a class="page" href="#ix-36">38</a></div>
-<div class="term">DDJ-SB3, <a class="page" href="#ix-35">38</a></div>
+<div class="term">DDJ-400, <a class="page" href="#ix-39">38</a></div>
+<div class="term">DDJ-FLX4, <a class="page" href="#ix-38">38</a></div>
+<div class="term">DDJ-SB, <a class="page" href="#ix-37">38</a></div>
+<div class="term">DDJ-SB3, <a class="page" href="#ix-36">38</a></div>
 <div class="term">Deleting songs, <a class="page" href="#deleting">30</a></div>
 <div class="term">Demucs, <a class="page" href="#stems">18</a></div>
-<div class="term">DJ edits, <a class="page" href="#ix-33">34</a></div>
+<div class="term">DJ edits, <a class="page" href="#ix-34">34</a></div>
 <div class="sub">making, <a class="page" href="#making-edit">34</a></div>
 <div class="sub">options, <a class="page" href="#edit-options">35</a></div>
-<div class="term">Downbeat, <a class="page" href="#ix-62">54</a></div>
+<div class="term">Downbeat, <a class="page" href="#ix-63">54</a></div>
 <div class="term">Duplicates, <a class="page" href="#duplicates">29</a></div>
 <div class="letter">E</div>
 <div class="term">Echo, <a class="page" href="#deck-effects">24</a></div>
@@ -1259,10 +1261,10 @@
 <div class="term">End-of-song warning, <a class="page" href="#end-warning">14</a></div>
 <div class="term">Energy rating, <a class="page" href="#analysis">20</a></div>
 <div class="term">EQ, <a class="page" href="#channels">22</a></div>
-<div class="term">errors.log, <a class="page" href="#ix-42">44</a></div>
+<div class="term">errors.log, <a class="page" href="#ix-43">44</a></div>
 <div class="term">Export to drive, <a class="page" href="#export-drive">30</a></div>
 <div class="letter">F</div>
-<div class="term">FFmpeg, <a class="page" href="#ix-6">8</a>, <a class="page" href="#ix-55">52</a></div>
+<div class="term">FFmpeg, <a class="page" href="#ix-6">8</a>, <a class="page" href="#ix-56">52</a></div>
 <div class="term">File types, <a class="page" href="#file-types">54</a></div>
 <div class="term">Files and folders, <a class="page" href="#where-kept">9</a></div>
 <div class="term">Filter, <a class="page" href="#channels">22</a></div>
@@ -1301,7 +1303,7 @@
 <div class="term">Key lock, <a class="page" href="#key">14</a></div>
 <div class="term">Key match, <a class="page" href="#key">14</a></div>
 <div class="term">Key shift, <a class="page" href="#key">14</a></div>
-<div class="term">Keyboard shortcuts, <a class="page" href="#ix-43">45</a></div>
+<div class="term">Keyboard shortcuts, <a class="page" href="#ix-44">45</a></div>
 <div class="sub">decks, <a class="page" href="#shortcuts-decks">45</a></div>
 <div class="sub">general, <a class="page" href="#shortcuts-general">46</a></div>
 <div class="term">Keys</div>
@@ -1314,7 +1316,7 @@
 <div class="term">Lighting, <a class="page" href="#lighting">38</a></div>
 <div class="term">Limiter, <a class="page" href="#master">23</a></div>
 <div class="term">Linux</div>
-<div class="sub">differences, <a class="page" href="#ix-44">49</a></div>
+<div class="sub">differences, <a class="page" href="#ix-45">49</a></div>
 <div class="sub">drives, <a class="page" href="#linux-notes">50</a></div>
 <div class="sub">installing, <a class="page" href="#install-linux">7</a></div>
 <div class="sub">screen saver, <a class="page" href="#linux-notes">50</a></div>
@@ -1332,7 +1334,7 @@
 <div class="sub">set by hand, <a class="page" href="#manual-loops">16</a></div>
 <div class="letter">M</div>
 <div class="term">Mac</div>
-<div class="sub">differences, <a class="page" href="#ix-44">49</a></div>
+<div class="sub">differences, <a class="page" href="#ix-45">49</a></div>
 <div class="sub">function keys, <a class="page" href="#mac-function-keys">48</a></div>
 <div class="sub">installing, <a class="page" href="#install-mac">7</a></div>
 <div class="sub">status of the Mac version, <a class="page" href="#ix-2">6</a></div>
@@ -1360,7 +1362,7 @@
 <div class="term">Narrow windows, <a class="page" href="#ix-10">11</a></div>
 <div class="term">Nudging, <a class="page" href="#ix-15">13</a></div>
 <div class="letter">O</div>
-<div class="term">Options, <a class="page" href="#ix-41">40</a></div>
+<div class="term">Options, <a class="page" href="#ix-42">40</a></div>
 <div class="term">OS2L, <a class="page" href="#lighting">38</a></div>
 <div class="term">Overview, <a class="page" href="#scrolling-waveforms">19</a></div>
 <div class="letter">P</div>
@@ -1370,7 +1372,8 @@
 <div class="term">Permissions (Mac), <a class="page" href="#ix-5">7</a></div>
 <div class="term">PFL, <a class="page" href="#channels">22</a></div>
 <div class="term">Phase meter, <a class="page" href="#phase-meter">19</a></div>
-<div class="term">Phrase, <a class="page" href="#ix-63">54</a></div>
+<div class="term">Phrase, <a class="page" href="#ix-64">54</a></div>
+<div class="sub">in Auto-Mix, <a class="page" href="#ix-32">32</a></div>
 <div class="sub">markers, <a class="page" href="#bar-markers">19</a></div>
 <div class="term">Pitch bend, <a class="page" href="#ix-15">13</a></div>
 <div class="term">Play, <a class="page" href="#play-cue">13</a></div>
@@ -1408,8 +1411,8 @@
 <div class="term">Set timer, <a class="page" href="#set-end">33</a></div>
 <div class="term">Settings</div>
 <div class="sub">where they&#x27;re kept, <a class="page" href="#where-kept">9</a></div>
-<div class="term">Shift (controllers), <a class="page" href="#ix-39">38</a></div>
-<div class="term">Shortcuts overlay, <a class="page" href="#ix-3">6</a>, <a class="page" href="#ix-43">45</a></div>
+<div class="term">Shift (controllers), <a class="page" href="#ix-40">38</a></div>
+<div class="term">Shortcuts overlay, <a class="page" href="#ix-3">6</a>, <a class="page" href="#ix-44">45</a></div>
 <div class="term">Sleep, preventing, <a class="page" href="#awake-closing">44</a></div>
 <div class="term">Slip, <a class="page" href="#slip">14</a></div>
 <div class="term">Smart playlists, <a class="page" href="#smart-playlists">29</a></div>
@@ -1422,10 +1425,10 @@
 <div class="term">SoundSwitch, <a class="page" href="#lighting">38</a></div>
 <div class="term">Stems, <a class="page" href="#stems">18</a></div>
 <div class="sub">echo and reverb on one, <a class="page" href="#stem-effects">24</a></div>
-<div class="sub">in Auto-Mix, <a class="page" href="#ix-32">32</a></div>
+<div class="sub">in Auto-Mix, <a class="page" href="#ix-33">32</a></div>
 <div class="sub">model download, <a class="page" href="#ix-17">18</a></div>
 <div class="sub">Windows, Mac and Linux, <a class="page" href="#ix-18">18</a></div>
-<div class="term">Streaming password, <a class="page" href="#ix-34">37</a></div>
+<div class="term">Streaming password, <a class="page" href="#ix-35">37</a></div>
 <div class="term">Suggested hot cues, <a class="page" href="#suggested-hotcues">15</a></div>
 <div class="term">Suggested next, <a class="page" href="#suggested-next">29</a></div>
 <div class="term">SYNC, <a class="page" href="#sync">13</a></div>
@@ -1443,21 +1446,21 @@
 <div class="term">Trash, <a class="page" href="#deleting">30</a></div>
 <div class="term">Trim, <a class="page" href="#channels">22</a></div>
 <div class="term">Troubleshooting</div>
-<div class="sub">beats drift, <a class="page" href="#ix-51">52</a></div>
-<div class="sub">can&#x27;t load a song, <a class="page" href="#ix-48">52</a></div>
-<div class="sub">controller, <a class="page" href="#ix-52">52</a></div>
-<div class="sub">crackles, <a class="page" href="#ix-46">52</a></div>
-<div class="sub">function keys on a Mac, <a class="page" href="#ix-53">52</a></div>
-<div class="sub">m4a on Linux, <a class="page" href="#ix-55">52</a></div>
-<div class="sub">Mac won&#x27;t open, <a class="page" href="#ix-54">52</a></div>
-<div class="sub">no headphones, <a class="page" href="#ix-47">52</a></div>
-<div class="sub">no sound, <a class="page" href="#ix-45">52</a></div>
-<div class="sub">Open and Save dialogs on Linux, <a class="page" href="#ix-56">52</a></div>
-<div class="sub">something went wrong, <a class="page" href="#ix-59">53</a></div>
-<div class="sub">songs missing, <a class="page" href="#ix-49">52</a></div>
-<div class="sub">stems, <a class="page" href="#ix-58">53</a></div>
-<div class="sub">stems slow on Linux, <a class="page" href="#ix-57">52</a></div>
-<div class="sub">tempo or key search, <a class="page" href="#ix-50">52</a></div>
+<div class="sub">beats drift, <a class="page" href="#ix-52">52</a></div>
+<div class="sub">can&#x27;t load a song, <a class="page" href="#ix-49">52</a></div>
+<div class="sub">controller, <a class="page" href="#ix-53">52</a></div>
+<div class="sub">crackles, <a class="page" href="#ix-47">52</a></div>
+<div class="sub">function keys on a Mac, <a class="page" href="#ix-54">52</a></div>
+<div class="sub">m4a on Linux, <a class="page" href="#ix-56">52</a></div>
+<div class="sub">Mac won&#x27;t open, <a class="page" href="#ix-55">52</a></div>
+<div class="sub">no headphones, <a class="page" href="#ix-48">52</a></div>
+<div class="sub">no sound, <a class="page" href="#ix-46">52</a></div>
+<div class="sub">Open and Save dialogs on Linux, <a class="page" href="#ix-57">52</a></div>
+<div class="sub">something went wrong, <a class="page" href="#ix-60">53</a></div>
+<div class="sub">songs missing, <a class="page" href="#ix-50">52</a></div>
+<div class="sub">stems, <a class="page" href="#ix-59">53</a></div>
+<div class="sub">stems slow on Linux, <a class="page" href="#ix-58">52</a></div>
+<div class="sub">tempo or key search, <a class="page" href="#ix-51">52</a></div>
 <div class="letter">U</div>
 <div class="term">Undo, <a class="page" href="#undo">44</a></div>
 <div class="term">Unloading a deck, <a class="page" href="#ix-11">13</a></div>
@@ -1478,10 +1481,10 @@
 <div class="sub">zooming, <a class="page" href="#ix-19">19</a></div>
 <div class="term">Windows</div>
 <div class="sub">installing, <a class="page" href="#install-windows">7</a></div>
-<div class="term">Windows and Mac differences, <a class="page" href="#ix-44">49</a></div>
+<div class="term">Windows and Mac differences, <a class="page" href="#ix-45">49</a></div>
 <div class="term">WSL, <a class="page" href="#linux-notes">50</a></div>
 <div class="letter">Z</div>
-<div class="term">zenity, <a class="page" href="#ix-6">8</a>, <a class="page" href="#ix-56">52</a></div>
+<div class="term">zenity, <a class="page" href="#ix-6">8</a>, <a class="page" href="#ix-57">52</a></div>
 </div>
 </section>
 

@@ -39,8 +39,8 @@ public sealed class AutoMixTests
         };
     }
 
-    static MixSong Song_(double bpm, MusicalKey key, double duration = 300, Func<double, double, BandLevels>? levels = null, double cue = 0) =>
-        new(new TrackAnalysis(BeatGrid.Constant(bpm, FIRST_BEAT, duration), -9, 0.9f, key), duration, cue, levels ?? Beats(bpm));
+    static MixSong Song_(double bpm, MusicalKey key, double duration = 300, Func<double, double, BandLevels>? levels = null, double cue = 0, IReadOnlyList<double>? sections = null) =>
+        new(new TrackAnalysis(BeatGrid.Constant(bpm, FIRST_BEAT, duration), -9, 0.9f, key), duration, cue, levels ?? Beats(bpm), sections);
 
     static BeatGrid Grid(MixSong song) => song.Analysis!.Grid;
 
@@ -65,14 +65,57 @@ public sealed class AutoMixTests
     [Fact]
     public void A_new_song_starts_a_bar_early_to_line_up()
     {
+        var bar = 4 * 60.0 / 125;
         var outgoing = Song_(125, AMinor);
-        var incoming = Song_(125, AMinor);
+        var incoming = Song_(125, AMinor, cue: FIRST_BEAT + 4 * bar);
 
         var plan = TransitionPlanner.Plan(outgoing, incoming, 10);
 
-        Assert.Equal(plan.StartAt - 4 * 60.0 / 125, plan.IncomingAt, 6);
-        Assert.True(plan.IncomingFrom >= 0);
+        Assert.Equal(plan.StartAt - bar, plan.IncomingAt, 6);
+        Assert.Equal(FIRST_BEAT + 4 * bar, plan.IncomingStart, 6);
         Assert.True(Grid(incoming).IsBarStart(Math.Round(Grid(incoming).BeatNumberAt(plan.IncomingFrom))));
+    }
+
+    [Fact]
+    public void A_new_song_that_starts_on_its_first_downbeat_comes_in_on_it_from_the_top()
+    {
+        var plan = TransitionPlanner.Plan(Song_(125, AMinor), Song_(125, AMinor), 10);
+
+        Assert.Equal(FIRST_BEAT, plan.IncomingStart, 6);
+        Assert.Equal(0, plan.IncomingFrom);
+        Assert.Equal(plan.StartAt - FIRST_BEAT, plan.IncomingAt, 6);
+    }
+
+    [Fact]
+    public void Phrases_are_counted_from_where_the_song_s_sections_start()
+    {
+        var bar = 4 * 60.0 / 125;
+        var outgoing = Song_(125, AMinor, levels: Beats(125, outroFrom: 220), sections: [0, FIRST_BEAT + 4 * bar]);
+        var incoming = Song_(125, CMajor, levels: Beats(125, introEnd: 80));
+
+        var plan = TransitionPlanner.Plan(outgoing, incoming, 10);
+
+        Assert.True(plan.BeatMatched);
+        var beat = Grid(outgoing).BeatNumberAt(plan.StartAt);
+        Assert.Equal(Math.Round(beat), beat, 6);
+        Assert.Equal(16, Math.Round(beat) % 32);
+    }
+
+    [Fact]
+    public void A_new_song_with_a_pickup_comes_in_ahead_of_a_phrase_so_its_phrases_land_on_the_old_song_s()
+    {
+        var bar = 4 * 60.0 / 125;
+        var outgoing = Song_(125, AMinor, levels: Beats(125, outroFrom: 220));
+        var incoming = Song_(125, CMajor, levels: Beats(125, introEnd: 80), sections: [0, FIRST_BEAT + 2 * bar]);
+
+        var plan = TransitionPlanner.Plan(outgoing, incoming, 10);
+
+        Assert.Equal(TransitionKind.Blend, plan.Kind);
+        Assert.Equal(34, plan.Bars);
+        Assert.Equal(FIRST_BEAT, plan.IncomingStart, 6);
+        // Its first phrase, two bars in, lands on one of the old song's, and the blend ends on one too.
+        Assert.Equal(0, Math.Round(Grid(outgoing).BeatNumberAt(plan.StartAt + 2 * bar), 6) % 32);
+        Assert.Equal(0, Math.Round(Grid(outgoing).BeatNumberAt(plan.EndAt), 6) % 32);
     }
 
     [Fact]
@@ -106,7 +149,7 @@ public sealed class AutoMixTests
     [Fact]
     public void Half_time_is_close_enough_to_match()
     {
-        var plan = TransitionPlanner.Plan(Song_(170, AMinor), Song_(85, AMinor), 10);
+        var plan = TransitionPlanner.Plan(Song_(170, AMinor), Song_(85, AMinor, cue: FIRST_BEAT + 16 * 60.0 / 85), 10);
 
         Assert.True(plan.BeatMatched);
         Assert.Equal(plan.StartAt - 8 * 60.0 / 170, plan.IncomingAt, 6);
@@ -336,6 +379,7 @@ public sealed class AutoMixTests
         public TimeSpan Duration { get; set; }
         public TrackAnalysis? Analysis { get; set; }
         public TimeSpan CuePoint => TimeSpan.Zero;
+        public IReadOnlyList<double>? SectionStarts { get; set; }
         public double Tempo { get; set; }
         public float Volume { get; set; } = 0.5f;
         public bool KeyLocked { get; set; }
@@ -620,6 +664,22 @@ public sealed class AutoMixTests
         Assert.True(rig.B.Syncs >= 2);
         Assert.True(rig.B.Follows > 100);
         Assert.True(rig.B.LetGo > 0);
+    }
+
+    [Fact]
+    public void A_new_song_that_starts_a_beat_out_is_put_back_on_its_bar_before_it_s_heard()
+    {
+        var rig = new Rig(2).Started();
+        var plan = PlanOf(rig);
+        rig.B.Seconds += 60.0 / 125;
+        while (!rig.B.IsPlaying)
+            rig.Run(0.025);
+
+        var (outGrid, inGrid) = (rig.A.Analysis!.Grid, rig.B.Analysis!.Grid);
+        var expected = inGrid.BeatNumberAt(plan.IncomingStart) + outGrid.BeatNumberAt(rig.A.Seconds) - outGrid.BeatNumberAt(plan.StartAt);
+        Assert.True(Math.Abs(inGrid.BeatNumberAt(rig.B.Seconds) - expected) < 0.1);
+        rig.Run(300);
+        Assert.Equal(1, rig.Mix.CurrentIndex);
     }
 
     [Fact]
