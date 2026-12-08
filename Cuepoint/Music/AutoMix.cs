@@ -1,5 +1,6 @@
 using Cuepoint.Audio;
 using Cuepoint.Audio.Analysis;
+using Cuepoint.Audio.Stems;
 
 namespace Cuepoint.Music;
 
@@ -30,6 +31,24 @@ interface IMixDeck
     float Mid { get; set; }
     float High { get; set; }
     float Filter { get; set; }
+
+    /// <summary>
+    /// Whether the song on it has been separated into its stems, so <see cref="SetStemLevel"/> does something.
+    /// </summary>
+    bool HasStems { get; }
+
+    /// <summary>
+    /// A stem's level, from 0 to 1; 1 while the song has no stems.
+    /// </summary>
+    float StemLevel(Stem stem);
+
+    void SetStemLevel(Stem stem, float level);
+
+    /// <summary>
+    /// Asks for its songs to be separated into stems, or stops asking, for a mix by stems; they're separated as they're
+    /// loaded, if there's a stem model to do it with.
+    /// </summary>
+    bool WantsStems { set; }
 
     /// <summary>
     /// How loud a stretch of the song on it is.
@@ -71,9 +90,12 @@ sealed class MixDeck : IMixDeck
     public Deck Deck { get; }
     (DeckEffect Kind, bool On, float Level, double Beats)? _keptEffect;
 
-    public MixDeck(Deck deck, float crossfaderEnd)
+    readonly StemPads? _stemPads;
+
+    public MixDeck(Deck deck, float crossfaderEnd, StemPads? stemPads = null)
     {
         Deck = deck;
+        _stemPads = stemPads;
         CrossfaderEnd = crossfaderEnd;
         deck.LoadFailed += (_, path, _) => LoadFailed?.Invoke(path);
     }
@@ -129,6 +151,19 @@ sealed class MixDeck : IMixDeck
     {
         get => Deck.Equalizer.Filter;
         set => Deck.Equalizer.Filter = value;
+    }
+
+    public bool HasStems => Deck.HasStems;
+    public float StemLevel(Stem stem) => Deck.StemLevel(stem);
+    public void SetStemLevel(Stem stem, float level) => Deck.SetStemLevel(stem, level);
+
+    public bool WantsStems
+    {
+        set
+        {
+            if (_stemPads is not null)
+                _stemPads.ForMix = value;
+        }
     }
 
     public BandLevels LevelsBetween(double start, double end)
@@ -193,6 +228,10 @@ sealed class AutoMix
     const double SEEK_GRACE_SECONDS = 1;
     const double LONGEST_FRAME_SECONDS = 0.5;
 
+    // How finely a stem's level is moved through a transition: setting one rewrites the song's mix, so it's done in
+    // steps rather than every frame.
+    const int STEM_STEPS = 8;
+
     enum Phase
     {
         Stopped,
@@ -201,7 +240,7 @@ sealed class AutoMix
         Mixing,
     }
 
-    readonly record struct LeftAs(float Volume, float Low, float Mid, float High, float Filter, double Tempo, string? File, bool Playing, double Position);
+    readonly record struct LeftAs(float Volume, float Low, float Mid, float High, float Filter, double Tempo, string? File, bool Playing, double Position, float Vocals, float Drums, float Bass, float Instruments);
 
     readonly IReadOnlyList<IMixDeck> _decks;
     readonly Func<float> _getCrossfader;
@@ -537,6 +576,8 @@ sealed class AutoMix
             deck.Volume = 1;
             deck.Tempo = 0;
             FlatEq(deck);
+            FullStems(deck);
+            deck.WantsStems = true;
         }
         (_current, _other) = (_decks[0], _decks[1]);
         _setCrossfader(_current.CrossfaderEnd);
@@ -564,6 +605,9 @@ sealed class AutoMix
         _other.Volume = 1;
         _other.Tempo = 0;
         FlatEq(_other);
+        FullStems(_other);
+        foreach (var each in _decks)
+            each.WantsStems = true;
         (_next, _nextToTry, _nextAsked, _plan, _incomingPlaying, _resynced, _currentEnded, _played, _glideLeft, _sinceStart) = (-1, next, false, null, false, false, false, 0, 0, 0);
         _failed.Clear();
         _loading.Clear();
@@ -587,6 +631,7 @@ sealed class AutoMix
         {
             deck.StopFollowing();
             deck.SetEcho(false);
+            deck.WantsStems = false;
             if (_keyLocks.TryGetValue(deck, out var locked))
                 deck.KeyLocked = locked;
         }
@@ -612,6 +657,10 @@ sealed class AutoMix
             deck.High = 0;
         if (AsLeft(deck.Filter, left.Filter))
             deck.Filter = 0;
+        if (AsLeft(deck.StemLevel(Stem.Vocals), left.Vocals))
+            SetStem(deck, Stem.Vocals, 1);
+        if (AsLeft(deck.StemLevel(Stem.Bass), left.Bass))
+            SetStem(deck, Stem.Bass, 1);
         if (!deck.IsPlaying && Math.Abs(deck.Tempo - left.Tempo) <= TOLERANCE)
             deck.Tempo = 0;
     }
@@ -693,8 +742,10 @@ sealed class AutoMix
             return;
         }
 
-        if (_plan is not { } plan)
+        if (_plan is null)
             return;
+        MixByStemsIfReady();
+        var plan = _plan!;
         Status = $"Next: {plan.Description} in {Clock(Math.Max(0, plan.StartAt - position))}";
 
         StartIncomingIfDue(plan, position);
@@ -746,14 +797,33 @@ sealed class AutoMix
         if (LeaveOutToEndOnTime() is > 0 and var leftOut)
             Log?.Invoke($"Left out the last {(leftOut == 1 ? "song" : $"{leftOut} songs")} of {Name} to end at {EndAt:HH:mm}");
         var plan = TransitionPlanner.Plan(Describe(_current), Describe(_other), position + NOTICE_SECONDS, PaceCut(position));
+        plan = plan with { Stems = TransitionPlanner.SwapsStems(plan.Kind) && BothHaveStems };
         _plan = plan;
         _other.Seek(TimeSpan.FromSeconds(plan.IncomingFrom));
         if (plan.BeatMatched)
             _other.Sync(plan.BeatShift);
         else
             _other.Tempo = 0;
-        Apply(plan.Kind, 0);
+        Apply(plan, 0);
         _setCrossfader(_current.CrossfaderEnd);
+    }
+
+    /// <summary>
+    /// Whether both songs have their stems now, so a transition can be mixed by them.
+    /// </summary>
+    bool BothHaveStems => _current.HasStems && _other.HasStems;
+
+    /// <summary>
+    /// Has the transition coming up mixed by stems, if it can be and both songs have them now, as the new song's may
+    /// only be ready after the transition's been planned: its vocals and bass held back from then on.
+    /// </summary>
+    void MixByStemsIfReady()
+    {
+        if (_plan is not { Stems: false } plan || !TransitionPlanner.SwapsStems(plan.Kind) || !BothHaveStems)
+            return;
+        _plan = plan with { Stems = true };
+        Apply(_plan, 0);
+        Log?.Invoke($"Auto-Mix: mixing into {Songs[_next].Title} by stems");
     }
 
     static MixSong Describe(IMixDeck deck) => new(deck.Analysis, deck.Duration.TotalSeconds, deck.CuePoint.TotalSeconds, deck.LevelsBetween);
@@ -766,17 +836,23 @@ sealed class AutoMix
         Follow(plan);
         var progress = (position - plan.StartAt) / (plan.EndAt - plan.StartAt);
         Status = $"{plan.Description}, {Math.Clamp(progress, 0, 1) * 100:0}%";
-        Apply(plan.Kind, progress);
+        Apply(plan, progress);
         if (progress >= 1 || _currentEnded)
             Finish();
     }
 
-    void Apply(TransitionKind kind, double progress)
+    void Apply(MixPlan plan, double progress)
     {
-        var moves = TransitionPlanner.At(kind, progress);
+        var moves = TransitionPlanner.At(plan.Kind, progress, plan.Stems);
         _setCrossfader(_current.CrossfaderEnd + (_other.CrossfaderEnd - _current.CrossfaderEnd) * moves.Crossfade);
         (_current.Low, _current.Mid, _current.High, _current.Filter) = (moves.OutLow, moves.OutMid, moves.OutHigh, moves.OutFilter);
         (_other.Low, _other.Filter) = (moves.InLow, moves.InFilter);
+        if (!plan.Stems)
+            return;
+        SetStem(_current, Stem.Vocals, moves.OutVocals);
+        SetStem(_current, Stem.Bass, moves.OutBass);
+        SetStem(_other, Stem.Vocals, moves.InVocals);
+        SetStem(_other, Stem.Bass, moves.InBass);
     }
 
     /// <summary>
@@ -795,6 +871,8 @@ sealed class AutoMix
         old.Tempo = 0;
         FlatEq(old);
         FlatEq(_other);
+        FullStems(old);
+        FullStems(_other);
         _setCrossfader(_other.CrossfaderEnd);
         SwapDecks();
         if (_current.Analysis?.Grid is { } grid && Math.Abs(_current.Tempo) > 1e-4)
@@ -813,6 +891,8 @@ sealed class AutoMix
         _current.Pause();
         FlatEq(_current);
         FlatEq(_other);
+        FullStems(_current);
+        FullStems(_other);
         if (!_incomingPlaying)
             _other.Play();
         _setCrossfader(_other.CrossfaderEnd);
@@ -884,6 +964,10 @@ sealed class AutoMix
                 || MathF.Abs(deck.High - left.High) > TOLERANCE
                 || MathF.Abs(deck.Filter - left.Filter) > TOLERANCE
                 || Math.Abs(deck.Tempo - left.Tempo) > TOLERANCE
+                || MathF.Abs(deck.StemLevel(Stem.Vocals) - left.Vocals) > TOLERANCE
+                || MathF.Abs(deck.StemLevel(Stem.Drums) - left.Drums) > TOLERANCE
+                || MathF.Abs(deck.StemLevel(Stem.Bass) - left.Bass) > TOLERANCE
+                || MathF.Abs(deck.StemLevel(Stem.Instruments) - left.Instruments) > TOLERANCE
             )
                 return true;
 
@@ -915,10 +999,40 @@ sealed class AutoMix
     {
         _crossfaderLeft = _getCrossfader();
         foreach (var deck in _decks)
-            _left[deck] = new LeftAs(deck.Volume, deck.Low, deck.Mid, deck.High, deck.Filter, deck.Tempo, deck.FilePath, deck.IsPlaying, deck.Position.TotalSeconds);
+            _left[deck] = new LeftAs(
+                deck.Volume,
+                deck.Low,
+                deck.Mid,
+                deck.High,
+                deck.Filter,
+                deck.Tempo,
+                deck.FilePath,
+                deck.IsPlaying,
+                deck.Position.TotalSeconds,
+                deck.StemLevel(Stem.Vocals),
+                deck.StemLevel(Stem.Drums),
+                deck.StemLevel(Stem.Bass),
+                deck.StemLevel(Stem.Instruments)
+            );
     }
 
     static void FlatEq(IMixDeck deck) => (deck.Low, deck.Mid, deck.High, deck.Filter) = (0, 0, 0, 0);
+
+    static void FullStems(IMixDeck deck)
+    {
+        foreach (var stem in Enum.GetValues<Stem>())
+            SetStem(deck, stem, 1);
+    }
+
+    /// <summary>
+    /// Moves a stem to the step nearest <paramref name="level"/>, if the song has stems and it isn't there already.
+    /// </summary>
+    static void SetStem(IMixDeck deck, Stem stem, float level)
+    {
+        var stepped = MathF.Round(level * STEM_STEPS) / STEM_STEPS;
+        if (deck.HasStems && MathF.Abs(deck.StemLevel(stem) - stepped) > TOLERANCE)
+            deck.SetStemLevel(stem, stepped);
+    }
 
     static string Clock(double seconds) => $"{(int)(seconds / 60)}:{(int)(seconds % 60):00}";
 }

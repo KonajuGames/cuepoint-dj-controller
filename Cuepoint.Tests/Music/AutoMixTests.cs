@@ -1,4 +1,5 @@
 using Cuepoint.Audio.Analysis;
+using Cuepoint.Audio.Stems;
 using Cuepoint.Music;
 using static Cuepoint.Tests.Music.LibraryFileTests;
 
@@ -282,6 +283,35 @@ public sealed class AutoMixTests
         }
     }
 
+    [Theory]
+    [InlineData((int)TransitionKind.Blend)]
+    [InlineData((int)TransitionKind.BassSwap)]
+    [InlineData((int)TransitionKind.FilterSweep)]
+    [InlineData((int)TransitionKind.Crossfade)]
+    public void By_stems_two_songs_vocals_are_never_in_at_once_and_their_bass_lines_change_places(int which)
+    {
+        var kind = (TransitionKind)which;
+        var start = TransitionPlanner.At(kind, 0, stems: true);
+        Assert.Equal((1f, 0f, 1f, 0f), (start.OutVocals, start.InVocals, start.OutBass, start.InBass));
+        var end = TransitionPlanner.At(kind, 1, stems: true);
+        Assert.Equal((0f, 1f, 0f, 1f), (end.OutVocals, end.InVocals, end.OutBass, end.InBass));
+        for (var p = 0.0; p <= 1; p += 0.005)
+        {
+            var moves = TransitionPlanner.At(kind, p, stems: true);
+            Assert.True(moves.OutVocals == 0 || moves.InVocals == 0, $"both vocals in at {p}");
+            Assert.Equal(1, moves.OutBass + moves.InBass, 3);
+            // The stems are a layer on top: the EQ moves as it would without them.
+            Assert.Equal(TransitionPlanner.At(kind, p) with { OutVocals = moves.OutVocals, InVocals = moves.InVocals, OutBass = moves.OutBass, InBass = moves.InBass }, moves);
+        }
+    }
+
+    [Fact]
+    public void Without_stems_or_in_an_echo_out_every_stem_stays_full()
+    {
+        foreach (var moves in new[] { TransitionPlanner.At(TransitionKind.Blend, 0.5), TransitionPlanner.At(TransitionKind.EchoOut, 0.5, stems: true) })
+            Assert.Equal((1f, 1f, 1f, 1f), (moves.OutVocals, moves.InVocals, moves.OutBass, moves.InBass));
+    }
+
     [Fact]
     public void An_echo_out_cuts_the_sound_and_leaves_the_echo()
     {
@@ -320,6 +350,21 @@ public sealed class AutoMixTests
         public Func<double, double, BandLevels> Levels { get; set; } = (_, _) => default;
         public FakeDeck? Master { get; set; }
 
+        public bool HasStems { get; set; }
+        public float[] Stems { get; } = [1, 1, 1, 1];
+        public int StemSets { get; private set; }
+        public bool WantsStems { get; set; }
+
+        public float StemLevel(Stem stem) => HasStems ? Stems[(int)stem] : 1;
+
+        public void SetStemLevel(Stem stem, float level)
+        {
+            if (!HasStems)
+                return;
+            Stems[(int)stem] = level;
+            StemSets++;
+        }
+
         public BandLevels LevelsBetween(double start, double finish) => Levels(start, finish);
         public void SetEcho(bool on) => Echo = on;
         public void Play() => IsPlaying = true;
@@ -352,6 +397,7 @@ public sealed class AutoMixTests
         public readonly List<(Song Song, FakeDeck Deck)> Loads = [];
         public Func<Song, bool> WillLoad = _ => true;
         public Func<Song, (TrackAnalysis? Analysis, double Seconds)> Describe = _ => (Analysed(125), 300);
+        public Func<Song, bool> Separated = _ => false;
 
         public static TrackAnalysis Analysed(double bpm, double seconds = 300) => new(BeatGrid.Constant(bpm, FIRST_BEAT, seconds), -9, 0.9f, AMinor);
 
@@ -376,6 +422,8 @@ public sealed class AutoMixTests
             }
             var (analysis, seconds) = Describe(song);
             (deck.FilePath, deck.Analysis, deck.Duration, deck.Seconds, deck.Levels) = (song.Path, analysis, TimeSpan.FromSeconds(seconds), 0, Beats(analysis?.Bpm ?? 125));
+            deck.HasStems = Separated(song);
+            Array.Fill(deck.Stems, 1f);
         }
 
         /// <summary>
@@ -962,5 +1010,79 @@ public sealed class AutoMixTests
     {
         Assert.Equal((null, null), TransitionPlanner.Sections(Song_(125, AMinor)));
         Assert.Equal((null, null), TransitionPlanner.Sections(new MixSong(null, 300, 0, Beats(125))));
+    }
+
+    [Fact]
+    public void Where_both_songs_have_stems_it_mixes_by_them_and_puts_them_back_after()
+    {
+        var rig = new Rig(2) { Separated = _ => true }.Started();
+        Assert.True(rig.A.WantsStems);
+        Assert.True(rig.B.WantsStems);
+
+        var plan = PlanOf(rig);
+        Assert.True(plan.Stems);
+        Assert.EndsWith("by stems", plan.Description);
+        Assert.Equal(0, rig.B.StemLevel(Stem.Vocals));
+        Assert.Equal(0, rig.B.StemLevel(Stem.Bass));
+
+        var outWent = false;
+        while (rig.Mix.CurrentIndex == 0)
+        {
+            rig.Run(0.025);
+            if (rig.Mix.CurrentIndex != 0)
+                break;
+            Assert.True(rig.A.StemLevel(Stem.Vocals) == 0 || rig.B.StemLevel(Stem.Vocals) == 0);
+            outWent |= rig.A.StemLevel(Stem.Vocals) == 0;
+        }
+
+        Assert.True(outWent);
+        Assert.True(rig.Mix.IsRunning);
+        Assert.All(new[] { rig.A, rig.B }, deck => Assert.Equal([1f, 1f, 1f, 1f], deck.Stems));
+        // In steps, not every frame.
+        Assert.InRange(rig.A.StemSets + rig.B.StemSets, 4, 40);
+
+        rig.Mix.Stop("Stopped");
+        Assert.False(rig.A.WantsStems);
+        Assert.False(rig.B.WantsStems);
+    }
+
+    [Fact]
+    public void Stems_ready_after_the_plan_still_mix_by_them()
+    {
+        var rig = new Rig(2).Started();
+        rig.A.HasStems = true;
+        var plan = PlanOf(rig);
+        Assert.False(plan.Stems);
+
+        rig.B.HasStems = true;
+        rig.Run(0.1);
+
+        Assert.True(rig.Mix.Plan!.Stems);
+        Assert.Equal(0, rig.B.StemLevel(Stem.Vocals));
+        Assert.True(rig.Mix.IsRunning);
+    }
+
+    [Fact]
+    public void Without_stems_on_both_it_mixes_by_EQ_alone()
+    {
+        var rig = new Rig(2) { Separated = song => song.Title == "Song 1" }.Started();
+
+        Assert.False(PlanOf(rig).Stems);
+        while (rig.Mix.CurrentIndex == 0)
+            rig.Run(0.5);
+        Assert.Equal(0, rig.A.StemSets);
+    }
+
+    [Fact]
+    public void A_stem_turned_down_by_hand_takes_it_over()
+    {
+        var rig = new Rig(2) { Separated = _ => true }.Started();
+        rig.Run(1);
+
+        rig.A.SetStemLevel(Stem.Drums, 0);
+        rig.Run(0.025);
+
+        Assert.False(rig.Mix.IsRunning);
+        Assert.Equal("You took over", rig.Mix.Status);
     }
 }

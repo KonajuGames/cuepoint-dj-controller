@@ -51,29 +51,44 @@ sealed record MixSong(TrackAnalysis? Analysis, double Duration, double CuePoint,
 /// upset it. <paramref name="IncomingAt"/> is when the new song starts, from <paramref name="IncomingFrom"/> seconds
 /// into it, which for matched beats is a bar before it's heard, to line up. <paramref name="BeatShift"/> is how far
 /// from the old song's beat the new song's grid should be held, as a fraction of a beat, so that what's heard lands
-/// together even where a grid's a little out, or on the off-beat.
+/// together even where a grid's a little out, or on the off-beat. <paramref name="Stems"/> is whether it's mixed by
+/// stems too, as both songs have them (see <see cref="TransitionPlanner.SwapsStems"/>).
 /// </summary>
-sealed record MixPlan(TransitionKind Kind, int Bars, double StartAt, double EndAt, double IncomingAt, double IncomingFrom, bool BeatMatched, double BeatShift = 0)
+sealed record MixPlan(TransitionKind Kind, int Bars, double StartAt, double EndAt, double IncomingAt, double IncomingFrom, bool BeatMatched, double BeatShift = 0, bool Stems = false)
 {
     /// <summary>
     /// What to call it, to show.
     /// </summary>
     public string Description =>
-        Kind switch
+        (Kind switch
         {
             TransitionKind.Blend => $"Long blend, {Bars} bars",
             TransitionKind.BassSwap => $"Bass swap, {Bars} bars",
             TransitionKind.FilterSweep => $"Filter sweep, {Bars} bars",
             TransitionKind.EchoOut => "Echo out",
             _ => BeatMatched ? $"Beat-matched fade, {Bars} bars" : "Crossfade",
-        };
+        }) + (Stems ? ", by stems" : "");
 }
 
 /// <summary>
 /// Where each control should be partway through a transition. <see cref="Crossfade"/> goes from 0, all the old song,
-/// to 1, all the new; the rest are the two decks' EQ and filter controls, and whether the old song's echo is on.
+/// to 1, all the new; then the two decks' EQ and filter controls, whether the old song's echo is on, and, mixing by
+/// stems, the levels of the two songs' vocals and bass, from 0 to 1.
 /// </summary>
-readonly record struct MixMoves(float Crossfade, float OutLow = 0, float OutMid = 0, float OutHigh = 0, float OutFilter = 0, float InLow = 0, float InFilter = 0, bool Echo = false);
+readonly record struct MixMoves(
+    float Crossfade,
+    float OutLow = 0,
+    float OutMid = 0,
+    float OutHigh = 0,
+    float OutFilter = 0,
+    float InLow = 0,
+    float InFilter = 0,
+    bool Echo = false,
+    float OutVocals = 1,
+    float InVocals = 1,
+    float OutBass = 1,
+    float InBass = 1
+);
 
 /// <summary>
 /// Chooses how and when one song should give way to the next, from their beat grids, keys and how their energy changes
@@ -455,9 +470,28 @@ static class TransitionPlanner
     }
 
     /// <summary>
-    /// Where each control should be <paramref name="progress"/> (0 to 1) of the way through a transition.
+    /// Whether a transition of this kind is mixed by stems as well, where both songs have them: all but an echo-out,
+    /// which has the new song come in only once the old one's sound has gone.
     /// </summary>
-    public static MixMoves At(TransitionKind kind, double progress)
+    public static bool SwapsStems(TransitionKind kind) => kind != TransitionKind.EchoOut;
+
+    /// <summary>
+    /// Where each control should be <paramref name="progress"/> (0 to 1) of the way through a transition, mixing by
+    /// stems if <paramref name="stems"/> and the kind <see cref="SwapsStems"/>: then the old song's vocals go out
+    /// before the middle and the new song's only come in after it, so two singers are never heard at once, and the
+    /// bass lines change places in the middle, as the EQ's basses do in a bass swap, so two never clash.
+    /// </summary>
+    public static MixMoves At(TransitionKind kind, double progress, bool stems = false)
+    {
+        var moves = EqMoves(kind, progress);
+        if (!stems || !SwapsStems(kind))
+            return moves;
+        var p = Math.Clamp(progress, 0, 1);
+        var swap = Ramp(p, 0.46, 0.54);
+        return moves with { OutVocals = 1 - Ramp(p, 0.3, 0.45), InVocals = Ramp(p, 0.55, 0.7), OutBass = 1 - swap, InBass = swap };
+    }
+
+    static MixMoves EqMoves(TransitionKind kind, double progress)
     {
         var p = Math.Clamp(progress, 0, 1);
         switch (kind)

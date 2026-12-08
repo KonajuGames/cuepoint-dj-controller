@@ -156,7 +156,7 @@ Stems are separated in the background already, for the STEMS pads and DJ edits; 
 | # | Item | Size | Notes |
 |---|---|---|---|
 | 44 | **Effects on one stem**: a deck's echo or reverb on its vocals, drums, bass or instruments alone (echo and reverb done) | M | `StemSend` rebuilds the stem as the deck plays it, from the track's place (SDL reports it to within a frame), through a key lock read in step with the deck's and its EQ; echo and reverb are fed from it while the song passes dry. Chosen from FX's right-click menu, which has an echo out of the vocals (23) too. Still to do: the gate, crusher and flanger on one stem, which change the sound rather than add to it, so need the stem taken out of the track and put back after them. |
-| 45 | **Stem transitions in Auto-Mix**: the incoming song's vocals held back until the outgoing one's are out | M | Where both songs are separated, `TransitionPlanner` swaps by stems rather than EQ: the bass handed over on the phrase, as the bass swap does, and the vocals never both in at once, so two vocals don't clash. Songs not separated mix as now; Auto-Mix asks for the next song's stems as it's queued. |
+| 45 | ~~**Stem transitions in Auto-Mix**: the incoming song's vocals held back until the outgoing one's are out~~ (done) | M | Where both songs are separated, every transition but an echo-out is mixed by stems on top of its EQ moves: the old song's vocals out before the middle, the new song's in only after it, and the bass lines handed over in the middle, as the bass swap's EQ does. Stem levels move in eighths, as each change rewrites the song's mix. Songs not separated in time mix by EQ alone; a plan made before the new song's stems were ready takes them up once they are. Auto-Mix has each song separated as it's loaded, if the model's there. |
 
 ## Phase 19: Other DJ software
 
@@ -178,7 +178,7 @@ Set aside: Ableton Link (its library is GPL-2.0 unless licensed from Ableton, an
 
 ## Order and dependencies
 
-- **Next:** stems in the mix (18): Auto-Mix's stem transitions (45), then the gate, crusher and flanger on one stem (44). Then other DJ software (19), Rekordbox XML out (48) first, as it's the smallest and the import's code shows its shape. Still waiting on hardware: the Linux version on a Linux computer (see *Needs the hardware*), the controller mappings (31), and live streaming to a real Icecast server (it's tested against a pretend one). MP3 streaming (22) if a native LAME's wanted. Before a gig, `--self-test` (17).
+- **Next:** stems in the mix (18): the gate, crusher and flanger on one stem (44). Then other DJ software (19), Rekordbox XML out (48) first, as it's the smallest and the import's code shows its shape. Still waiting on hardware: the Linux version on a Linux computer (see *Needs the hardware*), the controller mappings (31), and live streaming to a real Icecast server (it's tested against a pretend one). MP3 streaming (22) if a native LAME's wanted. Before a gig, `--self-test` (17).
 - **Builds on:** (17) uses the capture mode's scratch folder and made-up songs; (20) lets (9) edit genre too; (22)'s MP3 needs an encoder library; (23) and (26) use Auto-Mix's phrase finding; (27) uses the intro and outro marks; (44) and (45) use the stems the STEMS pads have; (48) is Rekordbox's XML import the other way round.
 - **Shared:** (1) and (3) score songs the same way; (2) gives (1) history beyond this session.
 - **Framework:** (13), and the Mac menu bar (35) and Linux desktop (40), are in cue-framework, so build and test Cuedeck with them too.

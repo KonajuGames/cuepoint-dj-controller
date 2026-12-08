@@ -2547,7 +2547,7 @@ static int Run(ScreenshotTool.Request? capture)
     // drive has of that name asks first.
     // Plays a list by itself on the two decks, in its own panel beside the song list.
     var autoMix = new AutoMix(
-        [new MixDeck(deckA, 0), new MixDeck(deckB, 1)],
+        [new MixDeck(deckA, 0, StemPadsFor(deckA)), new MixDeck(deckB, 1, StemPadsFor(deckB))],
         () => audio.Crossfader,
         value => audio.Crossfader = value,
         (song, deck) => Load(song, ((MixDeck)deck).Deck, byHand: false)
