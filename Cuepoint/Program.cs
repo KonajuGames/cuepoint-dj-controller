@@ -1023,6 +1023,37 @@ static int Run(ScreenshotTool.Request? capture)
             : $"Exported {count} {(count == 1 ? "song" : "songs")} played to {chosen.Path}"
         );
     }
+    // The library for Rekordbox to import, to take to CDJs from there: every song, with its hot cues, memory cues,
+    // beat grid, key and notes, and the virtual folders as playlists.
+    void ExportRekordbox()
+    {
+        var owner = OperatingSystem.IsWindows() ? WindowChrome.Handle : 0;
+        (string Description, string Pattern)[] types = [("Rekordbox XML", "*.xml")];
+        if (WindowsShell.AskWhereToSave(owner, "Export Rekordbox XML", types, "Cuepoint for Rekordbox", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)) is not { } chosen)
+            return;
+        var folders = virtualFolders.All.Select(folder => (folder.DisplayName, virtualFolders.SongsIn(folder))).ToList();
+        var songs = library.Songs.Concat(folders.SelectMany(folder => folder.Item2)).DistinctBy(song => song.Path, StringComparer.OrdinalIgnoreCase).ToList();
+        // Their analyses and notes, for any not looked up yet.
+        analyser.LookUp(songs);
+        var tracks = songs
+            .Select(song => new RekordboxTrack(
+                song,
+                database.GetHotcues(song.Path),
+                database.GetHotcueDetails(song.Path),
+                database.GetMemoryCues(song.Path),
+                database.GetMemoryLoops(song.Path),
+                database.GetCuePoint(song.Path)
+            ))
+            .ToList();
+        var playlists = folders.Select(folder => (folder.DisplayName, (IReadOnlyList<string>)folder.Item2.Select(song => song.Path).ToList())).ToList();
+        var document = RekordboxXmlExport.Write(tracks, playlists, pad => AppTheme.HotcuePalette[pad % 8].Hex, AppInfo.ShortVersion, OperatingSystem.IsWindows());
+        var error = RekordboxXmlExport.Save(document, chosen.Path);
+        screen.Log(
+            error is not null ? $"Couldn't export the Rekordbox XML: {error}"
+            : $"Exported {tracks.Count} {(tracks.Count == 1 ? "song" : "songs")} and {folders.Count} {(folders.Count == 1 ? "playlist" : "playlists")} to {chosen.Path}; in Rekordbox, choose it under Preferences > Advanced > Database > rekordbox xml"
+        );
+    }
+
     browser.IsPlayed = song => plays.Contains(song.Path);
     browser.HasStems = song => separator.HasStemsQuickly(song.Path);
 
@@ -2925,7 +2956,10 @@ static int Run(ScreenshotTool.Request? capture)
                     new MenuItem("Recursive", () => ToggleRecursive(node), Checked: library.Recursive),
                     // Other DJ software's libraries, one format to a line, more to come.
                     new MenuItem("Import", [new MenuItem("Rekordbox XML...", () => afterEvents.Enqueue(ImportRekordbox)), SeratoCuesFor(node, "Serato cues and grids")]),
-                    new MenuItem("Export", [new MenuItem("Play history...", () => afterEvents.Enqueue(ExportHistory))]),
+                    new MenuItem(
+                        "Export",
+                        [new MenuItem("Play history...", () => afterEvents.Enqueue(ExportHistory)), new MenuItem("Rekordbox XML...", () => afterEvents.Enqueue(ExportRekordbox))]
+                    ),
                     new MenuItem(
                         "Recording's tracklist",
                         [
@@ -3943,6 +3977,7 @@ static int Run(ScreenshotTool.Request? capture)
                     MacMenuItem.Separator,
                     new("Import Rekordbox XML…", Later(ImportRekordbox)),
                     new("Export Play History…", Later(ExportHistory)),
+                    new("Export Rekordbox XML…", Later(ExportRekordbox)),
                     MacMenuItem.Separator,
                     new(
                         "Record the Mix",

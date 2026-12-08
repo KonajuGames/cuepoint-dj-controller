@@ -72,6 +72,8 @@ sealed class ImportedLibraries
             .Where(place => place.Length > 0)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .SelectMany(XmlFilesIn)
+            // Cuepoint's own, made for Rekordbox, isn't Rekordbox's: only if it's chosen.
+            .Where(path => !RekordboxXml.IsCuepointExport(path))
             .Concat((chosen ?? []).Where(File.Exists))
             .Select(Path.GetFullPath)
             .Distinct(StringComparer.OrdinalIgnoreCase)

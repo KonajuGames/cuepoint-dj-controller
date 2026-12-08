@@ -99,7 +99,7 @@
 <li class="toc-section"><a class="entry" href="#deleting"><span class="num">10.12</span><span class="title">Deleting songs</span><span class="dots"></span><span class="pg">30</span></a></li>
 <li class="toc-section"><a class="entry" href="#export-drive"><span class="num">10.13</span><span class="title">Exporting to a USB drive</span><span class="dots"></span><span class="pg">30</span></a></li>
 <li class="toc-section"><a class="entry" href="#imports"><span class="num">10.14</span><span class="title">Rekordbox, Serato, VirtualDJ and Apple Music</span><span class="dots"></span><span class="pg">30</span></a></li>
-<li class="toc-section"><a class="entry" href="#looks"><span class="num">10.15</span><span class="title">Looks, text and screen size</span><span class="dots"></span><span class="pg">30</span></a></li>
+<li class="toc-section"><a class="entry" href="#looks"><span class="num">10.15</span><span class="title">Looks, text and screen size</span><span class="dots"></span><span class="pg">31</span></a></li>
 <li class="toc-chapter"><a class="entry" href="#automix"><span class="num">11</span><span class="title">Auto-Mix and Up next</span><span class="dots"></span><span class="pg">32</span></a></li>
 <li class="toc-section"><a class="entry" href="#automix-start"><span class="num">11.1</span><span class="title">Starting Auto-Mix</span><span class="dots"></span><span class="pg">32</span></a></li>
 <li class="toc-section"><a class="entry" href="#automix-control"><span class="num">11.2</span><span class="title">Taking over and pausing</span><span class="dots"></span><span class="pg">33</span></a></li>
@@ -718,6 +718,17 @@
   <li><b>Apple Music</b> (Mac): the playlists you've made in Apple Music show under <b>Apple Music</b>, in their folders, smart playlists too, with the songs that are on this Mac. Apple Music's own lists, such as Library and Purchased, aren't brought in. They're read as Cuepoint starts, so a playlist changed in Apple Music shows its changes the next time it starts.</li>
 </ul>
 <p>Hot cues you clear in Cuepoint don't come back from these imports.</p>
+
+<h3 id="rekordbox-export" data-ix="Rekordbox!exporting to; Export!Rekordbox XML; CDJs">Taking your work to Rekordbox</h3>
+<p>To play a set prepared in Cuepoint on CDJs, choose <b>Export › Rekordbox XML</b> on the Music library's right-click menu (Mac: <b>File › Export Rekordbox XML…</b>) and save the file. It has every song in the library and in your virtual folders, with:</p>
+<ul>
+  <li>its hot cues, with their names, colours and loops;</li>
+  <li>its memory cues and loops, and its cue point as a memory cue, so a CDJ starts there;</li>
+  <li>its beat grid, drifting tempos and bars included, as you've fixed it;</li>
+  <li>its key, tempo, rating, comment and colour.</li>
+</ul>
+<p>Your virtual folders come with it as playlists. In Rekordbox, choose the file under <b>Preferences › Advanced › Database › rekordbox xml</b>; it shows in Rekordbox's browser under <b>rekordbox xml</b>, to import songs and playlists from and export to a USB drive for the CDJs as usual. Cuepoint doesn't list its own export under <b>Rekordbox</b>, even in a folder it looks in.</p>
+
 <aside class="platform" data-ix="Rekordbox!finding the XML on a Mac" id="ix-30">
   <p class="platform-title">Windows, Mac and Linux</p>
   <p>On Windows and Linux, Cuepoint looks for a Rekordbox XML in Documents, Music, Desktop, Downloads and the library's folder. On a Mac it looks only in Music and the library's folder, so macOS doesn't ask for permission each time it starts; choose one kept elsewhere with <b>File › Import Rekordbox XML…</b>.</p>
@@ -1070,7 +1081,7 @@
   <thead><tr><th>Menu</th><th>Items</th></tr></thead>
   <tbody>
     <tr><td><b>Cuepoint</b></td><td>About Cuepoint, Settings… (⌘ ,), Services, Hide Cuepoint (⌘ H), Hide Others (⌥ ⌘ H), Show All, Quit Cuepoint (⌘ Q, which asks first while a deck plays)</td></tr>
-    <tr><td><b>File</b></td><td>New Smart Playlist…, New Virtual Folder…, Import Rekordbox XML…, Export Play History…, Record the Mix / Stop Recording, Back Up Settings…, Restore Settings…</td></tr>
+    <tr><td><b>File</b></td><td>New Smart Playlist…, New Virtual Folder…, Import Rekordbox XML…, Export Play History…, Export Rekordbox XML…, Record the Mix / Stop Recording, Back Up Settings…, Restore Settings…</td></tr>
     <tr><td><b>Edit</b></td><td>Undo (⌘ Z), Cut, Copy, Paste, Select All, Find (⌘ F)</td></tr>
     <tr><td><b>Decks</b></td><td>Load the selected song or the next in Up Next onto deck A or B, Unload deck A or B, Preview in the Headphones (⌘ P), Panic: Everything Back to Neutral (⌘ Delete)</td></tr>
     <tr><td><b>View</b></td><td>Enter Full Screen (Ctrl ⌘ F)</td></tr>
@@ -1214,6 +1225,7 @@
 <div class="term">Buffer size, <a class="page" href="#buffer">23</a></div>
 <div class="letter">C</div>
 <div class="term">Camelot wheel, <a class="page" href="#key">14</a>, <a class="page" href="#ix-62">54</a></div>
+<div class="term">CDJs, <a class="page" href="#rekordbox-export">30</a></div>
 <div class="term">Censor, <a class="page" href="#censor">14</a></div>
 <div class="term">Changing keys, <a class="page" href="#changing-keys">43</a></div>
 <div class="term">Check for a set, <a class="page" href="#check-set">33</a></div>
@@ -1261,6 +1273,8 @@
 <div class="term">Energy rating, <a class="page" href="#analysis">20</a></div>
 <div class="term">EQ, <a class="page" href="#channels">22</a></div>
 <div class="term">errors.log, <a class="page" href="#ix-43">44</a></div>
+<div class="term">Export</div>
+<div class="sub">Rekordbox XML, <a class="page" href="#rekordbox-export">30</a></div>
 <div class="term">Export to drive, <a class="page" href="#export-drive">30</a></div>
 <div class="letter">F</div>
 <div class="term">FFmpeg, <a class="page" href="#ix-6">8</a>, <a class="page" href="#ix-56">52</a></div>
@@ -1310,7 +1324,7 @@
 <div class="term">Kills, <a class="page" href="#channels">22</a></div>
 <div class="term">Knobs, <a class="page" href="#ix-25">22</a></div>
 <div class="letter">L</div>
-<div class="term">Large text, <a class="page" href="#looks">30</a></div>
+<div class="term">Large text, <a class="page" href="#looks">31</a></div>
 <div class="term">Latency, <a class="page" href="#buffer">23</a></div>
 <div class="term">Lighting, <a class="page" href="#lighting">38</a></div>
 <div class="term">Limiter, <a class="page" href="#master">23</a></div>
@@ -1325,7 +1339,7 @@
 <div class="term">Live streaming, <a class="page" href="#streaming">36</a></div>
 <div class="term">Load protection, <a class="page" href="#ix-12">13</a></div>
 <div class="term">Loading songs, <a class="page" href="#loading">13</a></div>
-<div class="term">Looks, <a class="page" href="#looks">30</a></div>
+<div class="term">Looks, <a class="page" href="#looks">31</a></div>
 <div class="term">Loop in and out, <a class="page" href="#manual-loops">16</a></div>
 <div class="term">Loop rolls, <a class="page" href="#rolls">16</a></div>
 <div class="term">Loops, <a class="page" href="#loops">16</a></div>
@@ -1390,7 +1404,8 @@
 <div class="term">Recursive folders, <a class="page" href="#ix-28">26</a></div>
 <div class="term">Recycle Bin, <a class="page" href="#deleting">30</a></div>
 <div class="term">Rekordbox, <a class="page" href="#imports">30</a></div>
-<div class="sub">finding the XML on a Mac, <a class="page" href="#ix-30">30</a></div>
+<div class="sub">exporting to, <a class="page" href="#rekordbox-export">30</a></div>
+<div class="sub">finding the XML on a Mac, <a class="page" href="#ix-30">31</a></div>
 <div class="term">Reloop, <a class="page" href="#manual-loops">16</a></div>
 <div class="term">Restoring settings, <a class="page" href="#backup">42</a></div>
 <div class="term">Reverb, <a class="page" href="#deck-effects">24</a></div>
@@ -1399,7 +1414,7 @@
 <div class="letter">S</div>
 <div class="term">Sampler, <a class="page" href="#sampler">17</a></div>
 <div class="sub">sampling from a deck, <a class="page" href="#ix-16">17</a></div>
-<div class="term">Screen size, <a class="page" href="#looks">30</a></div>
+<div class="term">Screen size, <a class="page" href="#looks">31</a></div>
 <div class="sub">Windows, Mac and Linux, <a class="page" href="#ix-31">31</a></div>
 <div class="term">Search, <a class="page" href="#search">27</a></div>
 <div class="sub">syntax, <a class="page" href="#search">27</a></div>
@@ -1439,7 +1454,7 @@
 <div class="sub">range of fader, <a class="page" href="#tempo">13</a></div>
 <div class="term">Tempo fader, <a class="page" href="#tempo">13</a></div>
 <div class="term">Tempo range, <a class="page" href="#tempo-range">21</a></div>
-<div class="term">Themes, <a class="page" href="#looks">30</a></div>
+<div class="term">Themes, <a class="page" href="#looks">31</a></div>
 <div class="term">Title bar, <a class="page" href="#title-bar">10</a></div>
 <div class="term">Tracklist, editing, <a class="page" href="#tracklist">36</a></div>
 <div class="term">Trash, <a class="page" href="#deleting">30</a></div>

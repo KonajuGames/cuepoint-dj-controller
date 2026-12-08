@@ -166,7 +166,7 @@ Rekordbox, Serato, VirtualDJ and Apple Music come in already; this brings the ot
 |---|---|---|---|
 | 46 | **Traktor's collection**: playlists, hot cues, loops and beat grids from `collection.nml` | M | Found where Traktor keeps it (Documents\Native Instruments, by version), shown under **Traktor** in the folder list, cues and grids for songs without their own here, as Rekordbox's XML is. |
 | 47 | **Engine DJ's library**: playlists, cues and grids from `m.db` | M | Engine DJ (Denon and Numark's standalone players) keeps a SQLite library in `Engine Library` on the computer and on each USB drive; read like VirtualDJ's, from any drive, its songs found under whatever drive letter it has. |
-| 48 | **A Rekordbox XML out**: virtual folders, hot cues, memory cues and beat grids | S–M | **Export > Rekordbox XML**, which Rekordbox imports, so a set prepared in Cuepoint goes onto CDJs through it. The reverse of the import, with names and colours. |
+| 48 | ~~**A Rekordbox XML out**: virtual folders, hot cues, memory cues and beat grids~~ (done) | S–M | **Export > Rekordbox XML** (Mac: File > Export Rekordbox XML…), which Rekordbox imports, so a set prepared in Cuepoint goes onto CDJs through it. `RekordboxXmlExport` writes every song in the library and the virtual folders: hot cues with names, colours and hot loops, memory cues and loops with the cue point among them, beat grids marker by marker with each one's beat of the bar, and key, tempo, rating, comment and colour; the virtual folders as playlists. Read back by the import in the tests. Cuepoint's own export is marked as its PRODUCT, so it isn't listed under **Rekordbox** if it's saved where Cuepoint looks. Still to be tried in Rekordbox itself. |
 
 ## Phase 20: The room
 
@@ -178,7 +178,7 @@ Set aside: Ableton Link (its library is GPL-2.0 unless licensed from Ableton, an
 
 ## Order and dependencies
 
-- **Next:** other DJ software (19), Rekordbox XML out (48) first, as it's the smallest and the import's code shows its shape. Still waiting on hardware: the Linux version on a Linux computer (see *Needs the hardware*), the controller mappings (31), and live streaming to a real Icecast server (it's tested against a pretend one). MP3 streaming (22) if a native LAME's wanted. Before a gig, `--self-test` (17).
+- **Next:** other DJ software (19): Traktor's collection (46), then Engine DJ's library (47); Rekordbox XML out (48) to be tried in Rekordbox. Still waiting on hardware: the Linux version on a Linux computer (see *Needs the hardware*), the controller mappings (31), and live streaming to a real Icecast server (it's tested against a pretend one). MP3 streaming (22) if a native LAME's wanted. Before a gig, `--self-test` (17).
 - **Builds on:** (17) uses the capture mode's scratch folder and made-up songs; (20) lets (9) edit genre too; (22)'s MP3 needs an encoder library; (23) and (26) use Auto-Mix's phrase finding; (27) uses the intro and outro marks; (44) and (45) use the stems the STEMS pads have; (48) is Rekordbox's XML import the other way round.
 - **Shared:** (1) and (3) score songs the same way; (2) gives (1) history beyond this session.
 - **Framework:** (13), and the Mac menu bar (35) and Linux desktop (40), are in cue-framework, so build and test Cuedeck with them too.

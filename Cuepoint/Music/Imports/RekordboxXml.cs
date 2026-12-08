@@ -78,6 +78,26 @@ static class RekordboxXml
         }
     }
 
+    /// <summary>
+    /// Whether <paramref name="path"/> is a collection Cuepoint wrote for Rekordbox (see
+    /// <see cref="RekordboxXmlExport"/>), by its PRODUCT. Only its start is read.
+    /// </summary>
+    public static bool IsCuepointExport(string path)
+    {
+        try
+        {
+            using var reader = XmlReader.Create(path, Settings);
+            if (reader.MoveToContent() != XmlNodeType.Element || reader.Name != "DJ_PLAYLISTS" || reader.IsEmptyElement)
+                return false;
+            reader.Read();
+            return reader.MoveToContent() == XmlNodeType.Element && reader.Name == "PRODUCT" && reader.GetAttribute("Name") == RekordboxXmlExport.PRODUCT;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or XmlException)
+        {
+            return false;
+        }
+    }
+
     static readonly XmlReaderSettings Settings = new() { DtdProcessing = DtdProcessing.Prohibit, IgnoreWhitespace = true, IgnoreComments = true };
 
     /// <summary>
