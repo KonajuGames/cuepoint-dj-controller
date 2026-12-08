@@ -473,7 +473,8 @@ static class LibraryTree
     }
 
     /// <summary>
-    /// A "Rekordbox" node, with each collection under it and its playlists under that, a "Serato" node, with its
+    /// A "Rekordbox" node, with each collection under it and its playlists under that, a "Traktor" node, with its
+    /// playlists, a "Serato" node, with its
     /// crates, a "VirtualDJ" node, with its virtual folders, and an "Apple Music" node, with its playlists, for each
     /// that has anything.
     /// </summary>
@@ -484,6 +485,10 @@ static class LibraryTree
 
         if (imports.Rekordbox.Count > 0)
             yield return RekordboxRoot(library, imports);
+
+        // Traktor's playlists straight under "Traktor": there's one collection, its newest version's.
+        if (imports.Traktor is [var traktor, ..] && traktor.Playlists.Count > 0)
+            yield return new(TRAKTOR, LibraryNodeKind.Group, children: () => traktor.Playlists.Select(node => RekordboxNode(library, node)));
 
         if (imports.Serato.Count > 0)
         {
@@ -523,6 +528,11 @@ static class LibraryTree
             yield return new(APPLE_MUSIC, LibraryNodeKind.Group, children: () => playlists.Select(playlist => AppleMusicNode(library, playlist)));
         }
     }
+
+    /// <summary>
+    /// The folder list's name for Traktor's playlists.
+    /// </summary>
+    public const string TRAKTOR = "Traktor";
 
     /// <summary>
     /// The folder list's name for Apple Music's playlists.

@@ -564,7 +564,7 @@ static int Run(ScreenshotTool.Request? capture)
             // Not on a Mac, which would ask to let the app into Documents, the Desktop and Downloads each time it's
             // rebuilt, just to look for an export there; one there comes in by being chosen to import.
             var found = ImportedLibraries.Find(importRoot, VirtualFolders.ReadyDrives().Select(drive => drive.Root), importChosen, personalFolders: !OperatingSystem.IsMacOS(), appleMusic: true);
-            var collections = found.Rekordbox.Concat(found.VirtualDj.Select(home => home.Cues).OfType<RekordboxCollection>());
+            var collections = found.Rekordbox.Concat(found.Traktor).Concat(found.VirtualDj.Select(home => home.Cues).OfType<RekordboxCollection>());
             return (Found: found, Files: collections.ToDictionary(collection => collection, FilesThere));
         },
         read => TakeImports(read.Found, read.Files)
@@ -621,6 +621,17 @@ static int Run(ScreenshotTool.Request? capture)
             if (error is not null)
                 news.Add($"couldn't save them: {error}");
         }
+        // Traktor's, once and again whenever Traktor's written it since, as it does on closing.
+        foreach (var collection in imports.Traktor)
+        {
+            if (!ImportRecord.IsNew(importRecord.Traktor, collection.FilePath))
+                continue;
+            var (brought, error) = ImportCollection(collection, files[collection]);
+            if (brought is not null)
+                news.Add($"brought in {brought} from Traktor's {collection.FilePath}");
+            if (error is not null)
+                news.Add($"couldn't save them: {error}");
+        }
         // VirtualDJ's hot cues, once for each database and again whenever VirtualDJ's written it since.
         foreach (var cues in imports.VirtualDj.Select(home => home.Cues).OfType<RekordboxCollection>())
         {
@@ -634,7 +645,7 @@ static int Run(ScreenshotTool.Request? capture)
         }
         importRecord.Save(importRecordPath);
 
-        folders.RemoveAll(node => node.Kind == LibraryNodeKind.Group && node.Name is "Rekordbox" or "Serato" or "VirtualDJ" or LibraryTree.APPLE_MUSIC);
+        folders.RemoveAll(node => node.Kind == LibraryNodeKind.Group && node.Name is "Rekordbox" or LibraryTree.TRAKTOR or "Serato" or "VirtualDJ" or LibraryTree.APPLE_MUSIC);
         folders.InsertRange(folders.IndexOf(virtualFoldersNode) + 1, LibraryTree.ImportedNodes(library, imports));
         screen.FolderTree.Roots = folders;
         if (lastFolderToRestore is { } last && browser.Source == folders[0] && LibraryTree.Find(folders, last) is { HasSongs: true } node)
@@ -646,6 +657,9 @@ static int Run(ScreenshotTool.Request? capture)
         var kinds = new List<string>();
         if (imports.Rekordbox.Count > 0)
             kinds.Add(imports.Rekordbox.Count == 1 ? "a Rekordbox collection" : $"{imports.Rekordbox.Count} Rekordbox collections");
+        var traktorLists = imports.Traktor.Sum(collection => CountPlaylists(collection.Playlists));
+        if (traktorLists > 0)
+            kinds.Add(traktorLists == 1 ? "a Traktor playlist" : $"{traktorLists} Traktor playlists");
         var crates = imports.Serato.Sum(drive => drive.Crates.Count);
         if (crates > 0)
             kinds.Add(crates == 1 ? "a Serato crate" : $"{crates} Serato crates");
@@ -657,7 +671,7 @@ static int Run(ScreenshotTool.Request? capture)
             kinds.Add(playlists == 1 ? "an Apple Music playlist" : $"{playlists} Apple Music playlists");
         if (kinds.Count == 0)
         {
-            // Only VirtualDJ's hot cues: nothing new in the folder list.
+            // Only VirtualDJ's or Traktor's cues: nothing new in the folder list.
             if (news.Count > 0)
                 screen.Log(string.Join("; ", news));
             return;
@@ -666,6 +680,7 @@ static int Run(ScreenshotTool.Request? capture)
         screen.Log(string.Join("; ", [$"Found {what}, in the folder list", .. news]));
     }
 
+    static int CountPlaylists(IEnumerable<RekordboxNode> nodes) => nodes.Sum(node => node.IsFolder ? CountPlaylists(node.Children) : 1);
     static int CountLists(IEnumerable<VirtualDjList> lists) => lists.Sum(list => list.IsFolder ? CountLists(list.Children) : 1);
     static int CountAppleMusic(IEnumerable<AppleMusicPlaylist> lists) => lists.Sum(list => list.IsFolder ? CountAppleMusic(list.Children) : 1);
 

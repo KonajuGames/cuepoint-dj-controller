@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Cuepoint.Music.Imports;
 
 /// <summary>
-/// What other DJ software has that Cuepoint can use: Rekordbox collections exported as XML, Serato's crates, grouped
+/// What other DJ software has that Cuepoint can use: Rekordbox collections exported as XML, Traktor's collection, Serato's crates, grouped
 /// by the _Serato_ folder they're in (one per drive with any), and VirtualDJ's virtual folders and hot cues, by the
 /// VirtualDJ folder they're in (its home, and one per drive with any); and on a Mac, Apple Music's playlists.
 /// </summary>
@@ -27,6 +27,11 @@ sealed class ImportedLibraries
     }
 
     /// <summary>
+    /// Traktor's collection, if there is one: its newest version's, in the shape of a Rekordbox one.
+    /// </summary>
+    public IReadOnlyList<RekordboxCollection> Traktor { get; init; } = [];
+
+    /// <summary>
     /// Serato's crates, by the drive their _Serato_ folder is for, as "C:".
     /// </summary>
     public IReadOnlyList<(string Drive, IReadOnlyList<SeratoCrate> Crates)> Serato { get; init; } = [];
@@ -41,19 +46,21 @@ sealed class ImportedLibraries
     /// </summary>
     public IReadOnlyList<AppleMusicPlaylist> AppleMusic { get; init; } = [];
 
-    public bool IsEmpty => Rekordbox.Count == 0 && Serato.Count == 0 && VirtualDj.Count == 0 && AppleMusic.Count == 0;
+    public bool IsEmpty => Rekordbox.Count == 0 && Traktor.Count == 0 && Serato.Count == 0 && VirtualDj.Count == 0 && AppleMusic.Count == 0;
 
     /// <summary>
     /// Looks for Rekordbox collections in the folders an export usually goes (Documents, Music, Desktop, Downloads,
     /// Rekordbox's own, and <paramref name="libraryFolder"/>), as well as those <paramref name="chosen"/> to import,
     /// for Serato's crates in the Music folder and at the root of each of <paramref name="driveRoots"/>, and for
     /// VirtualDJ's folders in <paramref name="virtualDjHomes"/> (where VirtualDJ keeps its home, if not given) and at
-    /// the root of each drive. Without <paramref name="personalFolders"/>, Documents, the Desktop and Downloads are
-    /// left alone, as a Mac asks the user before an app looks in each: only Documents' VirtualDJ folder is looked in,
-    /// and only if VirtualDJ is installed. With <paramref name="appleMusic"/>, on a Mac, Apple Music's playlists come
+    /// the root of each drive, and for Traktor's collection in <paramref name="documents"/> (Documents, if not given,
+    /// as below).
+    /// Without <paramref name="personalFolders"/>, Documents, the Desktop and Downloads are left alone, as a Mac asks
+    /// the user before an app looks in each: only Documents' VirtualDJ and Native Instruments folders are looked in,
+    /// and only if VirtualDJ or Traktor is installed. With <paramref name="appleMusic"/>, on a Mac, Apple Music's playlists come
     /// too.
     /// </summary>
-    public static ImportedLibraries Find(string libraryFolder, IEnumerable<string> driveRoots, IEnumerable<string>? chosen = null, IEnumerable<string>? virtualDjHomes = null, bool personalFolders = true, bool appleMusic = false)
+    public static ImportedLibraries Find(string libraryFolder, IEnumerable<string> driveRoots, IEnumerable<string>? chosen = null, IEnumerable<string>? virtualDjHomes = null, bool personalFolders = true, bool appleMusic = false, string? documents = null)
     {
         driveRoots = driveRoots.ToList();
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -93,7 +100,12 @@ sealed class ImportedLibraries
 
         var appleMusicPlaylists = appleMusic && OperatingSystem.IsMacOS() ? AppleMusicLibrary.Playlists() : [];
 
-        return new ImportedLibraries { Rekordbox = rekordbox, Serato = serato, VirtualDj = virtualDj, AppleMusic = appleMusicPlaylists };
+        var traktorFile = documents is not null ? TraktorNml.Find(documents)
+            : personalFolders || TraktorNml.IsInstalled() ? TraktorNml.Find(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments))
+            : null;
+        IReadOnlyList<RekordboxCollection> traktor = traktorFile is not null && TraktorNml.Load(traktorFile) is { } collection ? [collection] : [];
+
+        return new ImportedLibraries { Rekordbox = rekordbox, Traktor = traktor, Serato = serato, VirtualDj = virtualDj, AppleMusic = appleMusicPlaylists };
     }
 
     static IEnumerable<string> XmlFilesIn(string folder)
@@ -110,7 +122,8 @@ sealed class ImportedLibraries
 }
 
 /// <summary>
-/// What's been imported already, so it isn't again: each Rekordbox collection, until it's exported afresh, each
+/// What's been imported already, so it isn't again: each Rekordbox collection, until it's exported afresh, Traktor's
+/// collection, until Traktor writes it again, each
 /// VirtualDJ database, until VirtualDJ writes it again, and each song's Serato hot cues, until its file changes. Without it, hot cues cleared in Cuepoint would come back the next
 /// time. Kept beside the settings.
 /// </summary>
@@ -122,6 +135,11 @@ sealed class ImportRecord
     /// Each Rekordbox collection imported, by path, with when it was last written then, in UTC.
     /// </summary>
     public Dictionary<string, DateTime> Rekordbox { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Traktor's collection imported, by path, with when it was last written then, in UTC.
+    /// </summary>
+    public Dictionary<string, DateTime> Traktor { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Each song looked in for Serato's hot cues, by path, with when it was last written then, in UTC.
@@ -165,6 +183,7 @@ sealed class ImportRecord
             return new()
             {
                 Rekordbox = new(loaded.Rekordbox, StringComparer.OrdinalIgnoreCase),
+                Traktor = new(loaded.Traktor, StringComparer.OrdinalIgnoreCase),
                 Serato = new(loaded.Serato, StringComparer.OrdinalIgnoreCase),
                 VirtualDj = new(loaded.VirtualDj, StringComparer.OrdinalIgnoreCase),
             };
