@@ -45,8 +45,6 @@ the other is the only leader; sync lock made the unlocked deck lead).
   Ubuntu runners, but not on a computer of its own: sound through a real sound card, a controller through ALSA, full
   screen (Ctrl + Shift + F, under Wayland and X11, where WSLg wouldn't show it), stems on the graphics card through
   WebGPU (43, which WSL has no card for), the Open and Save dialogs, the Trash and the keyring.
-- **Try Apple Music on a Mac with its own library:** its playlists in the folder list, its covers, and the media
-  library question coming as Cuepoint starts. GitHub's Mac runners can't answer that question, so the tests skip it.
 
 ## Phase 6: Choosing what to play (done)
 
@@ -132,7 +130,7 @@ the other is the only leader; sync lock made the unlocked deck lead).
 | 33 | **Core Audio** for AAC and ALAC, songs' tags, and their cover pictures | M | Where SDL_mixer can't decode; `EmbeddedCover` reads covers straight from the files, for Linux too. |
 | 34 | **Stems on the graphics card** through Core ML | M | The model's compiled for Core ML the first time and kept. `htdemucs-2`, exported so Core ML takes it whole, separates a song in about 30 seconds on an M1 rather than 44; a Mac with `htdemucs-1` asks to download it, while Windows and Linux keep theirs. |
 | 35 | **A Mac's own ways**: the menu bar, full screen, Retina sizing, the Keychain, the Trash | M | `MacMenuBar` (in cue-framework), `MacFullScreen`, `MacKeychain`. |
-| 36 | **Apple Music's covers and playlists** | M | Through iTunesLibrary, read only when Cuepoint starts for real, so tests and CI don't wait on macOS's question. |
+| 36 | **Apple Music's covers and playlists** | M | Through iTunesLibrary, read only when Cuepoint starts for real, so tests and CI don't wait on macOS's question. Tried on a Mac with its own library: its playlists show in the folder list, and its covers beside songs without their own. |
 
 ## Phase 16: The user guide (done)
 
@@ -153,7 +151,7 @@ the other is the only leader; sync lock made the unlocked deck lead).
 
 ## Order and dependencies
 
-- **Next:** trying the Linux version on a Linux computer and Apple Music on a Mac (see *Needs the hardware*); the controller mappings (31) once there's a DDJ-FLX4 or DDJ-400 to try them on; or MP3 streaming (22) if a native LAME's wanted. Before a gig, `--self-test` (17). Live streaming to a real Icecast server's still to be tried (it's tested against a pretend one).
+- **Next:** trying the Linux version on a Linux computer (see *Needs the hardware*); the controller mappings (31) once there's a DDJ-FLX4 or DDJ-400 to try them on; or MP3 streaming (22) if a native LAME's wanted. Before a gig, `--self-test` (17). Live streaming to a real Icecast server's still to be tried (it's tested against a pretend one).
 - **Builds on:** (17) uses the capture mode's scratch folder and made-up songs; (20) lets (9) edit genre too; (22)'s MP3 needs an encoder library; (23) and (26) use Auto-Mix's phrase finding; (27) uses the intro and outro marks.
 - **Shared:** (1) and (3) score songs the same way; (2) gives (1) history beyond this session.
 - **Framework:** (13), and the Mac menu bar (35) and Linux desktop (40), are in cue-framework, so build and test Cuedeck with them too.
