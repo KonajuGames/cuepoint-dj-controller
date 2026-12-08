@@ -84,9 +84,9 @@ sealed class Demucs : IDisposable
 
     /// <summary>
     /// Whether a Mac uses ONNX Runtime's WebGPU plugin (on Metal) rather than Core ML, to compare the two on a real
-    /// Mac; set by starting Cuepoint with --webgpu-stems. A Mac on GitHub's runners, whose graphics are virtual, ran a
-    /// chunk in about 2.4 seconds through WebGPU against 17 through Core ML, with the same stems to a thousandth, but
-    /// Core ML seemed not to be using the graphics card there.
+    /// Mac; set by starting Cuepoint with --webgpu-stems. On an M1, a four-minute song took 44 seconds through Core ML
+    /// and 53 through WebGPU, with the same stems to within a thousandth, though WebGPU's session was ready in about 3
+    /// seconds against Core ML's 38 (with its compiled model kept).
     /// </summary>
     public static bool WebGpuOnMac { get; set; }
 
