@@ -142,6 +142,49 @@ sealed class StemSeparator(StemCache cache, string modelPath, StemModelDownload?
         }
     }
 
+    /// <summary>
+    /// Gets the model ready in the background, if it's been downloaded, so the first song separated doesn't wait for
+    /// it. That matters on a Mac: Core ML takes about 10 seconds on an M1 to load the model's 32 pieces for the
+    /// graphics card even once it's compiled them, and over 30 the first time an app (by its bundle ID) uses them, or
+    /// after a macOS update, since it keeps what it's made for the graphics card in the app's own Library/Caches folder
+    /// by macOS's build. A song asked for meanwhile waits for it to finish.
+    /// </summary>
+    public Task WarmUp()
+    {
+        if (!HasModel)
+            return Task.CompletedTask;
+        return Task.Run(async () =>
+        {
+            await _one.WaitAsync();
+            try
+            {
+                if (_model is not null || Volatile.Read(ref _disposed))
+                    return;
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                var model = await OnLowPriorityThread(() => new Demucs(ModelPath));
+                // Disposed while it was loading, as the app closed: nothing will use it.
+                if (Volatile.Read(ref _disposed))
+                {
+                    model.Dispose();
+                    return;
+                }
+                _model = model;
+                Console.WriteLine($"Stems: ready on {(model.HasGpu ? model.GpuName : "the processor")} in {watch.Elapsed.TotalSeconds:F1} s");
+            }
+            catch (Exception e)
+            {
+                // Left to be tried again, and the error shown, when a song's separated.
+                ErrorLog.Write("getting the stem model ready", e);
+            }
+            finally
+            {
+                _one.Release();
+            }
+        });
+    }
+
+    bool _disposed;
+
     async Task<SongStems?> Find(StemJob job, PcmAudio audio)
     {
         if (cache.Load(job.Path) is { } cached && cached.Channels == audio.Channels && cached.Frames == audio.Frames)
@@ -214,6 +257,7 @@ sealed class StemSeparator(StemCache cache, string modelPath, StemModelDownload?
 
     public void Dispose()
     {
+        Volatile.Write(ref _disposed, true);
         Download?.Dispose();
         _model?.Dispose();
     }

@@ -192,6 +192,23 @@ public class StemTests
     }
 
     [Fact]
+    public async Task Warming_up_without_the_model_does_nothing()
+    {
+        using var folder = new TempFolder();
+        using var separator = new StemSeparator(new StemCache(folder["stems"]), folder["no model.onnx"]);
+
+        var warming = separator.WarmUp();
+        Assert.True(warming.IsCompleted);
+        await warming;
+
+        // And separating still says the model's missing.
+        var songPath = folder.File("song.mp3");
+        var (song, _, _) = MakeSong(1);
+        var job = separator.Request(songPath, song, separate: true);
+        await Assert.ThrowsAsync<FileNotFoundException>(() => job.Task);
+    }
+
+    [Fact]
     public void Stems_follow_a_song_whose_tags_were_written()
     {
         using var folder = new TempFolder();

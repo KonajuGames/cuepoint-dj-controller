@@ -182,7 +182,11 @@ sealed class Demucs : IDisposable
     /// <summary>
     /// A Mac's graphics card, through Core ML: about three times as fast as half the processor's cores on an M1, with
     /// the same stems to within a ten-thousandth. The model's an ML program, compiled the first time (most of a
-    /// minute) and kept beside it, so it starts again in seconds. The Neural Engine's left out: the model's in 32-bit
+    /// minute) and kept beside it. Core ML then makes each of its 32 pieces ready for the graphics card, keeping that in
+    /// the app's Library/Caches folder by macOS's build: over 30 seconds on an M1 the first time an app's bundle ID
+    /// does it, and about 10 after that, which is why StemSeparator.WarmUp does it as the app starts. It's in 32 pieces
+    /// because Core ML can't take the time branch's convolutions (longer than its 16,384 limit) or Gathers by a single
+    /// index, which run on the processor between them. The Neural Engine's left out: the model's in 32-bit
     /// floats, which it doesn't do, so it's no faster, and it would be compiled for again.
     /// </summary>
     /// <summary>

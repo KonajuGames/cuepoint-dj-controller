@@ -443,6 +443,10 @@ static int Run(ScreenshotTool.Request? capture)
     // The model's downloaded the first time it's wanted, not shipped: see StemModelDownload.
     var modelPath = Path.Combine(appData, "models", "htdemucs.onnx");
     using var separator = new StemSeparator(new StemCache(Path.Combine(appData, "stems")), modelPath, new StemModelDownload(modelPath));
+    // On a Mac, Core ML takes 10 seconds or more to get the model ready, so it's done now, in the background, rather
+    // than when STEMS is first turned on. Elsewhere it's quick enough to wait for.
+    if (OperatingSystem.IsMacOS())
+        _ = separator.WarmUp();
     var stemPads = gridEditors.Select((editor, i) => new StemPads(editor.Deck, separator, editor, rollPads[i], jumpPads[i], samplerPads[i])).ToArray();
     // DJ edits of songs, made from their stems: see DjEdit.
     var djEdits = new DjEdits(separator);
