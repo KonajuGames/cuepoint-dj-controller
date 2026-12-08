@@ -36,7 +36,7 @@ sealed class LibraryWatcher : IDisposable
             InternalBufferSize = 64 * 1024,
         };
         _watcher.Created += OnChanged;
-        _watcher.Changed += OnChanged;
+        _watcher.Changed += OnContentChanged;
         _watcher.Deleted += OnChanged;
         _watcher.Renamed += OnRenamed;
         _watcher.Error += (_, _) => Changed();
@@ -64,6 +64,14 @@ sealed class LibraryWatcher : IDisposable
     {
         if (Matters(e.FullPath))
             Changed();
+    }
+
+    // A folder "changes" when something in it does (a Mac says so of a subfolder even when only the folder itself is
+    // watched), which says nothing its files' own changes don't, and nothing at all when its files aren't watched.
+    void OnContentChanged(object sender, FileSystemEventArgs e)
+    {
+        if (!Directory.Exists(e.FullPath))
+            OnChanged(sender, e);
     }
 
     void OnRenamed(object sender, RenamedEventArgs e)
