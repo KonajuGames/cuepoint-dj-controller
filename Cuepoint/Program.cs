@@ -1522,7 +1522,7 @@ static int Run(ScreenshotTool.Request? capture)
         (settings.StreamHost, settings.StreamPort, settings.StreamMount, settings.StreamName, settings.StreamKbps) = (server.Host, server.Port, server.Mount, server.Name, server.Kbps);
         settings.StreamPassword = Cuepoint.Streaming.SavedSecret.Protect(server.Password) ?? settings.StreamPassword;
         SaveSettings();
-        var stream = new Cuepoint.Streaming.LiveStream(server) { Title = OnAir() };
+        var stream = new Cuepoint.Streaming.LiveStream(server, OnAir());
         (liveStream.Stream, audio.Stream) = (stream, stream);
         screen.Log($"Going live to {server.ListenAt}");
     };

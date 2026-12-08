@@ -86,11 +86,13 @@ sealed unsafe class LiveStream : IDisposable
 
     /// <summary>
     /// Starts streaming to <paramref name="server"/> straight away, at first with nothing but silence until the mix
-    /// comes in.
+    /// comes in, titled <paramref name="title"/> from the start: it's given here, not set after, as the stream can
+    /// begin before anything set after is.
     /// </summary>
-    public LiveStream(StreamServer server)
+    public LiveStream(StreamServer server, string title = "")
     {
         _server = server;
+        _title = title;
         _thread = new Thread(Run) { IsBackground = true, Name = "Live stream" };
         _thread.Start();
     }

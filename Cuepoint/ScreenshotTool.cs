@@ -437,7 +437,7 @@ sealed partial class ScreenshotTool
             }
             catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException or InvalidOperationException) { }
         });
-        var stream = new LiveStream(new StreamServer("127.0.0.1", ((IPEndPoint)server.LocalEndpoint).Port, "self-test", "self-test", "Cuepoint self-test", 128)) { Title = $"{a.Artist} - {a.Title}" };
+        var stream = new LiveStream(new StreamServer("127.0.0.1", ((IPEndPoint)server.LocalEndpoint).Port, "self-test", "self-test", "Cuepoint self-test", 128), $"{a.Artist} - {a.Title}");
         _app.Audio.Stream = stream;
         yield return new Wait(4 * 60);
         var live = stream.State == StreamState.Live;

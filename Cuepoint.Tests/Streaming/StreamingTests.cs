@@ -171,7 +171,7 @@ public class StreamingTests
     public void It_asks_for_the_mount_point_with_the_password_then_streams_Ogg_Opus_titled_with_the_song_playing()
     {
         using var server = new FakeIcecast();
-        using var stream = new LiveStream(Server(server.Port)) { Title = "Glass Horizon - Northern Static" };
+        using var stream = new LiveStream(Server(server.Port), "Glass Horizon - Northern Static");
 
         Assert.True(Within(TimeSpan.FromSeconds(5), () => stream.State == StreamState.Live));
         stream.Write(Tone(0.5));
