@@ -121,7 +121,7 @@ sealed class AppSettings
     public float? ScreenScale { get; set; }
 
     /// <summary>
-    /// Whether the window was full screen as the app closed, so it opens that way again; on a Mac only.
+    /// Whether the window was full screen as the app closed, so it opens that way again; on a Mac or Linux.
     /// </summary>
     public bool FullScreen { get; set; }
 

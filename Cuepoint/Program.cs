@@ -109,6 +109,8 @@ static int Run(ScreenshotTool.Request? capture)
     // Declared first so it's disposed last, after the GPU objects that draw to it. It can't be made too small for the
     // decks and mixer to fit side by side.
     using var window = Glfw.CreateWindow(new GlfwWindow.CreateInfo { Title = "Cuepoint", Size = capture is null ? new int2(1440, 860) : ScreenshotTool.Size });
+    // Full screen on Linux, where the title bar's own buttons show while it is (a Mac has its own; see MacFullScreen).
+    var linuxFullScreen = OperatingSystem.IsLinux() ? new LinuxFullScreen(window) : null;
 
     // How big everything's drawn: as chosen, or as the system has it for the screen; the screenshot's always as
     // designed. On a Mac the window's in points, which a Retina screen draws with two pixels each (see WindowSizing).
@@ -935,16 +937,27 @@ static int Run(ScreenshotTool.Request? capture)
     };
 
     // The window's own buttons, and dragging it by the title bar, which Windows does once told where it is.
-    screen.TitleBar.IsMaximized = () => window.IsMaximised;
+    // On Linux they show only while it's full screen, without the desktop's, where maximise brings it back out.
+    screen.TitleBar.IsMaximized = () => window.IsMaximised || linuxFullScreen?.Is == true;
     screen.TitleBar.MinimizeClicked += window.Iconify;
     screen.TitleBar.MaximizeClicked += () =>
     {
-        if (window.IsMaximised)
+        if (linuxFullScreen?.Is == true)
+            ToggleLinuxFullScreen();
+        else if (window.IsMaximised)
             window.Restore();
         else
             window.Maximize();
     };
     screen.TitleBar.CloseClicked += () => window.ShouldClose = true;
+
+    void ToggleLinuxFullScreen()
+    {
+        if (linuxFullScreen is null)
+            return;
+        linuxFullScreen.Toggle();
+        screen.TitleBar.ShowWindowButtons = linuxFullScreen.Is;
+    }
     screen.TitleBar.OptionsClicked += screen.Options.Open;
     screen.Options.HeadphonesChanged += device =>
     {
@@ -2023,6 +2036,14 @@ static int Run(ScreenshotTool.Request? capture)
         {
             if (pressed)
                 MacFullScreen.Toggle(window);
+            return;
+        }
+
+        // Ctrl + Shift + F does the same on Linux (F11, the usual key there, is deck B's high kill).
+        if (linuxFullScreen is not null && key == GlfwKey.F && (mods & GlfwModifier.Control) != 0 && (mods & GlfwModifier.Shift) != 0)
+        {
+            if (pressed)
+                ToggleLinuxFullScreen();
             return;
         }
 
@@ -4190,6 +4211,8 @@ static int Run(ScreenshotTool.Request? capture)
             // Full screen again if it was as the app last closed, once there's a window to take there.
             if (OperatingSystem.IsMacOS() && capture is null && settings.FullScreen)
                 MacFullScreen.Toggle(window);
+            else if (linuxFullScreen is not null && capture is null && settings.FullScreen)
+                ToggleLinuxFullScreen();
             // Apple Music's library, for its covers, read now the window's up, so macOS asks whether Cuepoint may use
             // it at the start rather than over the decks partway through a mix.
             if (OperatingSystem.IsMacOS() && capture is null)
@@ -4228,6 +4251,8 @@ static int Run(ScreenshotTool.Request? capture)
     settings.BrowserFolder = browser.Source is { } shown && shown != folders[0] ? [.. LibraryTree.PathOf(shown)] : null;
     if (OperatingSystem.IsMacOS() && capture is null)
         settings.FullScreen = MacFullScreen.Is(window);
+    else if (linuxFullScreen is not null && capture is null)
+        settings.FullScreen = linuxFullScreen.Is;
     KeepWaveformSettings();
     SaveSettings();
 
