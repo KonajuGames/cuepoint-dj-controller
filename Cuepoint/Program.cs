@@ -20,6 +20,10 @@ if (args.Contains("--version"))
     return 0;
 }
 
+// --webgpu-stems has a Mac separate stems through ONNX Runtime's WebGPU plugin rather than Core ML, to compare them;
+// each song's time is said on the console.
+Demucs.WebGpuOnMac = args.Contains("--webgpu-stems");
+
 // The screenshot tool (--capture <folder> [--look Light|HighContrast]) and the self-test (--self-test [folder]) run on
 // a scratch app folder and made-up songs, leaving the user's alone.
 var capture = ScreenshotTool.Parse(args);

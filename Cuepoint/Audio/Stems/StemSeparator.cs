@@ -159,7 +159,11 @@ sealed class StemSeparator(StemCache cache, string modelPath, StemModelDownload?
                 _model ??= new Demucs(ModelPath);
                 try
                 {
-                    return _model.Separate(audio, progress => Volatile.Write(ref job._progress, progress), () => Busy);
+                    // How long it took, and on what, for the console: to compare one way of separating with another.
+                    var watch = System.Diagnostics.Stopwatch.StartNew();
+                    var separated = _model.Separate(audio, progress => Volatile.Write(ref job._progress, progress), () => Busy);
+                    Console.WriteLine($"Stems of {System.IO.Path.GetFileName(job.Path)}: {watch.Elapsed.TotalSeconds:F1} s, {(_model.HasGpu ? _model.GpuName : "the processor")} while nothing played");
+                    return separated;
                 }
                 catch (GpuWentWrongException e)
                 {

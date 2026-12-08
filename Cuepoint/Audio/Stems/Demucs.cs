@@ -77,6 +77,19 @@ sealed class Demucs : IDisposable
     /// </summary>
     public bool HasGpu => _gpu is not null;
 
+    /// <summary>
+    /// What separates while nothing's playing, for the console: "DirectML", "Core ML", "WebGPU" or "the processor".
+    /// </summary>
+    public string GpuName { get; private set; } = "the processor";
+
+    /// <summary>
+    /// Whether a Mac uses ONNX Runtime's WebGPU plugin (on Metal) rather than Core ML, to compare the two on a real
+    /// Mac; set by starting Cuepoint with --webgpu-stems. A Mac on GitHub's runners, whose graphics are virtual, ran a
+    /// chunk in about 2.4 seconds through WebGPU against 17 through Core ML, with the same stems to a thousandth, but
+    /// Core ML seemed not to be using the graphics card there.
+    /// </summary>
+    public static bool WebGpuOnMac { get; set; }
+
     /// <param name="gpu">Whether to use the graphics card when it can be.</param>
     public Demucs(string modelPath, bool gpu = true)
     {
@@ -98,30 +111,33 @@ sealed class Demucs : IDisposable
                 options.AddSessionConfigEntry("ep.dml.disable_graph_fusion", "1");
                 options.AppendExecutionProvider_DML(0);
                 _gpu = new InferenceSession(modelPath, options);
+                GpuName = "DirectML";
             }
             catch (OnnxRuntimeException e)
             {
                 ErrorLog.Write("starting stem separation on the graphics card, so it's on the processor", e);
             }
         }
-        else if (gpu && OperatingSystem.IsMacOS())
+        else if (gpu && OperatingSystem.IsMacOS() && !WebGpuOnMac)
         {
             try
             {
                 _gpu = new InferenceSession(modelPath, CoreMlOptions(modelPath));
+                GpuName = "Core ML";
             }
             catch (Exception e) when (e is OnnxRuntimeException or EntryPointNotFoundException)
             {
                 ErrorLog.Write("starting stem separation on the graphics card, so it's on the processor", e);
             }
         }
-        else if (gpu && OperatingSystem.IsLinux() && WebGpuDevice.Value is { } device)
+        else if (gpu && (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()) && WebGpuDevice.Value is { } device)
         {
             try
             {
                 var options = new SessionOptions { ExecutionMode = ExecutionMode.ORT_SEQUENTIAL };
                 options.AppendExecutionProvider(OrtEnv.Instance(), [device], new Dictionary<string, string>());
                 _gpu = new InferenceSession(modelPath, options);
+                GpuName = "WebGPU";
             }
             catch (OnnxRuntimeException e)
             {
@@ -132,12 +148,11 @@ sealed class Demucs : IDisposable
 
     // ONNX Runtime's WebGPU plugin, as Microsoft.ML.OnnxRuntime.EP.WebGpu lays it out: beside the app in a release, and
     // under runtimes in a build without a platform.
-    const string WEBGPU_LIBRARY = "libonnxruntime_providers_webgpu.so";
     const string WEBGPU_EP = "WebGpuExecutionProvider";
 
     /// <summary>
-    /// The graphics card on Linux, through ONNX Runtime's WebGPU plugin, which runs on Vulkan, so any maker's card with
-    /// a Vulkan driver will do: about 10 times as fast as the processor on an RTX 3060, with the same stems to within
+    /// The graphics card on Linux, through ONNX Runtime's WebGPU plugin, which runs on Vulkan (Metal on a Mac), so any
+    /// maker's card with a Vulkan driver will do: about 10 times as fast as the processor on an RTX 3060, with the same stems to within
     /// a thousandth. Null if the plugin isn't there or finds no card (as in WSL, which has none for it). The plugin's
     /// registered once for the whole app, the first time it's asked for.
     /// </summary>
@@ -145,7 +160,8 @@ sealed class Demucs : IDisposable
     {
         var folder = AppContext.BaseDirectory;
         var architecture = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "arm64" : "x64";
-        var library = new[] { Path.Combine(folder, WEBGPU_LIBRARY), Path.Combine(folder, "runtimes", $"linux-{architecture}", "native", WEBGPU_LIBRARY) }.FirstOrDefault(File.Exists);
+        var (system, file) = OperatingSystem.IsMacOS() ? ("osx", "libonnxruntime_providers_webgpu.dylib") : ("linux", "libonnxruntime_providers_webgpu.so");
+        var library = new[] { Path.Combine(folder, file), Path.Combine(folder, "runtimes", $"{system}-{architecture}", "native", file) }.FirstOrDefault(File.Exists);
         if (library is null)
             return null;
         try
