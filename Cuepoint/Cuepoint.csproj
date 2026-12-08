@@ -63,7 +63,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(ForWindows)' != 'true'">
-    <!-- Elsewhere (a Mac), Demucs runs on the processor. -->
+    <!-- Elsewhere, Demucs runs on the graphics card through Core ML (a Mac) or WebGPU (Linux, below). -->
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.24.4" />
   </ItemGroup>
 
@@ -82,6 +82,8 @@
   </PropertyGroup>
 
   <ItemGroup Condition="'$(ForLinux)' == 'true'">
+    <!-- ONNX Runtime's WebGPU plugin, so Demucs runs on the graphics card through Vulkan (Demucs.WebGpuOptions). -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.EP.WebGpu" Version="0.6.0" />
     <!-- stb_image, for songs' cover pictures, which Windows and the Mac decode themselves (LinuxCoverArt). -->
     <PackageReference Include="Ahwoo.BRUTAL.Stb.Native" Version="2026.10.3" />
   </ItemGroup>

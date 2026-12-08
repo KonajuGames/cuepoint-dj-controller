@@ -149,7 +149,7 @@ the other is the only leader; sync lock made the unlocked deck lead).
 | 40 | **The desktop**: zenity or kdialog dialogs, the Trash, keeping awake, the keyring, drives and USB sticks | M | `LinuxShell` (in cue-framework), `LinuxKeyring`, `StorageDrives`. |
 | 41 | **Packaged as an AppImage**, built, tested and attached to each release by the Linux workflow | S | `tools/package-linux.sh`, `.github/workflows/release-linux.yml`. |
 | 42 | **Full screen** with the title bar's own buttons | S | `LinuxFullScreen`; not yet seen working (see *Needs the hardware*). |
-| 43 | **Stems on the graphics card** | M–L | Not done: ONNX Runtime's CUDA or ROCm builds would do it, but they're big and each for one maker's cards; on the processor until Linux users ask. |
+| 43 | **Stems on the graphics card** through ONNX Runtime's WebGPU plugin, on Vulkan | S | About 10 times as fast as the processor (an RTX 3060, timed on Windows through D3D12), the same stems to a thousandth; WSL has no card for it, so it's still to be seen on Linux itself. |
 
 ## Order and dependencies
 

@@ -5,9 +5,8 @@ namespace Cuepoint.Audio.Stems;
 
 /// <summary>
 /// Meta's Demucs (htdemucs, the hybrid transformer model), run with ONNX Runtime: on the graphics card while nothing's
-/// playing, through DirectML on Windows (about 10 times as fast) and Core ML on a Mac (about 3 times), and on the
-/// processor otherwise. It separates
-/// stereo audio at 44.1 kHz into drums, bass, vocals and everything else, 7.8 seconds at a time with a quarter of
+/// playing, through DirectML on Windows (about 10 times as fast), Core ML on a Mac (about 3 times) and WebGPU on Linux
+/// (about 10 times on an RTX 3060), and on the processor otherwise. It separates stereo audio at 44.1 kHz into drums, bass, vocals and everything else, 7.8 seconds at a time with a quarter of
 /// each overlapping the next, as Demucs's own apply_model does.
 /// </summary>
 /// <remarks>
@@ -116,7 +115,53 @@ sealed class Demucs : IDisposable
                 ErrorLog.Write("starting stem separation on the graphics card, so it's on the processor", e);
             }
         }
+        else if (gpu && OperatingSystem.IsLinux() && WebGpuDevice.Value is { } device)
+        {
+            try
+            {
+                var options = new SessionOptions { ExecutionMode = ExecutionMode.ORT_SEQUENTIAL };
+                options.AppendExecutionProvider(OrtEnv.Instance(), [device], new Dictionary<string, string>());
+                _gpu = new InferenceSession(modelPath, options);
+            }
+            catch (OnnxRuntimeException e)
+            {
+                ErrorLog.Write("starting stem separation on the graphics card, so it's on the processor", e);
+            }
+        }
     }
+
+    // ONNX Runtime's WebGPU plugin, as Microsoft.ML.OnnxRuntime.EP.WebGpu lays it out: beside the app in a release, and
+    // under runtimes in a build without a platform.
+    const string WEBGPU_LIBRARY = "libonnxruntime_providers_webgpu.so";
+    const string WEBGPU_EP = "WebGpuExecutionProvider";
+
+    /// <summary>
+    /// The graphics card on Linux, through ONNX Runtime's WebGPU plugin, which runs on Vulkan, so any maker's card with
+    /// a Vulkan driver will do: about 10 times as fast as the processor on an RTX 3060, with the same stems to within
+    /// a thousandth. Null if the plugin isn't there or finds no card (as in WSL, which has none for it). The plugin's
+    /// registered once for the whole app, the first time it's asked for.
+    /// </summary>
+    static readonly Lazy<OrtEpDevice?> WebGpuDevice = new(() =>
+    {
+        var folder = AppContext.BaseDirectory;
+        var architecture = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "arm64" : "x64";
+        var library = new[] { Path.Combine(folder, WEBGPU_LIBRARY), Path.Combine(folder, "runtimes", $"linux-{architecture}", "native", WEBGPU_LIBRARY) }.FirstOrDefault(File.Exists);
+        if (library is null)
+            return null;
+        try
+        {
+            var env = OrtEnv.Instance();
+            env.RegisterExecutionProviderLibrary("webgpu", library);
+            var device = env.GetEpDevices().FirstOrDefault(found => found.EpName == WEBGPU_EP);
+            Console.WriteLine(device is null ? "Stems: WebGPU found no graphics card, so they're on the processor" : $"Stems: WebGPU on the {device.HardwareDevice.Vendor} graphics card");
+            return device;
+        }
+        catch (OnnxRuntimeException e)
+        {
+            ErrorLog.Write("loading ONNX Runtime's WebGPU plugin, so stem separation's on the processor", e);
+            return null;
+        }
+    });
 
     /// <summary>
     /// A Mac's graphics card, through Core ML: about three times as fast as half the processor's cores on an M1, with
