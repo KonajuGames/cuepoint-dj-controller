@@ -25,7 +25,13 @@ order to build in.
 | 11 | Genre (read, shown, searched and edited), the stream's state said as it changes, the stream's listener count | `c7e5144` |
 | 12 | Echo outs and filter sweeps to the next phrase, a vocal cut, sampling from a deck and a second sampler bank, a set end time Auto-Mix paces to | `dc829ff` |
 | 13 | Key-shift suggestions with a Why column, suggested hot cues, keeping one duplicate and recycling the rest, moving songs between folders and drives | `f2464b5` |
-| 14 | MIDI clock out (the controller mappings still wait on the hardware) | this commit |
+| 14 | MIDI clock out (the controller mappings still wait on the hardware) | `bb99098` |
+| — | The DDJ-SB mapped, VirtualDJ's virtual folders and hot cues, duplicating playlists and virtual folders, variable beat grids kept on the beat (1.3) | `0a770e2`, `f99097e`, `599678c`, `dcfd769` |
+| — | Song sections on the waveforms, named as DJs name them, Auto-Mix pausing, asking before closing mid-set (1.4) | `a5ebc01`, `8e2bf09`, `ff1741c`, `7705bae` |
+| 15 | The Mac version (1.4, with Apple Music in 1.5) | `fa393b4` to `466d41b` |
+| 16 | A user guide with pictures the app takes itself, in each package (1.4, Linux in 1.5) | `9ff4ff9`, `1442500`, `aac5a16` |
+| — | Bar markers' tips clear of the waveform, with colours to choose (1.5) | `506c750` |
+| 17 | The Linux version, as an AppImage (1.5) | `393a0ee` to `4ffef57` |
 
 Set aside: an elapsed/remaining toggle (each deck shows both already) and choosing the sync leader (with two decks
 the other is the only leader; sync lock made the unlocked deck lead).
@@ -33,8 +39,14 @@ the other is the only leader; sync lock made the unlocked deck lead).
 ## Needs the hardware
 
 - **Try the DDJ-FLX4, DDJ-400 and DDJ-SB mappings on the controllers.** They're from Pioneer's lists of MIDI messages but
-  untried: that Windows names them exactly "DDJ-FLX4" and "DDJ-400" (and the SB "DDJ-SB" or "PIONEER DDJ-SB"), that their lights come on, that the jog wheels
-  feel right, and that the BEAT LOOP and KEY SHIFT pads and the 400's FX ON do what's expected.
+  untried: that each is found (by its model, however Windows, a Mac or ALSA names its port), that their lights come on,
+  that the jog wheels feel right, and that the BEAT LOOP and KEY SHIFT pads and the 400's FX ON do what's expected.
+- **Try the Linux version on a Linux computer.** It's been run in WSL on Windows, and built and tested on GitHub's
+  Ubuntu runners, but not on a computer of its own: sound through a real sound card, a controller through ALSA, full
+  screen (Ctrl + Shift + F, under Wayland and X11, where WSLg wouldn't show it), the Open and Save dialogs, the Trash
+  and the keyring.
+- **Try Apple Music on a Mac with its own library:** its playlists in the folder list, its covers, and the media
+  library question coming as Cuepoint starts. GitHub's Mac runners can't answer that question, so the tests skip it.
 
 ## Phase 6: Choosing what to play (done)
 
@@ -113,10 +125,36 @@ the other is the only leader; sync lock made the unlocked deck lead).
 | 31 | **Trying the DDJ-FLX4, DDJ-400 and DDJ-SB mappings** on the controllers | S | See *Needs the hardware*; the self-test (17) first, so anything wrong is the mapping. |
 | 32 | **MIDI clock out**: the tempo sent to drum machines and lighting desks (done) | M | `MidiClock`: 24 pulses a beat from the deck leading the mix, kept in step with its beat grid on a thread of its own, Start on its next downbeat and Stop when it stops, on a MIDI output chosen in the options. Only tried on Windows' own synth, which ignores clock; still to be tried with a drum machine or loopMIDI. Cuedeck could follow it as well as OS2L. |
 
+## Phase 15: The Mac (done)
+
+| # | Item | Size | Notes |
+|---|---|---|---|
+| 33 | **Core Audio** for AAC and ALAC, songs' tags, and their cover pictures | M | Where SDL_mixer can't decode; `EmbeddedCover` reads covers straight from the files, for Linux too. |
+| 34 | **Stems on the graphics card** through Core ML | M | The model's compiled for Core ML the first time and kept. |
+| 35 | **A Mac's own ways**: the menu bar, full screen, Retina sizing, the Keychain, the Trash | M | `MacMenuBar` (in cue-framework), `MacFullScreen`, `MacKeychain`. |
+| 36 | **Apple Music's covers and playlists** | M | Through iTunesLibrary, read only when Cuepoint starts for real, so tests and CI don't wait on macOS's question. |
+
+## Phase 16: The user guide (done)
+
+| # | Item | Size | Notes |
+|---|---|---|---|
+| 37 | **A user guide**, HTML and PDF, with an index | M | `tools/build_user_guide.py`; its pictures come from the app's own capture mode (`--capture`), so they're taken again as it changes. |
+
+## Phase 17: Linux (done, to be tried)
+
+| # | Item | Size | Notes |
+|---|---|---|---|
+| 38 | **Running on Linux**: Vulkan, SDL's sound, MIDI through ALSA's sequencer | M | `LinuxMidi`. |
+| 39 | **Songs**: tags, lengths and covers read by the app itself, AAC, ALAC and WMA through FFmpeg | M | `FfmpegDecoder` loads whichever FFmpeg (5.1 to 8) the system has. |
+| 40 | **The desktop**: zenity or kdialog dialogs, the Trash, keeping awake, the keyring, drives and USB sticks | M | `LinuxShell` (in cue-framework), `LinuxKeyring`, `StorageDrives`. |
+| 41 | **Packaged as an AppImage**, built, tested and attached to each release by the Linux workflow | S | `tools/package-linux.sh`, `.github/workflows/release-linux.yml`. |
+| 42 | **Full screen** with the title bar's own buttons | S | `LinuxFullScreen`; not yet seen working (see *Needs the hardware*). |
+| 43 | **Stems on the graphics card** | M–L | Not done: ONNX Runtime's CUDA or ROCm builds would do it, but they're big and each for one maker's cards; on the processor until Linux users ask. |
+
 ## Order and dependencies
 
-- **Next:** the controller mappings (31) once there's a DDJ-FLX4 or DDJ-400 to try them on, or MP3 streaming (22) if a native LAME's wanted. Before a gig, `--self-test` (17). Live streaming to a real Icecast server's still to be tried (it's tested against a pretend one).
+- **Next:** trying the Linux version on a Linux computer and Apple Music on a Mac (see *Needs the hardware*); the controller mappings (31) once there's a DDJ-FLX4 or DDJ-400 to try them on; or MP3 streaming (22) if a native LAME's wanted. Before a gig, `--self-test` (17). Live streaming to a real Icecast server's still to be tried (it's tested against a pretend one).
 - **Builds on:** (17) uses the capture mode's scratch folder and made-up songs; (20) lets (9) edit genre too; (22)'s MP3 needs an encoder library; (23) and (26) use Auto-Mix's phrase finding; (27) uses the intro and outro marks.
 - **Shared:** (1) and (3) score songs the same way; (2) gives (1) history beyond this session.
-- **Framework:** (13) goes into cue-framework, so build and test Cuedeck with it too.
+- **Framework:** (13), and the Mac menu bar (35) and Linux desktop (40), are in cue-framework, so build and test Cuedeck with them too.
 - **Biggest:** live streaming (11), for its encoder and network handling; master effects (7) touch the mix itself.
