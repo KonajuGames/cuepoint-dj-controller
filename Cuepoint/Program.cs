@@ -1626,7 +1626,7 @@ static int Run(ScreenshotTool.Request? capture)
                 new MenuItem("Echo out the vocals to the next phrase", () => StartPhraseEffect(deck, PhraseEffect.EchoOut, Stem.Vocals), Enabled: deck.HasStems, Checked: vocalsGoing),
                 new MenuItem("Filter sweep to the next phrase", () => StartPhraseEffect(deck, PhraseEffect.FilterSweep), Checked: going == PhraseEffect.FilterSweep),
                 new MenuItem(
-                    "Echo and reverb on",
+                    "Effect on",
                     [
                         new MenuItem("The whole song", () => ChooseEffectStem(deck, null), Checked: deck.EffectStem is null),
                         .. Enum.GetValues<Stem>().Select(stem => new MenuItem(StemName(stem), () => ChooseEffectStem(deck, stem), Checked: deck.EffectStem == stem)),
@@ -1638,7 +1638,7 @@ static int Run(ScreenshotTool.Request? capture)
 
     static string StemName(Stem stem) => stem switch { Stem.Vocals => "The vocals", Stem.Drums => "The drums", Stem.Bass => "The bass", _ => "The instruments" };
 
-    // Puts the deck's echo and reverb on one stem, or the whole song, saying what comes of it.
+    // Puts the deck's effect on one stem, or the whole song, saying what comes of it.
     void ChooseEffectStem(Deck deck, Stem? stem)
     {
         deck.EffectStem = stem;
@@ -1649,10 +1649,8 @@ static int Run(ScreenshotTool.Request? capture)
     string DescribeEffectStem(Deck deck)
     {
         if (deck.EffectStem is not { } stem)
-            return $"Deck {deck.Name}: echo and reverb on the whole song";
-        var on = $"Deck {deck.Name}: echo and reverb on {StemName(stem).ToLowerInvariant()}";
-        if (!DeckEffects.IsSend(deck.Effects.Kind))
-            return $"{on}, when the effect's echo or reverb";
+            return $"Deck {deck.Name}: effect on the whole song";
+        var on = $"Deck {deck.Name}: effect on {StemName(stem).ToLowerInvariant()}";
         if (deck.HasStems || !deck.IsLoaded)
             return on;
         return separator.HasModel ? $"{on} once the song's separated, the whole song till then" : $"{on} once the song's separated: turn STEMS on to download the stem model";

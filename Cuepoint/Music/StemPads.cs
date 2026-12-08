@@ -131,14 +131,14 @@ sealed class StemPads(Deck deck, StemSeparator separator, GridEditor? grid = nul
     public bool ForMix { get; set; }
 
     /// <summary>
-    /// Whether the loaded song's stems are wanted: in STEMS mode, for the deck's echo and reverb to be on one of them,
-    /// or for Auto-Mix. Only STEMS asks to download the model; the others wait for it.
+    /// Whether the loaded song's stems are wanted: in STEMS mode, for the deck's effect to be on one of them, or for
+    /// Auto-Mix. Only STEMS asks to download the model; the others wait for it.
     /// </summary>
-    bool Wanted => Active || ForMix || Deck.EffectStem is not null && DeckEffects.IsSend(Deck.Effects.Kind);
+    bool Wanted => Active || ForMix || Deck.EffectStem is not null;
 
     /// <summary>
     /// Finds the loaded song's stems: from disk as soon as it's loaded, and by separating it once it's in STEMS mode,
-    /// or its echo or reverb is on one.
+    /// or its effect is on one.
     /// Puts them on the deck when they're ready. Call once a frame.
     /// </summary>
     public void Update()

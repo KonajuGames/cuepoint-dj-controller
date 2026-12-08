@@ -140,6 +140,50 @@ public class StemSendTests
         Assert.Equal(0, send.Buffer[2047], 4);
     }
 
+    [Fact]
+    public void The_rest_of_the_song_and_the_stem_add_up_to_it_read_from_the_same_places()
+    {
+        var (stems, original) = MakeStems();
+        var send = new StemSend();
+        // Playing a little fast, so the reads fall between frames.
+        send.Render(stems, original, Stem.Vocals, 1, 30_000, 1.03, default, 512, 2, RATE, 1, [1, 1, 1, 1]);
+
+        var start = 30_000 - 512 * 1.03;
+        for (var f = 0; f < 512; f++)
+        {
+            var head = start + f * 1.03;
+            var whole = (int)Math.Floor(head);
+            var into = (float)(head - whole);
+            var song = original[whole * 2] + (original[(whole + 1) * 2] - original[whole * 2]) * into;
+            Assert.Equal(song, send.Buffer[f * 2] + send.Rest[f * 2], 4);
+        }
+    }
+
+    [Fact]
+    public void The_rest_of_the_song_has_the_other_stems_at_their_levels()
+    {
+        var (stems, original) = MakeStems();
+        var send = new StemSend();
+        // Drums and bass off: the rest of the song without the vocals is the instruments' steady 0.1, at half.
+        send.Render(stems, original, Stem.Vocals, 1, 30_000, 1, default, 512, 2, RATE, 1, [1, 0, 0, 0.5f]);
+
+        Assert.All(send.Rest.Take(1024), sample => Assert.Equal(0.05f, sample, 4));
+    }
+
+    [Fact]
+    public void A_gate_on_its_own_is_faded_once_off_and_quiet()
+    {
+        var effects = new DeckEffects { Kind = DeckEffect.Gate, On = true, Level = 1, BeatSeconds = 0.5, Beats = 0.25 };
+        var song = Enumerable.Repeat(0.5f, 4800).ToArray();
+        Through(effects, song, song);
+        Assert.False(effects.Faded);
+
+        effects.On = false;
+        Through(effects, song, song);
+
+        Assert.True(effects.Faded);
+    }
+
     // Through the deck's effect in blocks, fed from send rather than what it's added to.
     static unsafe float[] Through(DeckEffects effects, float[] samples, float[] send, int block = 512)
     {
@@ -275,6 +319,51 @@ public sealed class StemSendDeckTests(ITestOutputHelper output) : IDisposable
         // Started once, and never so far off since that it had to jump.
         Assert.Equal(1, send.Jumps);
         Assert.True(send.LargestDrift < StemSend.JUMP_SECONDS * audio.SampleRate / 2, $"drift {send.LargestDrift:F0} frames");
+    }
+
+    [Theory]
+    [InlineData((int)Stem.Vocals, true)]
+    [InlineData((int)Stem.Drums, false)]
+    public void A_gate_on_one_stem_chops_only_it(int which, bool chops)
+    {
+        var path = _folder["song.wav"];
+        WriteWav(path, seconds: 20);
+        using var deck = _engine.CreateDeck("A");
+        deck.Load(path);
+        var audio = deck.SongAudio!;
+        // The song's all vocals: gating them chops it, gating the silent drums leaves it whole.
+        var vocals = audio.Samples.ToArray();
+        var silent = new float[vocals.Length];
+        Assert.True(deck.AttachStems(path, new SongStems(vocals, silent, silent.ToArray(), audio.Channels, audio.SampleRate)));
+        deck.EffectStem = (Stem)which;
+        deck.Effects.Kind = DeckEffect.Gate;
+        deck.Effects.BeatSeconds = 0.5;
+        deck.Effects.Beats = 1;
+        deck.Effects.Level = 1;
+        deck.Effects.On = true;
+
+        deck.Play();
+        Thread.Sleep(300);
+        deck.Meter.TakePeaks();
+        var peaks = new List<float>();
+        for (var i = 0; i < 100; i++)
+        {
+            Thread.Sleep(10);
+            peaks.Add(deck.Meter.TakePeaks().Left);
+        }
+        deck.Pause();
+
+        output.WriteLine($"peaks {peaks.Min():F3} to {peaks.Max():F3}, {peaks.Count(peak => peak < 0.02f)} quiet, head {deck.Send.Head:F0}");
+        if (double.IsNaN(deck.Send.Head))
+            return;
+        // The tone's at 8000 of 32768. The gate's shut half of each beat, so about half the peaks are quiet; whole, a
+        // peak's only quiet when it's taken between two of SDL's blocks.
+        Assert.True(peaks.Max() > 0.2f);
+        var quiet = peaks.Count(peak => peak < 0.02f);
+        if (chops)
+            Assert.InRange(quiet, 30, 70);
+        else
+            Assert.InRange(quiet, 0, 5);
     }
 
     // A WAV of a 220 Hz tone, stereo at 44.1 kHz.

@@ -511,7 +511,7 @@ sealed class DeckPanel : Panel
                 MinSize = new float2(34, 20),
                 Padding = 3,
                 FocusColor = Theme.Focus,
-                Tooltip = "The effect on or off. Echo and reverb ring on as they fade when it's switched off. Right-click for an echo out or filter sweep to the next phrase, or to put echo and reverb on one stem (FX V for the vocals, D drums, B bass, I instruments)",
+                Tooltip = "The effect on or off. Echo and reverb ring on as they fade when it's switched off. Right-click for an echo out or filter sweep to the next phrase, or to put the effect on one stem (FX V for the vocals, D drums, B bass, I instruments)",
             }
         );
         _fxOn.Clicked += _ => _deck.Effects.On = !_deck.Effects.On;
@@ -1093,7 +1093,7 @@ sealed class DeckPanel : Panel
     const float FX_LEVEL_LENGTH = 48;
 
     /// <summary>
-    /// The letter the FX button shows for the stem its echo or reverb is on.
+    /// The letter the FX button shows for the stem its effect is on.
     /// </summary>
     public static string StemLetter(Cuepoint.Audio.Stems.Stem stem) =>
         stem switch

@@ -149,13 +149,13 @@ the other is the only leader; sync lock made the unlocked deck lead).
 | 42 | **Full screen** with the title bar's own buttons | S | `LinuxFullScreen`; not yet seen working (see *Needs the hardware*). |
 | 43 | **Stems on the graphics card** through ONNX Runtime's WebGPU plugin, on Vulkan | S | About 10 times as fast as the processor (an RTX 3060, timed on Windows through D3D12), the same stems to a thousandth; WSL has no card for it, so it's still to be seen on Linux itself. |
 
-## Phase 18: Stems in the mix
+## Phase 18: Stems in the mix (done)
 
 Stems are separated in the background already, for the STEMS pads and DJ edits; this puts them to work in the mix.
 
 | # | Item | Size | Notes |
 |---|---|---|---|
-| 44 | **Effects on one stem**: a deck's echo or reverb on its vocals, drums, bass or instruments alone (echo and reverb done) | M | `StemSend` rebuilds the stem as the deck plays it, from the track's place (SDL reports it to within a frame), through a key lock read in step with the deck's and its EQ; echo and reverb are fed from it while the song passes dry. Chosen from FX's right-click menu, which has an echo out of the vocals (23) too. Still to do: the gate, crusher and flanger on one stem, which change the sound rather than add to it, so need the stem taken out of the track and put back after them. |
+| 44 | ~~**Effects on one stem**: a deck's effect on its vocals, drums, bass or instruments alone~~ (done) | M | `StemSend` rebuilds the stem as the deck plays it, from the track's place (SDL reports it to within a frame), through a key lock read in step with the deck's and its EQ. Echo and reverb are fed from it while the song passes dry. The flanger, gate and crusher change the stem rather than add to it, and the send's a few milliseconds from the track, too far to take the stem back out of it; so for them the deck's sound is rebuilt as the rest of the song and the stem apart, read from the same places, eased over to from the track and back, and the stem's added back after the effect. Chosen from FX's right-click menu, which has an echo out of the vocals (23) too. |
 | 45 | ~~**Stem transitions in Auto-Mix**: the incoming song's vocals held back until the outgoing one's are out~~ (done) | M | Where both songs are separated, every transition but an echo-out is mixed by stems on top of its EQ moves: the old song's vocals out before the middle, the new song's in only after it, and the bass lines handed over in the middle, as the bass swap's EQ does. Stem levels move in eighths, as each change rewrites the song's mix. Songs not separated in time mix by EQ alone; a plan made before the new song's stems were ready takes them up once they are. Auto-Mix has each song separated as it's loaded, if the model's there. |
 
 ## Phase 19: Other DJ software
@@ -178,7 +178,7 @@ Set aside: Ableton Link (its library is GPL-2.0 unless licensed from Ableton, an
 
 ## Order and dependencies
 
-- **Next:** stems in the mix (18): the gate, crusher and flanger on one stem (44). Then other DJ software (19), Rekordbox XML out (48) first, as it's the smallest and the import's code shows its shape. Still waiting on hardware: the Linux version on a Linux computer (see *Needs the hardware*), the controller mappings (31), and live streaming to a real Icecast server (it's tested against a pretend one). MP3 streaming (22) if a native LAME's wanted. Before a gig, `--self-test` (17).
+- **Next:** other DJ software (19), Rekordbox XML out (48) first, as it's the smallest and the import's code shows its shape. Still waiting on hardware: the Linux version on a Linux computer (see *Needs the hardware*), the controller mappings (31), and live streaming to a real Icecast server (it's tested against a pretend one). MP3 streaming (22) if a native LAME's wanted. Before a gig, `--self-test` (17).
 - **Builds on:** (17) uses the capture mode's scratch folder and made-up songs; (20) lets (9) edit genre too; (22)'s MP3 needs an encoder library; (23) and (26) use Auto-Mix's phrase finding; (27) uses the intro and outro marks; (44) and (45) use the stems the STEMS pads have; (48) is Rekordbox's XML import the other way round.
 - **Shared:** (1) and (3) score songs the same way; (2) gives (1) history beyond this session.
 - **Framework:** (13), and the Mac menu bar (35) and Linux desktop (40), are in cue-framework, so build and test Cuedeck with them too.

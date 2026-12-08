@@ -289,10 +289,16 @@ sealed unsafe class DeckEffects
     public static bool IsSend(DeckEffect kind) => kind is DeckEffect.Echo or DeckEffect.Reverb;
 
     /// <summary>
+    /// Whether the effect's off and faded out, so it changes nothing: for the flanger, gate and crusher, which stop at
+    /// once. On the audio thread, as of the last block.
+    /// </summary>
+    internal bool Faded => Volatile.Read(ref _on) == 0 && _mix == 0;
+
+    /// <summary>
     /// Puts the effect on <paramref name="count"/> interleaved samples in place, echo and reverb fed from
     /// <paramref name="send"/> rather than from the samples themselves, which pass through as they are: one of the
-    /// song's stems, say, so only it echoes. The other effects change the samples, and ignore it. Called on the audio
-    /// thread.
+    /// song's stems, say, so only it echoes. The other effects change the samples, and ignore it; to put one of them on
+    /// a stem, process the stem alone and add it to the rest of the song after. Called on the audio thread.
     /// </summary>
     internal void Process(float* samples, float* send, int count, int channels, int rate)
     {

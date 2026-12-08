@@ -67,10 +67,9 @@ sealed partial class Deck
     int _effectStem = -1;
 
     /// <summary>
-    /// The stem the deck's echo or reverb is fed from, so only it echoes and the rest of the song stays dry; null for
-    /// the whole song. It applies once the song on the deck has stems, and only to echo and reverb, which add to the
-    /// sound rather than change it (see <see cref="EffectOnStem"/>); it's kept from song to song. Set from the UI
-    /// thread.
+    /// The stem the deck's effect is on, so only it echoes, say, or is gated, and the rest of the song is left as it is;
+    /// null for the whole song. It applies once the song on the deck has stems (see <see cref="EffectOnStem"/>), and
+    /// it's kept from song to song. Set from the UI thread.
     /// </summary>
     public Stem? EffectStem
     {
@@ -79,15 +78,23 @@ sealed partial class Deck
     }
 
     /// <summary>
-    /// Whether the deck's effect is on <see cref="EffectStem"/> now: one's chosen, the song has its stems, and the
-    /// effect's echo or reverb.
+    /// Whether the deck's effect is on <see cref="EffectStem"/> now: one's chosen and the song has its stems.
     /// </summary>
-    public bool EffectOnStem => EffectStem is not null && HasStems && DeckEffects.IsSend(Effects.Kind);
+    public bool EffectOnStem => EffectStem is not null && HasStems;
 
-    // The stem the effect's fed from, rebuilt as the deck plays it, and its EQ, as the deck's. Audio thread only.
+    // How long the deck takes to go over to the song rebuilt from its stems, or back to the track, in seconds.
+    const double APART_SECONDS = 0.02;
+
+    // The stem the effect's on, rebuilt as the deck plays it, and its EQ, as the deck's. For the flanger, gate and
+    // crusher, which change the stem rather than add to it, the deck's sound is rebuilt too, as the rest of the song
+    // and the stem apart: how far it's gone over to that from the track (0 to 1), the stem it's for, and whether this
+    // block is. Audio thread only.
     readonly StemSend _send = new();
     readonly Equalizer _sendEqualizer = new();
     bool _sendLive;
+    float _apart;
+    int _apartStem;
+    bool _sendApart;
 
     /// <summary>
     /// The send, for tests.
@@ -95,15 +102,25 @@ sealed partial class Deck
     internal StemSend Send => _send;
 
     /// <summary>
-    /// Renders the stem the effect's fed from for this block, before the key lock and EQ, if it's fed from one:
-    /// returns its samples, or null when it's fed from the whole song. On the audio thread.
+    /// Renders the stem the effect's on for this block, before the key lock and EQ, if it's on one: returns its
+    /// samples, or null when it's on the whole song. For an echo or reverb, fed from the stem, that's all; for the
+    /// others, <paramref name="samples"/> become the rest of the song, read from the same places as the stem, so the
+    /// stem can be changed apart and added back after the effect (see <see cref="_sendApart"/>), the two lined up to
+    /// the sample. Going over to that and back is eased, so it doesn't click. On the audio thread.
     /// </summary>
-    float[]? RenderSend(int count, int channels, int rate, bool fromPlatter)
+    unsafe float* RenderSend(float* samples, int count, int channels, int rate, bool fromPlatter)
     {
         var chosen = Volatile.Read(ref _effectStem);
-        if (chosen < 0 || _stems is not { } mixer || !DeckEffects.IsSend(Effects.Kind) || channels <= 0 || rate <= 0)
+        var kind = Effects.Kind;
+        var wantApart = chosen >= 0 && !DeckEffects.IsSend(kind) && !Effects.Faded;
+        if (wantApart)
+            _apartStem = chosen;
+        else if (_apart > 0)
+            chosen = _apartStem;
+        _sendApart = chosen >= 0 && (wantApart || _apart > 0);
+        if (chosen < 0 || _stems is not { } mixer || !_sendApart && !DeckEffects.IsSend(kind) || channels <= 0 || rate <= 0)
         {
-            _sendLive = false;
+            (_sendLive, _sendApart, _apart) = (false, false, 0);
             return null;
         }
         if (!_sendLive)
@@ -116,8 +133,60 @@ sealed partial class Deck
         var stem = (Stem)chosen;
         var frames = count / channels;
         var heads = fromPlatter ? _platterHeads.AsSpan(0, Math.Min(frames, _platterHeads.Length)) : default;
-        _send.Render(mixer.Stems, mixer.Original, stem, mixer[stem], SongFrame, Volatile.Read(ref _speed), heads, frames, channels, rate, Volatile.Read(ref _inputGain));
-        return _send.Buffer;
+        _send.Render(
+            mixer.Stems,
+            mixer.Original,
+            stem,
+            mixer[stem],
+            SongFrame,
+            Volatile.Read(ref _speed),
+            heads,
+            frames,
+            channels,
+            rate,
+            Volatile.Read(ref _inputGain),
+            _sendApart ? mixer.Levels : null
+        );
+        // The send's buffers are pinned, so the pointer's good after this, for the rest of the block.
+        fixed (float* send = _send.Buffer)
+        {
+            if (!_sendApart)
+                return send;
+            // The track eased over to the rest of the song, and the stem in with it, so the two always add up to the song.
+            fixed (float* rest = _send.Rest)
+            {
+                var step = (float)(1 / (APART_SECONDS * rate));
+                var target = wantApart ? 1f : 0f;
+                for (var f = 0; f < frames; f++)
+                {
+                    _apart = _apart < target ? MathF.Min(target, _apart + step) : MathF.Max(target, _apart - step);
+                    for (var c = 0; c < channels; c++)
+                    {
+                        var i = f * channels + c;
+                        samples[i] += (rest[i] - samples[i]) * _apart;
+                        send[i] *= _apart;
+                    }
+                }
+            }
+            return send;
+        }
+    }
+
+    /// <summary>
+    /// The deck's effect for this block, after the EQ: on the stem rendered apart, added back to the rest of the song,
+    /// if it's a flanger, gate or crusher on one; otherwise on the samples, an echo or reverb fed from the stem if it's
+    /// on one. On the audio thread.
+    /// </summary>
+    unsafe void ProcessEffect(float* samples, float* send, int count, int channels, int rate)
+    {
+        if (send == null || !_sendApart)
+        {
+            Effects.Process(samples, send != null ? send : samples, count, channels, rate);
+            return;
+        }
+        Effects.Process(send, send, count, channels, rate);
+        for (var i = 0; i < count; i++)
+            samples[i] += send[i];
     }
 
     /// <summary>

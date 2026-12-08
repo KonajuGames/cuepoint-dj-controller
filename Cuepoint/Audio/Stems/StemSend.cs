@@ -32,13 +32,23 @@ sealed class StemSend
     const double LEVEL_SECONDS = 0.01;
 
     float[] _buffer = [];
+    float[] _rest = [];
     double _head = double.NaN;
     float _level;
+    readonly float[] _restLevels = new float[SongStems.COUNT];
 
     /// <summary>
-    /// The send's samples for the last block rendered, interleaved: the buffer's start, as long as that block.
+    /// The send's samples for the last block rendered, interleaved: the buffer's start, as long as that block. It's
+    /// pinned, so never moves.
     /// </summary>
     public float[] Buffer => _buffer;
+
+    /// <summary>
+    /// The rest of the song for the last block rendered, if it was asked for: every other stem at its level, as the
+    /// track has them, read from the same places as <see cref="Buffer"/>, so the two add up to the song, lined up to the
+    /// sample.
+    /// </summary>
+    public float[] Rest => _rest;
 
     /// <summary>
     /// Where the send's read, in frames of the song, for the next block: NaN before the first.
@@ -67,18 +77,40 @@ sealed class StemSend
     /// <paramref name="end"/> (a frame of the song) playing at <paramref name="speed"/> times the song's speed, or, from
     /// the platter, <paramref name="heads"/> gives the place in the song of each frame. <paramref name="level"/> is the
     /// stem's level, eased to from the last block's, and <paramref name="gain"/> what the track plays at.
+    /// <paramref name="levels"/>, if given, are every stem's levels, in <see cref="Stem"/> order, for the rest of the
+    /// song to be rendered into <see cref="Rest"/> too.
     /// </summary>
-    public void Render(SongStems stems, float[] original, Stem stem, float level, double end, double speed, ReadOnlySpan<double> heads, int frames, int channels, int rate, float gain)
+    public void Render(
+        SongStems stems,
+        float[] original,
+        Stem stem,
+        float level,
+        double end,
+        double speed,
+        ReadOnlySpan<double> heads,
+        int frames,
+        int channels,
+        int rate,
+        float gain,
+        IReadOnlyList<float>? levels = null
+    )
     {
         var count = frames * channels;
+        // Pinned, so the deck can hold on to where they are through the rest of the block.
         if (_buffer.Length < count)
-            _buffer = new float[count];
+            _buffer = GC.AllocateArray<float>(count, pinned: true);
+        if (levels is not null && _rest.Length < count)
+            _rest = GC.AllocateArray<float>(count, pinned: true);
         if (frames <= 0)
             return;
 
-        // Starting afresh, it's at the stem's level at once: the effect eases its feed in itself.
+        // Starting afresh, it's at the stems' levels at once: the effect eases its feed in itself.
         if (double.IsNaN(_head))
+        {
             _level = level;
+            for (var i = 0; i < _restLevels.Length; i++)
+                _restLevels[i] = levels?[i] ?? 1;
+        }
         var step = speed * stems.SampleRate / rate;
         var fromPlatter = heads.Length >= frames;
         if (!fromPlatter)
@@ -103,19 +135,41 @@ sealed class StemSend
         var songChannels = stems.Channels;
         for (var f = 0; f < frames; f++)
         {
-            _level = _level < level ? MathF.Min(level, _level + levelStep) : MathF.Max(level, _level - levelStep);
+            _level = Ease(_level, level, levelStep);
+            if (levels is not null)
+            {
+                for (var i = 0; i < _restLevels.Length; i++)
+                    _restLevels[i] = Ease(_restLevels[i], levels[i], levelStep);
+            }
             var head = fromPlatter ? heads[f] : _head + f * step;
             var whole = (long)Math.Floor(head);
             var into = (float)(head - whole);
             for (var c = 0; c < channels; c++)
             {
                 var channel = Math.Min(c, songChannels - 1);
-                var a = Read(stems, original, stem, whole, channel, songChannels, lastFrame);
-                var b = Read(stems, original, stem, whole + 1, channel, songChannels, lastFrame);
-                _buffer[f * channels + c] = (a + (b - a) * into) * _level * gain;
+                _buffer[f * channels + c] = Between(stems, original, stem, whole, into, channel, songChannels, lastFrame) * _level * gain;
+                if (levels is null)
+                    continue;
+                var rest = 0f;
+                for (var other = 0; other < SongStems.COUNT; other++)
+                {
+                    if (other != (int)stem && _restLevels[other] > 0)
+                        rest += Between(stems, original, (Stem)other, whole, into, channel, songChannels, lastFrame) * _restLevels[other];
+                }
+                _rest[f * channels + c] = rest * gain;
             }
         }
         _head = fromPlatter ? heads[frames - 1] + step : _head + frames * step;
+    }
+
+    static float Ease(float from, float to, float step) => from < to ? MathF.Min(to, from + step) : MathF.Max(to, from - step);
+
+    // The stem between two of the song's frames, into of the way from one to the next.
+    static float Between(SongStems stems, float[] original, Stem stem, long whole, float into, int channel, int channels, long lastFrame)
+    {
+        var a = Read(stems, original, stem, whole, channel, channels, lastFrame);
+        var b = Read(stems, original, stem, whole + 1, channel, channels, lastFrame);
+        return a + (b - a) * into;
     }
 
     // The stem at one of the song's frames; silence before the start or past the end. The instruments are what's left

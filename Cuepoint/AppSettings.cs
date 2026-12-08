@@ -161,7 +161,7 @@ sealed class AppSettings
         public double GateBeats { get; set; } = 0.25;
 
         /// <summary>
-        /// The stem a deck's echo and reverb are on; null for the whole song, and always for the master effect.
+        /// The stem a deck's effect is on; null for the whole song, and always for the master effect.
         /// </summary>
         public Cuepoint.Audio.Stems.Stem? Stem { get; set; }
     }
