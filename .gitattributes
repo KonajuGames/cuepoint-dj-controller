@@ -1,0 +1,4 @@
+# Shell scripts and Linux desktop entries keep Linux line ends wherever they're checked out, so they still run from a
+# Windows checkout in WSL (bash stops at a carriage return).
+*.sh text eol=lf
+*.desktop text eol=lf
