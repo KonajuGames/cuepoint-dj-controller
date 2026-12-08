@@ -200,12 +200,13 @@ sealed class StemSeparator(StemCache cache, string modelPath, StemModelDownload?
         {
             var stems = await OnLowPriorityThread(() =>
             {
+                ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed), this);
                 _model ??= new Demucs(ModelPath);
                 try
                 {
                     // How long it took, and on what, for the console: to compare one way of separating with another.
                     var watch = System.Diagnostics.Stopwatch.StartNew();
-                    var separated = _model.Separate(audio, progress => Volatile.Write(ref job._progress, progress), () => Busy);
+                    var separated = _model.Separate(audio, progress => Volatile.Write(ref job._progress, progress), () => Busy, Stopping);
                     Console.WriteLine($"Stems of {System.IO.Path.GetFileName(job.Path)}: {watch.Elapsed.TotalSeconds:F1} s, {(_model.HasGpu ? _model.GpuName : "the processor")} while nothing played");
                     return separated;
                 }
@@ -213,7 +214,7 @@ sealed class StemSeparator(StemCache cache, string modelPath, StemModelDownload?
                 {
                     // The model's dropped the graphics card, so it's all on the processor from here on.
                     ErrorLog.Write($"separating the stems of {job.Path} on the graphics card, so it's on the processor", e);
-                    return _model.Separate(audio, progress => Volatile.Write(ref job._progress, progress), () => Busy);
+                    return _model.Separate(audio, progress => Volatile.Write(ref job._progress, progress), () => Busy, Stopping);
                 }
             });
             try
@@ -256,10 +257,30 @@ sealed class StemSeparator(StemCache cache, string modelPath, StemModelDownload?
         return done.Task;
     }
 
+    bool Stopping() => Volatile.Read(ref _disposed);
+
+    /// <summary>
+    /// The longest closing waits for a song being separated to stop: it stops at the end of the segment it's on, which
+    /// takes a second or so on the graphics card, longer on the processor.
+    /// </summary>
+    static readonly TimeSpan STOP_WAIT = TimeSpan.FromSeconds(15);
+
     public void Dispose()
     {
         Volatile.Write(ref _disposed, true);
         Download?.Dispose();
-        _model?.Dispose();
+        // The model's let go only once nothing's separating with it, or ONNX Runtime crashes the app as it closes. A
+        // song being separated stops before its next segment; if it hasn't in time, the model's left for the app's end.
+        if (!_one.Wait(STOP_WAIT))
+            return;
+        try
+        {
+            _model?.Dispose();
+            _model = null;
+        }
+        finally
+        {
+            _one.Release();
+        }
     }
 }

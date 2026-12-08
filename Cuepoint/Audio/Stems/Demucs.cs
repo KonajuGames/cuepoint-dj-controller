@@ -267,9 +267,10 @@ sealed class Demucs : IDisposable
     /// Separates <paramref name="audio"/> into its vocals, drums and bass, in its own format, reporting how far it's
     /// got from 0 to 1 as it goes. Each segment's on the graphics card unless <paramref name="busy"/> says something's
     /// playing. If the graphics card gives values no song could have, it's never used again, and this throws
-    /// <see cref="GpuWentWrongException"/> for the song to be separated afresh.
+    /// <see cref="GpuWentWrongException"/> for the song to be separated afresh. Once <paramref name="stop"/> says so, it
+    /// gives up before the next segment, throwing <see cref="OperationCanceledException"/>, so the model can be let go.
     /// </summary>
-    public SongStems Separate(PcmAudio audio, Action<float>? progress = null, Func<bool>? busy = null)
+    public SongStems Separate(PcmAudio audio, Action<float>? progress = null, Func<bool>? busy = null, Func<bool>? stop = null)
     {
         // Stereo at 44.1 kHz, normalised by the mono mix's level as Demucs's separate does.
         var mix = ToModel(audio);
@@ -294,6 +295,8 @@ sealed class Demucs : IDisposable
         var input = new float[2 * SEGMENT];
         for (var n = 0; n < segments; n++)
         {
+            if (stop?.Invoke() == true)
+                throw new OperationCanceledException("Stopped separating, as the app's closing");
             var offset = n * stride;
             var chunk = Math.Min(SEGMENT, length - offset);
 
