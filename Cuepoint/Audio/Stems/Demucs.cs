@@ -181,6 +181,38 @@ sealed class Demucs : IDisposable
     });
 
     /// <summary>
+    /// Where Core ML keeps what it's made the compiled model into for the graphics card (about 200 MB): the app's own
+    /// ~/Library/Caches folder, named by its bundle ID (or the program's name, run outside Cuepoint.app, as a build
+    /// is), under a folder for each macOS build. Null except on a Mac.
+    /// </summary>
+    internal static string? CoreMlRuntimeCache()
+    {
+        if (!OperatingSystem.IsMacOS())
+            return null;
+        var app = BundleId(Path.Combine(AppContext.BaseDirectory, "..", "Info.plist")) ?? Path.GetFileNameWithoutExtension(Environment.ProcessPath);
+        return string.IsNullOrEmpty(app)
+            ? null
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Caches", app, "com.apple.e5rt.e5bundlecache");
+    }
+
+    // CFBundleIdentifier from an app's Info.plist (as tools/package-mac.sh writes it, in XML); null if there isn't one.
+    internal static string? BundleId(string plist)
+    {
+        try
+        {
+            if (!File.Exists(plist))
+                return null;
+            using var reader = System.Xml.XmlReader.Create(plist, new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Ignore, XmlResolver = null });
+            var key = System.Xml.Linq.XDocument.Load(reader).Descendants("key").FirstOrDefault(key => key.Value == "CFBundleIdentifier");
+            return key?.ElementsAfterSelf().FirstOrDefault() is { Name.LocalName: "string" } value ? value.Value : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Xml.XmlException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
     /// Where the model compiled for Core ML is kept: beside the model, named for the model file as it is, since Core
     /// ML would otherwise know a new model at the same path by its path alone, and take the old one's.
     /// </summary>

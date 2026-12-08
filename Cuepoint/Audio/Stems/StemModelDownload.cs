@@ -52,26 +52,40 @@ sealed class StemModelDownload : IDisposable
 
     /// <summary>
     /// Once <paramref name="modelPath"/>'s there, removes the older model beside it, and anything Core ML compiled from
-    /// a model other than it (about 670 MB each).
+    /// a model other than it (about 670 MB each). If there was anything older, it empties Core ML's own cache too
+    /// (<paramref name="coreMlRuntimeCache"/>, by default <see cref="Demucs.CoreMlRuntimeCache"/>: about 200 MB for
+    /// htdemucs-1), as what's in it is all the older model's: this runs as the new one's downloaded, before it's
+    /// loaded, and Core ML fills it again for the new one as it does.
     /// </summary>
-    public static void RemoveOlder(string modelPath)
+    public static void RemoveOlder(string modelPath, string? coreMlRuntimeCache = null)
     {
         if (!File.Exists(modelPath))
             return;
         var folder = Path.GetDirectoryName(Path.GetFullPath(modelPath))!;
+        var removed = false;
         var first = Path.Combine(folder, FIRST_MODEL_FILE);
-        if (!string.Equals(Path.GetFullPath(modelPath), first, StringComparison.OrdinalIgnoreCase))
-            TryDelete(first);
+        if (!string.Equals(Path.GetFullPath(modelPath), first, StringComparison.OrdinalIgnoreCase) && File.Exists(first))
+            removed |= TryDelete(first);
         var compiled = Path.GetFileName(Demucs.CoreMlCache(modelPath));
         foreach (var directory in Directory.EnumerateDirectories(folder, "coreml-*"))
         {
-            if (Path.GetFileName(directory) == compiled)
-                continue;
-            try
-            {
-                Directory.Delete(directory, recursive: true);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            if (Path.GetFileName(directory) != compiled)
+                removed |= TryDeleteFolder(directory);
+        }
+        if (removed && (coreMlRuntimeCache ?? Demucs.CoreMlRuntimeCache()) is { } cache && Directory.Exists(cache))
+            TryDeleteFolder(cache);
+    }
+
+    static bool TryDeleteFolder(string path)
+    {
+        try
+        {
+            Directory.Delete(path, recursive: true);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
         }
     }
 
@@ -100,6 +114,12 @@ sealed class StemModelDownload : IDisposable
     /// How many bytes the model is.
     /// </summary>
     public long Size { get; }
+
+    /// <summary>
+    /// Core ML's own cache, emptied once the download's replaced an older model (see <see cref="RemoveOlder"/>); null
+    /// for the app's, <see cref="Demucs.CoreMlRuntimeCache"/>. Tests set it to a folder of their own.
+    /// </summary>
+    public string? CoreMlRuntimeCache { get; init; }
 
     /// <summary>
     /// How many bytes have come so far.
@@ -184,7 +204,7 @@ sealed class StemModelDownload : IDisposable
                 throw new InvalidDataException("The download isn't the model: its SHA-256 is wrong");
 
             File.Move(part, _path, overwrite: true);
-            RemoveOlder(_path);
+            RemoveOlder(_path, CoreMlRuntimeCache);
         }
         catch (Exception e)
         {
@@ -200,13 +220,17 @@ sealed class StemModelDownload : IDisposable
         }
     }
 
-    static void TryDelete(string path)
+    static bool TryDelete(string path)
     {
         try
         {
             File.Delete(path);
+            return true;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     public void Dispose()

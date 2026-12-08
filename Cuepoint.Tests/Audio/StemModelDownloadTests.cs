@@ -150,9 +150,11 @@ public class StemModelDownloadTests
         var first = folder.File("models", StemModelDownload.FIRST_MODEL_FILE);
         folder.File("models", Path.GetFileName(Demucs.CoreMlCache(first)), "model.mlpackage");
         var other = folder.File("models", "notes.txt");
+        var runtimeCache = Path.GetDirectoryName(folder.File("caches", "com.apple.e5rt.e5bundlecache", "25E253", "entry"))!;
+        runtimeCache = Path.GetDirectoryName(runtimeCache)!;
         var path = folder["models", StemModelDownload.MODEL_FILE];
         var model = Model();
-        using var download = new StemModelDownload(path, Url, Sha256(model), model.Length, new Server(HttpStatusCode.OK, model));
+        using var download = new StemModelDownload(path, Url, Sha256(model), model.Length, new Server(HttpStatusCode.OK, model)) { CoreMlRuntimeCache = runtimeCache };
 
         download.Start();
         await Finish(download);
@@ -162,6 +164,49 @@ public class StemModelDownloadTests
         Assert.False(File.Exists(first));
         Assert.Empty(Directory.EnumerateDirectories(folder["models"], "coreml-*"));
         Assert.True(File.Exists(other));
+        // What Core ML made of the old model for the graphics card, too.
+        Assert.False(Directory.Exists(runtimeCache));
+    }
+
+    [Fact]
+    public async Task A_first_download_leaves_core_mls_cache_alone()
+    {
+        using var folder = new TempFolder();
+        var entry = folder.File("caches", "com.apple.e5rt.e5bundlecache", "25E253", "entry");
+        var path = folder["models", StemModelDownload.MODEL_FILE];
+        var model = Model();
+        using var download = new StemModelDownload(path, Url, Sha256(model), model.Length, new Server(HttpStatusCode.OK, model))
+        {
+            CoreMlRuntimeCache = folder["caches", "com.apple.e5rt.e5bundlecache"],
+        };
+
+        download.Start();
+        await Finish(download);
+
+        Assert.Null(download.Failed);
+        Assert.True(File.Exists(entry));
+    }
+
+    [Fact]
+    public void The_bundle_id_is_read_from_the_apps_info_plist()
+    {
+        using var folder = new TempFolder();
+        var plist = folder["Info.plist"];
+        File.WriteAllText(plist, """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+            <plist version="1.0">
+            <dict>
+                <key>CFBundleName</key>
+                <string>Cuepoint</string>
+                <key>CFBundleIdentifier</key>
+                <string>com.konajugames.cuepoint</string>
+            </dict>
+            </plist>
+            """);
+
+        Assert.Equal("com.konajugames.cuepoint", Demucs.BundleId(plist));
+        Assert.Null(Demucs.BundleId(folder["missing.plist"]));
     }
 
     [Fact]
