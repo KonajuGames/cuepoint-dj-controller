@@ -207,7 +207,7 @@ Each deck has its own side of the keyboard.
 
 You'll need:
 
-- Windows 10 or later, or an Apple Silicon Mac (see [On a Mac](#on-a-mac))
+- Windows 10 or later, an Apple Silicon Mac (see [On a Mac](#on-a-mac)), or 64-bit Linux (see [On Linux](#on-linux))
 - the .NET 10 SDK
 - a graphics card with Vulkan support
 - [cue-framework](https://github.com/KonajuGames/cue-framework) checked out beside this repository (as
@@ -294,6 +294,44 @@ Not on a Mac yet:
 - WMA songs can't be played, as a Mac has no decoder for them, so they aren't listed.
 
 To try it on a Mac, check that the window opens and draws, the sound cards are listed, songs in `~/Music` are found and analysed, both decks play and sync, a controller is found, the Open and Save dialogs open, and a deleted song goes to the Trash. `Cuepoint.app/Contents/MacOS/Cuepoint --self-test` checks the rest, and anything that went wrong is in `errors.log`.
+
+## On Linux
+
+Cuepoint builds for 64-bit Intel and AMD Linux, as an AppImage: one file, carrying the .NET runtime and the app's own libraries, that runs where it's downloaded on any distribution from the last few years. It's been tried in WSL on Windows (Ubuntu 26.04) more than on a Linux computer of its own, so anything that goes wrong is worth reporting, with what's in `errors.log`.
+
+For each version tag, [the Linux release workflow](.github/workflows/release-linux.yml) builds it on GitHub's Ubuntu runners, runs the tests, checks the app starts, and puts `Cuepoint-<version>-linux-x64.AppImage` on the release beside the Windows and Mac ones. To build it yourself, with the .NET 10 SDK and [appimagetool](https://github.com/AppImage/appimagetool) on the `PATH` or in `~/.local/bin`:
+
+```
+tools/package-linux.sh
+```
+
+To run it, make it executable, and start it from a file manager or a terminal:
+
+```
+chmod +x Cuepoint-<version>-linux-x64.AppImage
+./Cuepoint-<version>-linux-x64.AppImage
+```
+
+What it needs from the system, which every desktop has or its package manager does (`sudo apt install ffmpeg zenity` on Debian and Ubuntu):
+
+- **Vulkan:** `libvulkan.so.1` and the graphics card's driver (Mesa's, or the card maker's).
+- **FFmpeg** (5.1 to 8), for AAC, ALAC and WMA songs (.m4a, .aac, .wma). MP3, FLAC, WAV, AIFF and OGG play without it. Without it, an .m4a says FFmpeg isn't installed when it's loaded.
+- **zenity** (or **kdialog** on KDE), for the Open and Save dialogs, and to show what went wrong if Cuepoint crashes.
+- **FUSE 2** (`libfuse2`, `libfuse2t64` on Ubuntu 24.04 and later) to run any AppImage; without it, run it with `--appimage-extract-and-run`.
+
+What's different on Linux:
+
+- The drives in the folder list are **Computer** (`/`) and each drive mounted in `/media`, `/run/media` and `/mnt`; those in `/media` and `/run/media`, as a USB stick is when it's plugged in, can be exported to. A drive's library and playlists work on Windows and a Mac too. In WSL, Windows' drives are in `/mnt` and named by their letters, so `F:` there has the same library Cuepoint on Windows keeps for `F:`.
+- Deleted files go to the Trash that file managers restore from (the drive's own, on a USB stick), the streaming password is kept in the desktop's keyring (GNOME Keyring, KWallet), and settings and analyses are in `~/.local/share/Cuepoint`.
+- MIDI controllers and MIDI clock go through ALSA's sequencer, which sees USB controllers without anything to set up. A controller's known by its model whatever ALSA calls its port, so its built-in mapping is found, and a mapping learned on Windows or a Mac and brought over with **Back up...** and **Restore...** works here too.
+- Songs' titles, artists, albums, genres, lengths and covers are read from their tags by Cuepoint itself (MP3, M4A, FLAC, Ogg Vorbis and Opus), and their details can be edited as on Windows.
+- While the window's open, the screen saver and the computer's going to sleep when left alone are held off, through the desktop's screen saver service and logind.
+
+Not on Linux yet:
+
+- Stems are separated on the processor rather than the graphics card, so they take longer.
+
+To try it on Linux, check that the window opens and draws, the sound cards are listed, songs in `~/Music` are found and analysed, both decks play and sync, a controller is found, the Open and Save dialogs open, and a deleted song goes to the Trash. `--self-test` checks the rest, and anything that went wrong is in `errors.log`.
 
 ## Tests
 

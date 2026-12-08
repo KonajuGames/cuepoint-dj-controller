@@ -1,0 +1,100 @@
+# Builds Cuepoint for 64-bit Linux on GitHub's Ubuntu runners, as tools/package-linux.sh does, and checks the AppImage
+# starts. For a version tag (v1.2.0), it goes on that tag's release, beside the Windows and Mac ones; run by hand, it's
+# kept as the run's artifact to download.
+name: Linux release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out Cuepoint
+        uses: actions/checkout@v4
+        with:
+          path: cuepoint-dj-controller
+
+      # The window, rendering and UI code Cuepoint shares, checked out beside it as the project expects.
+      - name: Check out cue-framework
+        uses: actions/checkout@v4
+        with:
+          repository: KonajuGames/cue-framework
+          path: cue-framework
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # What the tests and the self-test use that a desktop has and the runner doesn't: Vulkan drawn on the processor
+      # (llvmpipe), a screen to draw on (Xvfb), FFmpeg for .m4a songs, ALSA's library for MIDI, and zenity.
+      - name: Install what Cuepoint uses from the system
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libvulkan1 mesa-vulkan-drivers xvfb ffmpeg libasound2t64 zenity
+
+      # With a screen and a sound device that aren't there, for any test that opens one.
+      - name: Test
+        working-directory: cuepoint-dj-controller
+        env:
+          SDL_AUDIO_DRIVER: dummy
+        run: xvfb-run -a dotnet test Cuepoint.Tests -c Release
+
+      - name: Install appimagetool
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/appimagetool" https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          echo "APPIMAGETOOL=$RUNNER_TEMP/appimagetool" >> "$GITHUB_ENV"
+
+      - name: Package
+        working-directory: cuepoint-dj-controller
+        run: tools/package-linux.sh
+
+      - name: Check the app starts
+        working-directory: cuepoint-dj-controller
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: |
+          image="$(ls artifacts/Cuepoint-*-linux-x64.AppImage)"
+          "$image" --version
+
+      # The runner has no sound card and only a drawn-on-the-processor graphics card, so this is for its log, not a
+      # gate.
+      - name: Self-test
+        working-directory: cuepoint-dj-controller
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          SDL_AUDIO_DRIVER: dummy
+        run: |
+          image="$(ls artifacts/Cuepoint-*-linux-x64.AppImage)"
+          mkdir -p "$RUNNER_TEMP/self-test"
+          xvfb-run -a "$image" --self-test "$RUNNER_TEMP/self-test"; status=$?
+          cat "$RUNNER_TEMP/self-test/self-test.txt" || true
+          cat "$HOME/.local/share/Cuepoint/errors.log" 2>/dev/null || true
+          exit $status
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cuepoint-linux-x64
+          path: cuepoint-dj-controller/artifacts/Cuepoint-*-linux-x64.AppImage
+
+      # Onto the tag's release if there is one; otherwise a draft is made with it, to be written up and published.
+      - name: Attach to the release
+        if: github.ref_type == 'tag'
+        working-directory: cuepoint-dj-controller
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image="$(ls artifacts/Cuepoint-*-linux-x64.AppImage)"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$image" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$image" --draft --title "Cuepoint ${GITHUB_REF_NAME#v}" --notes "Linux build; notes to come."
+          fi

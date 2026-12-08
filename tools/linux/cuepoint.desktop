@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Cuepoint
+GenericName=DJ Software
+Comment=Mix songs on two decks with a DJ controller
+Exec=Cuepoint
+Icon=cuepoint
+Terminal=false
+Categories=AudioVideo;Audio;Mixer;
+Keywords=DJ;mix;decks;controller;MIDI;

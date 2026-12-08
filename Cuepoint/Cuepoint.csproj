@@ -67,6 +67,14 @@
     <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.24.4" />
   </ItemGroup>
 
+  <!-- ONNX Runtime's package copies its Windows DLLs into every build, whatever it's for; a Mac or Linux build has its
+       own library from the package's runtimes, and no use for 14 MB of Windows'. -->
+  <Target Name="LeaveOutWindowsOnnxRuntime" BeforeTargets="AssignTargetPaths" Condition="'$(ForWindows)' != 'true'">
+    <ItemGroup>
+      <None Remove="@(None)" Condition="$([System.String]::Copy('%(None.Identity)').Replace('\', '/').Contains('/runtimes/win-'))" />
+    </ItemGroup>
+  </Target>
+
   <PropertyGroup>
     <!-- Built for Linux: for a Linux platform, or for none on a Linux computer. -->
     <ForLinux Condition="'$(RuntimeIdentifier)' != '' and $(RuntimeIdentifier.StartsWith('linux'))">true</ForLinux>
