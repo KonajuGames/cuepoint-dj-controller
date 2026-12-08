@@ -17,7 +17,7 @@
   <p class="cover-subtitle">User Guide</p>
   <p class="cover-tagline">A two-deck DJ app for mixing from your music library with a keyboard, a mouse or a DJ controller</p>
   <img class="cover-shot" src="images/main.png" alt="Cuepoint with a song on each deck">
-  <p class="cover-version">For Cuepoint {{VERSION}} on Windows and Mac</p>
+  <p class="cover-version">For Cuepoint {{VERSION}} on Windows, Mac and Linux</p>
 </section>
 
 <nav class="toc">
@@ -47,25 +47,25 @@
 
 <h2 id="what-you-need">What you need</h2>
 <table class="grid">
-  <thead><tr><th></th><th>Windows</th><th>Mac</th></tr></thead>
+  <thead><tr><th></th><th>Windows</th><th>Mac</th><th>Linux</th></tr></thead>
   <tbody>
-    <tr><th>System</th><td>Windows 10 or later, 64-bit</td><td>macOS 12 (Monterey) or later</td></tr>
-    <tr><th>Processor</th><td>Any 64-bit (x64) processor</td><td>Apple Silicon (M1 or later)</td></tr>
-    <tr><th>Graphics</th><td>A graphics card with Vulkan support</td><td>Any Apple Silicon Mac (Vulkan runs on Metal through MoltenVK, which comes with the app)</td></tr>
-    <tr><th>Anything else to install</th><td>Nothing: the download carries everything it needs</td><td>Nothing: the app carries everything it needs</td></tr>
+    <tr><th>System</th><td>Windows 10 or later, 64-bit</td><td>macOS 12 (Monterey) or later</td><td>A 64-bit desktop Linux from the last few years, of any distribution</td></tr>
+    <tr><th>Processor</th><td>Any 64-bit (x64) processor</td><td>Apple Silicon (M1 or later)</td><td>Any 64-bit Intel or AMD (x64) processor</td></tr>
+    <tr><th>Graphics</th><td>A graphics card with Vulkan support</td><td>Any Apple Silicon Mac (Vulkan runs on Metal through MoltenVK, which comes with the app)</td><td>A graphics card with a Vulkan driver (Mesa's, or the card maker's)</td></tr>
+    <tr><th>Anything else to install</th><td>Nothing: the download carries everything it needs</td><td>Nothing: the app carries everything it needs</td><td>FFmpeg for .m4a, .aac and .wma songs, and zenity (or kdialog) for the Open and Save dialogs: see <a href="#install-linux">Installing on Linux</a></td></tr>
   </tbody>
 </table>
 <p>For DJing with headphones you need either a second sound card, or a DJ controller with a four-channel sound card (most have one). Without either, everything still works, but you can't hear a deck in your headphones before the audience does.</p>
 
-<aside class="platform" data-ix="Mac!status of the Mac version">
-  <p class="platform-title">Windows and Mac</p>
-  <p>Cuepoint works the same way on both, and this guide describes both. Where something differs, a box like this one says so, and <a href="#differences">Windows and Mac differences</a> brings every difference together in one place. The Mac version is new, so expect a few rough edges there.</p>
+<aside class="platform" data-ix="Mac!status of the Mac version; Linux!status of the Linux version">
+  <p class="platform-title">Windows, Mac and Linux</p>
+  <p>Cuepoint works the same way on all three, and this guide describes them all. Where something differs, a box like this one says so, and <a href="#differences">Windows, Mac and Linux differences</a> brings every difference together in one place. Linux works as Windows does wherever a box doesn't say otherwise. The Mac and Linux versions are new, so expect a few rough edges there; the Linux version especially, which has been tried more in WSL on Windows than on a Linux computer of its own.</p>
 </aside>
 
 <h2 id="using-this-guide">Using this guide</h2>
 <ul>
   <li><b>Buttons and menu items</b> are shown in bold, as on screen: <b>SYNC</b>, <b>Edit details...</b></li>
-  <li><b>Keys</b> are shown like this: <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Where Windows and Mac differ, the Windows key is given first and the Mac key after it: <kbd>Ctrl</kbd> + <kbd>Z</kbd> (Mac: <kbd>⌘ Cmd</kbd> + <kbd>Z</kbd>).</li>
+  <li><b>Keys</b> are shown like this: <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Where Windows and Mac differ, the Windows key is given first and the Mac key after it: <kbd>Ctrl</kbd> + <kbd>Z</kbd> (Mac: <kbd>⌘ Cmd</kbd> + <kbd>Z</kbd>). Linux uses the same keys as Windows.</li>
   <li><b>Right-click</b> means a right mouse click, or on a Mac a two-finger click on the trackpad or a <kbd>Control</kbd>-click.</li>
   <li><b>Deck A</b> is the left deck and <b>deck B</b> the right. The usual keys for deck A are on the left of the keyboard and those for deck B on the right.</li>
 </ul>
@@ -97,6 +97,24 @@
   <p data-ix="Permissions (Mac)">macOS also asks whether Cuepoint may use your <b>Music</b> folder, your <b>media library</b> (for the covers Apple Music keeps, asked as Cuepoint starts) and, if you choose a microphone, the <b>microphone</b>. Allow them all. Because each new version is a new app as far as macOS is concerned, it may ask again after an update.</p>
 </aside>
 
+<h2 id="install-linux" data-ix="Installing!on Linux; Linux!installing; AppImage">Installing on Linux</h2>
+<ol>
+  <li>Download <code>Cuepoint-&lt;version&gt;-linux-x64.AppImage</code>. It's the whole app in one file, carrying everything it needs of its own, and runs where you keep it.</li>
+  <li>Make it executable: in a file manager, open its <b>Properties</b> and allow it to run as a program, or in a terminal type <code>chmod +x Cuepoint-&lt;version&gt;-linux-x64.AppImage</code>.</li>
+  <li>Double-click it, or start it from a terminal.</li>
+</ol>
+<aside class="platform" data-ix="Linux!what to install; FFmpeg; zenity">
+  <p class="platform-title">Linux: what it needs from the system</p>
+  <p>Every desktop has these, or its package manager does (on Debian and Ubuntu, <code>sudo apt install ffmpeg zenity</code>):</p>
+  <ul>
+    <li><b>Vulkan</b>: the graphics card's Vulkan driver (Mesa's, or the card maker's), as most desktops already have.</li>
+    <li><b>FFmpeg</b> (versions 5.1 to 8), to play AAC, ALAC and WMA songs (.m4a, .aac, .wma). MP3, FLAC, WAV, AIFF and Ogg play without it. Without it, such a song says FFmpeg isn't installed when it's loaded.</li>
+    <li><b>zenity</b> (or <b>kdialog</b> on KDE), for the Open and Save dialogs, and to say what went wrong if Cuepoint can't carry on.</li>
+    <li><b>FUSE 2</b> (<code>libfuse2</code>, or <code>libfuse2t64</code> on Ubuntu 24.04 and later), which any AppImage needs. Without it, start Cuepoint from a terminal with <code>--appimage-extract-and-run</code> after its name.</li>
+  </ul>
+</aside>
+<p>To update, download the new version and start that one instead. Your settings, analyses and cues aren't kept in the AppImage, so they carry on as they were.</p>
+
 <h2 id="first-start" data-ix="Music library!first start; First start">Starting Cuepoint for the first time</h2>
 <p>When Cuepoint starts, it uses your <b>Music</b> folder as its music library and starts looking through it in the background. Songs appear in the song list as they're found, and are analysed as they come into view, and, while nothing's playing, four at a time in the background.</p>
 <p data-ix="Music library!choosing the folder; Use as music library">If your music is somewhere else, find its folder under <b>Local drives</b> in the folder list, right-click it and choose <b>Use as music library</b>.</p>
@@ -123,13 +141,13 @@
 
 <h2 id="where-kept" data-ix="Settings!where they're kept; Files and folders">Where Cuepoint keeps things</h2>
 <table class="grid">
-  <thead><tr><th>What</th><th>Windows</th><th>Mac</th></tr></thead>
+  <thead><tr><th>What</th><th>Windows</th><th>Mac</th><th>Linux</th></tr></thead>
   <tbody>
-    <tr><td>Settings, keys, controller mappings, the app's own analyses and <code>errors.log</code></td><td><code>%LOCALAPPDATA%\Cuepoint</code></td><td><code>~/Library/Application Support/Cuepoint</code></td></tr>
-    <tr><td>Analyses, cues and fixed grids for songs on the system drive</td><td colspan="2">In the app's own <code>library.json</code>, in the folder above</td></tr>
-    <tr><td>Analyses, cues and fixed grids for songs on any other drive</td><td colspan="2">In <code>Cuepoint\library.json</code> at the root of that drive, so they travel with the drive</td></tr>
-    <tr><td>Recordings</td><td><code>Music\Cuepoint Recordings</code></td><td><code>~/Music/Cuepoint Recordings</code></td></tr>
-    <tr><td>Deleted songs</td><td>The Recycle Bin, where the drive has one</td><td>The Trash</td></tr>
+    <tr><td>Settings, keys, controller mappings, the app's own analyses and <code>errors.log</code></td><td><code>%LOCALAPPDATA%\Cuepoint</code></td><td><code>~/Library/Application Support/Cuepoint</code></td><td><code>~/.local/share/Cuepoint</code></td></tr>
+    <tr><td>Analyses, cues and fixed grids for songs on the system drive</td><td colspan="3">In the app's own <code>library.json</code>, in the folder above</td></tr>
+    <tr><td>Analyses, cues and fixed grids for songs on any other drive</td><td colspan="3">In <code>Cuepoint\library.json</code> at the root of that drive, so they travel with the drive</td></tr>
+    <tr><td>Recordings</td><td><code>Music\Cuepoint Recordings</code></td><td colspan="2"><code>~/Music/Cuepoint Recordings</code></td></tr>
+    <tr><td>Deleted songs</td><td>The Recycle Bin, where the drive has one</td><td>The Trash</td><td>The Trash, the drive's own on a USB drive</td></tr>
   </tbody>
 </table>
 </section>
@@ -158,8 +176,8 @@
   <li>The <b>gear</b>, which opens the options.</li>
 </ul>
 <aside class="platform">
-  <p class="platform-title">Windows and Mac</p>
-  <p>On Windows, Cuepoint draws its own title bar, with the minimise, maximise and close buttons at its right-hand end. On a Mac the window has the Mac's own title bar and buttons, with Cuepoint's bar under them, and the Mac's menu bar at the top of the screen (see <a href="#mac-menus">The Mac menu bar</a>).</p>
+  <p class="platform-title">Windows, Mac and Linux</p>
+  <p>On Windows, Cuepoint draws its own title bar, with the minimise, maximise and close buttons at its right-hand end. On a Mac the window has the Mac's own title bar and buttons, with Cuepoint's bar under them, and the Mac's menu bar at the top of the screen (see <a href="#mac-menus">The Mac menu bar</a>). On Linux the window has the desktop's own title bar, with Cuepoint's bar under it, which has minimise, maximise and close buttons of its own as on Windows.</p>
 </aside>
 
 <h2 id="waveforms-tour">The waveforms</h2>
@@ -326,17 +344,17 @@
   <li>Stems are kept on disk, so a song separated once has them as soon as it's loaded.</li>
   <li data-ix="Stems!model download">The separation model (174 MB) isn't included with Cuepoint. The first time you turn on <b>STEMS</b> or make a DJ edit, Cuepoint asks to download it, showing progress on the first pad. If the download fails, turning <b>STEMS</b> on again tries again.</li>
 </ul>
-<aside class="platform" data-ix="Stems!Windows and Mac">
-  <p class="platform-title">Windows and Mac</p>
+<aside class="platform" data-ix="Stems!Windows, Mac and Linux">
+  <p class="platform-title">Windows, Mac and Linux</p>
   <table class="grid compact">
-    <thead><tr><th></th><th>Windows</th><th>Mac</th></tr></thead>
+    <thead><tr><th></th><th>Windows</th><th>Mac</th><th>Linux</th></tr></thead>
     <tbody>
-      <tr><th>With nothing playing</th><td>On the graphics card, through DirectML: about 20 seconds for a four-minute song</td><td>On the graphics card, through Core ML: about 40 seconds on an M1</td></tr>
-      <tr><th>While a deck plays</th><td colspan="2">On the processor, using half its cores, taking about as long as the song, so the screen never stutters</td></tr>
-      <tr><th>First time</th><td>Starts straight away</td><td>The model is first compiled for Core ML, which takes most of a minute; the result (about 670 MB) is kept, so later it starts in seconds</td></tr>
+      <tr><th>With nothing playing</th><td>On the graphics card, through DirectML: about 20 seconds for a four-minute song</td><td>On the graphics card, through Core ML: about 40 seconds on an M1</td><td>On the processor, as while a deck plays</td></tr>
+      <tr><th>While a deck plays</th><td colspan="3">On the processor, using half its cores, taking about as long as the song, so the screen never stutters</td></tr>
+      <tr><th>First time</th><td>Starts straight away</td><td>The model is first compiled for Core ML, which takes most of a minute; the result (about 670 MB) is kept, so later it starts in seconds</td><td>Starts straight away</td></tr>
     </tbody>
   </table>
-  <p>On either, if the graphics card ever gives wrong results, the song is separated again on the processor, which is used from then on.</p>
+  <p>On Windows and a Mac, if the graphics card ever gives wrong results, the song is separated again on the processor, which is used from then on.</p>
 </aside>
 </section>
 
@@ -525,7 +543,7 @@
 <p>Right-click songs to rate them from one to five, tag them with a colour or write a comment, for as many songs as are selected. The <b>Rating</b>, <b>Colour</b> and <b>Comment</b> columns appear when first used.</p>
 
 <h2 id="edit-details" data-ix="Editing details; Tags">Editing song details</h2>
-<p>Right-click a song and choose <b>Edit details...</b> to change its title, artist, album and genre. They're written into the file's own tags, so other apps see them too, and its analysis and cues stay with it. With several songs selected, you can set their artist, album or genre together; a box left blank leaves each song's own. MP3, M4A and FLAC tags can be written on both Windows and Mac.</p>
+<p>Right-click a song and choose <b>Edit details...</b> to change its title, artist, album and genre. They're written into the file's own tags, so other apps see them too, and its analysis and cues stay with it. With several songs selected, you can set their artist, album or genre together; a box left blank leaves each song's own. MP3, M4A and FLAC tags can be written on Windows, Mac and Linux.</p>
 
 <figure class="shot"><img src="images/edit-details.png" data-scale="0.18" alt="The Edit details dialog for one song."><figcaption>The Edit details dialog for one song.</figcaption></figure>
 <h2 id="virtual-folders" data-ix="Virtual folders; Playlists">Virtual folders</h2>
@@ -556,10 +574,10 @@
 </ul>
 
 <h2 id="deleting" data-ix="Deleting songs; Recycle Bin; Trash">Deleting songs</h2>
-<p>Right-click songs and choose <b>Delete...</b>. After you confirm, each goes to the Recycle Bin (Mac: the Trash) where its drive has one, and is deleted for good where it hasn't, such as on a memory card or network drive; the confirmation says which. A song on a deck is left alone.</p>
+<p>Right-click songs and choose <b>Delete...</b>. After you confirm, each goes to the Recycle Bin (Mac and Linux: the Trash) where its drive has one, and is deleted for good where it hasn't, such as on a memory card or network drive; the confirmation says which. A song on a deck is left alone.</p>
 
 <h2 id="export-drive" data-ix="Export to drive; USB drives">Exporting to a USB drive</h2>
-<p>Right-click a virtual folder, Rekordbox playlist, Serato crate or VirtualDJ folder and choose <b>Export to drive</b> to copy it to a removable drive. Its songs go in a folder of its name under <code>Music</code> on the drive, it shows as a virtual folder there, and the drive's <code>Cuepoint\library.json</code> gets each song's analysis and cues. Songs already copied aren't copied again. A drive prepared on Windows plays on a Mac and the other way round.</p>
+<p>Right-click a virtual folder, Rekordbox playlist, Serato crate or VirtualDJ folder and choose <b>Export to drive</b> to copy it to a removable drive. Its songs go in a folder of its name under <code>Music</code> on the drive, it shows as a virtual folder there, and the drive's <code>Cuepoint\library.json</code> gets each song's analysis and cues. Songs already copied aren't copied again. A drive prepared on Windows plays on a Mac or on Linux, and the other way round.</p>
 
 <h2 id="imports" data-ix="Rekordbox; Serato; VirtualDJ; Apple Music; Importing">Rekordbox, Serato, VirtualDJ and Apple Music</h2>
 <ul>
@@ -570,8 +588,8 @@
 </ul>
 <p>Hot cues you clear in Cuepoint don't come back from these imports.</p>
 <aside class="platform" data-ix="Rekordbox!finding the XML on a Mac">
-  <p class="platform-title">Windows and Mac</p>
-  <p>On Windows, Cuepoint looks for a Rekordbox XML in Documents, Music, Desktop, Downloads and the library's folder. On a Mac it looks only in Music and the library's folder, so macOS doesn't ask for permission each time it starts; choose one kept elsewhere with <b>File › Import Rekordbox XML…</b>.</p>
+  <p class="platform-title">Windows, Mac and Linux</p>
+  <p>On Windows and Linux, Cuepoint looks for a Rekordbox XML in Documents, Music, Desktop, Downloads and the library's folder. On a Mac it looks only in Music and the library's folder, so macOS doesn't ask for permission each time it starts; choose one kept elsewhere with <b>File › Import Rekordbox XML…</b>.</p>
 </aside>
 
 <h2 id="looks" data-ix="Looks; Themes; Large text; Screen size">Looks, text and screen size</h2>
@@ -581,9 +599,9 @@
   <li><b>Screen size</b> draws everything bigger, from 100% to 200%, for a 4K screen or one seen from further away.</li>
 </ul>
 <p>Look and screen size change the next time Cuepoint starts.</p>
-<aside class="platform" data-ix="Screen size!Windows and Mac">
-  <p class="platform-title">Windows and Mac</p>
-  <p>On Windows, the screen size starts as Windows has it set for your screen. On a Mac it starts at 100%, the same size as everything else, drawn with all of a Retina screen's pixels.</p>
+<aside class="platform" data-ix="Screen size!Windows, Mac and Linux">
+  <p class="platform-title">Windows, Mac and Linux</p>
+  <p>On Windows, the screen size starts as Windows has it set for your screen, and on Linux as the desktop has it set. On a Mac it starts at 100%, the same size as everything else, drawn with all of a Retina screen's pixels.</p>
 </aside>
 </section>
 
@@ -674,8 +692,8 @@
   <li>Icecast 2.4 or later is best. Shoutcast doesn't accept Opus.</li>
 </ul>
 <aside class="platform" data-ix="Streaming password">
-  <p class="platform-title">Windows and Mac</p>
-  <p>The stream's password is kept encrypted: on Windows, for your Windows account; on a Mac, in the Keychain.</p>
+  <p class="platform-title">Windows, Mac and Linux</p>
+  <p>The stream's password is kept encrypted: on Windows, for your Windows account; on a Mac, in the Keychain; on Linux, in the desktop's keyring (GNOME Keyring or KWallet). Without a keyring, it isn't saved.</p>
 </aside>
 </section>
 
@@ -707,14 +725,14 @@
 <p>Besides everything on screen, you can learn: each deck's low, mid and high kills, quantise, a needle strip, pitch bend buttons, reverse, set cue, stutter, search, beat here, browse buttons (next and previous song and folder), the headphones mix and volume, the master volume, the master effect, the microphone, the vocal cut, phrase effects, loop moves, the panic and sampler controls.</p>
 
 <h2 id="midi-clock" data-ix="MIDI clock out">MIDI clock out</h2>
-<p>Choose a MIDI output for <b>MIDI clock out</b> in the <b>Controls</b> options to send the tempo of the deck leading the mix as MIDI clock (24 pulses a beat), for drum machines, effects units and lighting desks. Start is sent on the song's next downbeat and Stop when the music stops. To reach another program on the same computer on Windows, use a virtual MIDI port such as loopMIDI; on a Mac, use the IAC Driver in Audio MIDI Setup.</p>
+<p>Choose a MIDI output for <b>MIDI clock out</b> in the <b>Controls</b> options to send the tempo of the deck leading the mix as MIDI clock (24 pulses a beat), for drum machines, effects units and lighting desks. Start is sent on the song's next downbeat and Stop when the music stops. To reach another program on the same computer on Windows, use a virtual MIDI port such as loopMIDI; on a Mac, use the IAC Driver in Audio MIDI Setup; on Linux, the other program's own MIDI ports are listed directly.</p>
 
 <h2 id="lighting" data-ix="Lighting; OS2L; SoundSwitch">Lighting (OS2L)</h2>
 <p>Turn on <b>Lighting (OS2L)</b> in the <b>Controls</b> options to send each deck's play state and every beat to lighting software such as SoundSwitch, QLC+ or sLight. The software is found on the network by itself. <b>OS2L</b> on the title bar is green once connected and pulses orange while looking.</p>
 
-<aside class="platform" data-ix="CoreMIDI; Controllers!Windows and Mac">
-  <p class="platform-title">Windows and Mac</p>
-  <p>On a Mac, MIDI goes through CoreMIDI. A controller is recognised by its model whatever each system calls its port, so its built-in mapping is found on either, and a mapping learned on Windows and brought over with <b>Back up...</b> and <b>Restore...</b> works on a Mac, and the other way round.</p>
+<aside class="platform" data-ix="CoreMIDI; ALSA; Controllers!Windows, Mac and Linux">
+  <p class="platform-title">Windows, Mac and Linux</p>
+  <p>On a Mac, MIDI goes through CoreMIDI, and on Linux through ALSA's sequencer, which finds USB controllers with nothing to set up. A controller is recognised by its model whatever each system calls its port, so its built-in mapping is found on any of them, and a mapping learned on one and brought over with <b>Back up...</b> and <b>Restore...</b> works on the others.</p>
 </aside>
 </section>
 
@@ -742,7 +760,7 @@
 <figure class="shot"><img src="images/options-controls.png" data-scale="0.14" alt="The Controls tab."><figcaption>The <b>Controls</b> tab.</figcaption></figure>
 <figure class="shot"><img src="images/options-library.png" data-scale="0.14" alt="The Library tab."><figcaption>The <b>Library</b> tab.</figcaption></figure>
 <h2 id="backup" data-ix="Backing up settings; Restoring settings">Backing up and restoring</h2>
-<p><b>Back up...</b> on the <b>Library</b> tab saves everything you've set up in one .zip: the options, smart playlists, sampler pads, keys, controller mappings, virtual folders kept in the app's folder, past sets and samples. Use it to keep a copy or move to another computer, even between Windows and Mac. <b>Restore...</b> puts one back, replacing what's set up now, then closes Cuepoint to take it in.</p>
+<p><b>Back up...</b> on the <b>Library</b> tab saves everything you've set up in one .zip: the options, smart playlists, sampler pads, keys, controller mappings, virtual folders kept in the app's folder, past sets and samples. Use it to keep a copy or move to another computer, even between Windows, Mac and Linux. <b>Restore...</b> puts one back, replacing what's set up now, then closes Cuepoint to take it in.</p>
 <p>Songs, their analyses and cues aren't in the backup, because they're kept with the songs themselves.</p>
 
 <h2 id="changing-keys" data-ix="Changing keys; Keys!changing">Changing the keys</h2>
@@ -875,36 +893,44 @@
 
 <!-- ============================================================ -->
 <section class="chapter" id="differences">
-<h1>Windows and Mac differences</h1>
+<h1>Windows, Mac and Linux differences</h1>
 
-<p data-ix="Windows and Mac differences; Mac!differences">Cuepoint works the same way on Windows and Mac, and your library, playlists, analyses, cues and controller mappings work on either. These are the differences.</p>
+<p data-ix="Windows and Mac differences; Mac!differences; Linux!differences">Cuepoint works the same way on Windows, Mac and Linux, and your library, playlists, analyses, cues and controller mappings work on any of them. These are the differences.</p>
 
 <table class="grid">
-  <thead><tr><th>Area</th><th>Windows</th><th>Mac</th></tr></thead>
+  <thead><tr><th>Area</th><th>Windows</th><th>Mac</th><th>Linux</th></tr></thead>
   <tbody>
-    <tr><td>Computers</td><td>Windows 10 or later, 64-bit, Vulkan graphics</td><td>Apple Silicon (M1 or later), macOS 12 or later</td></tr>
-    <tr><td>First start</td><td>Run Cuepoint.exe</td><td>Right-click Cuepoint.app and choose Open the first time; allow access to Music and the microphone</td></tr>
-    <tr><td>Main modifier key</td><td>Ctrl</td><td>⌘ Cmd (Control works too)</td></tr>
-    <tr><td>Alt key</td><td>Alt</td><td>⌥ Option</td></tr>
-    <tr><td>Panic</td><td>Ctrl + Backspace</td><td>⌘ + Delete</td></tr>
-    <tr><td>Function keys</td><td>F1–F12 directly</td><td>May need fn held (see <a href="#mac-function-keys">Function keys on a Mac</a>)</td></tr>
-    <tr><td>Window</td><td>Cuepoint's own title bar with minimise, maximise and close</td><td>The Mac's own title bar and buttons, with Cuepoint's bar under them</td></tr>
-    <tr><td>Menus</td><td>Right-click menus and the title bar</td><td>The Mac menu bar as well (<a href="#mac-menus">below</a>)</td></tr>
-    <tr><td>Full screen</td><td>Maximise the window</td><td>Ctrl + ⌘ + F or the green button; opens full screen again if it closed that way</td></tr>
-    <tr><td>Drives in the folder list</td><td>Drive letters (C:, D: and so on)</td><td>The startup disk and each drive in <code>/Volumes</code></td></tr>
-    <tr><td>Deleted songs</td><td>The Recycle Bin, where the drive has one</td><td>The Trash</td></tr>
-    <tr><td>Settings and analyses</td><td><code>%LOCALAPPDATA%\Cuepoint</code></td><td><code>~/Library/Application Support/Cuepoint</code></td></tr>
-    <tr><td>Streaming password</td><td>Encrypted for your Windows account</td><td>The Keychain</td></tr>
-    <tr><td>MIDI</td><td>Windows MIDI</td><td>CoreMIDI</td></tr>
-    <tr><td>Stems</td><td>DirectML on the graphics card, about 20 s a song</td><td>Core ML on the graphics card, about 40 s on an M1; first use compiles the model</td></tr>
-    <tr><td>AAC and ALAC (.m4a, .aac)</td><td>Decoded by Media Foundation</td><td>Decoded by Core Audio</td></tr>
-    <tr><td>WMA</td><td>Plays</td><td>Not supported, and not listed</td></tr>
-    <tr><td>Cover pictures</td><td>MP3 and M4A, and FLAC where Windows reads its tags</td><td>MP3, M4A, FLAC and AIFF, and Apple Music's own covers</td></tr>
-    <tr><td>Rekordbox XML found in</td><td>Documents, Music, Desktop, Downloads and the library's folder</td><td>Music and the library's folder</td></tr>
-    <tr><td>Starting screen size</td><td>As Windows has it for the screen</td><td>100%, drawn at Retina resolution</td></tr>
-    <tr><td>MIDI to another app on the same computer</td><td>A virtual port such as loopMIDI</td><td>The IAC Driver</td></tr>
+    <tr><td>Computers</td><td>Windows 10 or later, 64-bit, Vulkan graphics</td><td>Apple Silicon (M1 or later), macOS 12 or later</td><td>64-bit Intel or AMD, any recent desktop Linux, Vulkan graphics</td></tr>
+    <tr><td>First start</td><td>Run Cuepoint.exe</td><td>Right-click Cuepoint.app and choose Open the first time; allow access to Music and the microphone</td><td>Make the AppImage executable and run it; install FFmpeg and zenity if they aren't there</td></tr>
+    <tr><td>Main modifier key</td><td>Ctrl</td><td>⌘ Cmd (Control works too)</td><td>Ctrl</td></tr>
+    <tr><td>Alt key</td><td>Alt</td><td>⌥ Option</td><td>Alt</td></tr>
+    <tr><td>Panic</td><td>Ctrl + Backspace</td><td>⌘ + Delete</td><td>Ctrl + Backspace</td></tr>
+    <tr><td>Function keys</td><td>F1–F12 directly</td><td>May need fn held (see <a href="#mac-function-keys">Function keys on a Mac</a>)</td><td>F1–F12 directly, unless the desktop takes one for itself</td></tr>
+    <tr><td>Window</td><td>Cuepoint's own title bar with minimise, maximise and close</td><td>The Mac's own title bar and buttons, with Cuepoint's bar under them</td><td>The desktop's own title bar, with Cuepoint's bar and buttons under it</td></tr>
+    <tr><td>Menus</td><td>Right-click menus and the title bar</td><td>The Mac menu bar as well (<a href="#mac-menus">below</a>)</td><td>Right-click menus and the title bar</td></tr>
+    <tr><td>Full screen</td><td>Maximise the window</td><td>Ctrl + ⌘ + F or the green button; opens full screen again if it closed that way</td><td>Maximise the window</td></tr>
+    <tr><td>Drives in the folder list</td><td>Drive letters (C:, D: and so on)</td><td>The startup disk and each drive in <code>/Volumes</code></td><td><b>Computer</b> (<code>/</code>) and each drive in <code>/media</code>, <code>/run/media</code> and <code>/mnt</code>; in WSL, Windows' drives by their letters</td></tr>
+    <tr><td>Deleted songs</td><td>The Recycle Bin, where the drive has one</td><td>The Trash</td><td>The Trash, the drive's own on a USB drive</td></tr>
+    <tr><td>Settings and analyses</td><td><code>%LOCALAPPDATA%\Cuepoint</code></td><td><code>~/Library/Application Support/Cuepoint</code></td><td><code>~/.local/share/Cuepoint</code></td></tr>
+    <tr><td>Streaming password</td><td>Encrypted for your Windows account</td><td>The Keychain</td><td>The desktop's keyring (GNOME Keyring, KWallet); without one it can't be saved</td></tr>
+    <tr><td>MIDI</td><td>Windows MIDI</td><td>CoreMIDI</td><td>ALSA's sequencer</td></tr>
+    <tr><td>Stems</td><td>DirectML on the graphics card, about 20 s a song</td><td>Core ML on the graphics card, about 40 s on an M1; first use compiles the model</td><td>On the processor, so slower</td></tr>
+    <tr><td>AAC and ALAC (.m4a, .aac)</td><td>Decoded by Media Foundation</td><td>Decoded by Core Audio</td><td>Decoded by FFmpeg, which must be installed</td></tr>
+    <tr><td>WMA</td><td>Plays</td><td>Not supported, and not listed</td><td>Plays, decoded by FFmpeg</td></tr>
+    <tr><td>Cover pictures</td><td>MP3 and M4A, and FLAC where Windows reads its tags</td><td>MP3, M4A, FLAC and AIFF, and Apple Music's own covers</td><td>MP3, M4A, FLAC and AIFF</td></tr>
+    <tr><td>Rekordbox XML found in</td><td>Documents, Music, Desktop, Downloads and the library's folder</td><td>Music and the library's folder</td><td>Documents, Music, Desktop, Downloads and the library's folder</td></tr>
+    <tr><td>Starting screen size</td><td>As Windows has it for the screen</td><td>100%, drawn at Retina resolution</td><td>As the desktop has it for the screen</td></tr>
+    <tr><td>MIDI to another app on the same computer</td><td>A virtual port such as loopMIDI</td><td>The IAC Driver</td><td>Its ALSA ports appear in the lists directly</td></tr>
   </tbody>
 </table>
+
+<h2 id="linux-notes" data-ix="Linux!drives; WSL; Linux!screen saver">More about Linux</h2>
+<ul>
+  <li><b>Drives:</b> the drives in <code>/media</code> and <code>/run/media</code>, where a USB stick goes when it's plugged in, can be exported to. A drive's library and playlists work on Windows and a Mac too.</li>
+  <li><b>WSL:</b> run in WSL on Windows, Cuepoint lists Windows' drives from <code>/mnt</code> by their letters, so <code>F:</code> there has the same library Cuepoint on Windows keeps for <code>F:</code>.</li>
+  <li><b>Sleep:</b> while the window's open, the screen saver and the computer's going to sleep when left alone are held off, as on Windows and a Mac.</li>
+  <li><b>Song details:</b> titles, artists, albums, genres, lengths and covers are read from the songs' own tags, and can be edited as on Windows.</li>
+</ul>
 
 <h2 id="mac-menus" data-ix="Mac menu bar; Menu bar (Mac)">The Mac menu bar</h2>
 <table class="grid">
@@ -919,7 +945,7 @@
     <tr><td><b>Help</b></td><td>Keyboard Shortcuts</td></tr>
   </tbody>
 </table>
-<p>On Windows, the same commands are found on right-click menus (mostly the Music library's), on the title bar and in the options.</p>
+<p>On Windows and Linux, the same commands are found on right-click menus (mostly the Music library's), on the title bar and in the options.</p>
 </section>
 
 <!-- ============================================================ -->
@@ -956,6 +982,12 @@
 
   <dt data-ix="Troubleshooting!Mac won't open">macOS says Cuepoint can't be opened</dt>
   <dd>Right-click Cuepoint.app, choose <b>Open</b>, then <b>Open</b> again (see <a href="#install-mac">Installing on a Mac</a>).</dd>
+
+  <dt data-ix="Troubleshooting!m4a on Linux; FFmpeg">On Linux, .m4a songs won't play</dt>
+  <dd>AAC, ALAC and WMA songs are played by FFmpeg, which has to be installed (<code>sudo apt install ffmpeg</code> on Debian and Ubuntu). See <a href="#install-linux">Installing on Linux</a>.</dd>
+
+  <dt data-ix="Troubleshooting!Open and Save dialogs on Linux; zenity">On Linux, nothing opens to choose a file</dt>
+  <dd>The Open and Save dialogs are zenity's (or kdialog's on KDE): install <code>zenity</code>.</dd>
 
   <dt data-ix="Troubleshooting!stems">STEMS doesn't work</dt>
   <dd>The model needs downloading the first time; check your internet connection and turn <b>STEMS</b> on again to retry.</dd>
