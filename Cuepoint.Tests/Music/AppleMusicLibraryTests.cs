@@ -27,7 +27,7 @@ public sealed class AppleMusicLibraryTests
         Assert.Null(AppleMusicLibrary.FindCover(folder["not in the library.m4a"]));
     }
 
-    [MacFact]
+    [MacAskingFact]
     public void Its_playlists_leave_out_Apple_Music_s_own()
     {
         // Whatever's in this Mac's library, none of Music's own lists comes through as a playlist made in it.
