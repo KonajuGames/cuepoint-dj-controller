@@ -88,6 +88,7 @@ static class ControlCatalog
                     new($"{deck}.fx.on", $"Deck {deck} effect on or off", ControlKind.Button, HasLight: true),
                     new($"{deck}.fx.next", $"Deck {deck} next effect (echo, reverb, flanger)", ControlKind.Button),
                     new($"{deck}.fx.shorter", $"Deck {deck} effect fewer beats", ControlKind.Button),
+                    new($"{deck}.fx.stem", $"Deck {deck} echo and reverb on the next stem (the whole song, vocals, drums, bass, instruments)", ControlKind.Button),
                     new($"{deck}.fx.longer", $"Deck {deck} effect more beats", ControlKind.Button),
                     new($"{deck}.fx.level", $"Deck {deck} effect level", ControlKind.Knob),
                     new($"{deck}.loop", $"Deck {deck} loop", ControlKind.Button, HasLight: true),

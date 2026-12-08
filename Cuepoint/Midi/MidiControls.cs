@@ -1,5 +1,6 @@
 using Cuepoint.Music;
 using Cuepoint.Audio;
+using Cuepoint.Audio.Stems;
 
 namespace Cuepoint.Midi;
 
@@ -637,6 +638,15 @@ sealed class MidiControls : IDisposable
                 break;
             case "fx.shorter":
                 deck.Effects.StepBeats(-1);
+                break;
+            case "fx.stem":
+                // The whole song, then each stem in turn, and round again.
+                deck.EffectStem = deck.EffectStem switch
+                {
+                    null => Stem.Vocals,
+                    Stem.Instruments => null,
+                    { } stem => stem + 1,
+                };
                 break;
             case "fx.longer":
                 deck.Effects.StepBeats(1);

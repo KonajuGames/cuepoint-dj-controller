@@ -51,6 +51,10 @@ sealed partial class Deck
     int _platterMode;
     double _platterTarget;
     double _platterHead;
+
+    // Where in the song each frame of the platter's last block was read from, for the stem an effect's fed from to be
+    // read from the same places. Audio thread only; long enough for any block SDL gives.
+    readonly double[] _platterHeads = new double[1 << 14];
     double _platterVelocity;
     double _backspinSlowing;
 
@@ -284,6 +288,8 @@ sealed partial class Deck
             var end = Math.Min(frames, start + CHUNK);
             for (var f = start; f < end; f++)
             {
+                if (f < _platterHeads.Length)
+                    _platterHeads[f] = head;
                 // Between two of the song's frames, by how far; nothing before the start or past the end.
                 var whole = (long)Math.Floor(head);
                 var into = (float)(head - whole);

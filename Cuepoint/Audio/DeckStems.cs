@@ -64,6 +64,72 @@ sealed partial class Deck
     // The frame of the song being played now, wherever it's coming from.
     long StemPlayhead() => IsPlatterActive ? (long)Volatile.Read(ref _platterHead) : SongFrame;
 
+    int _effectStem = -1;
+
+    /// <summary>
+    /// The stem the deck's echo or reverb is fed from, so only it echoes and the rest of the song stays dry; null for
+    /// the whole song. It applies once the song on the deck has stems, and only to echo and reverb, which add to the
+    /// sound rather than change it (see <see cref="EffectOnStem"/>); it's kept from song to song. Set from the UI
+    /// thread.
+    /// </summary>
+    public Stem? EffectStem
+    {
+        get => Volatile.Read(ref _effectStem) is >= 0 and var stem ? (Stem)stem : null;
+        set => Volatile.Write(ref _effectStem, value is { } stem ? (int)stem : -1);
+    }
+
+    /// <summary>
+    /// Whether the deck's effect is on <see cref="EffectStem"/> now: one's chosen, the song has its stems, and the
+    /// effect's echo or reverb.
+    /// </summary>
+    public bool EffectOnStem => EffectStem is not null && HasStems && DeckEffects.IsSend(Effects.Kind);
+
+    // The stem the effect's fed from, rebuilt as the deck plays it, and its EQ, as the deck's. Audio thread only.
+    readonly StemSend _send = new();
+    readonly Equalizer _sendEqualizer = new();
+    bool _sendLive;
+
+    /// <summary>
+    /// The send, for tests.
+    /// </summary>
+    internal StemSend Send => _send;
+
+    /// <summary>
+    /// Renders the stem the effect's fed from for this block, before the key lock and EQ, if it's fed from one:
+    /// returns its samples, or null when it's fed from the whole song. On the audio thread.
+    /// </summary>
+    float[]? RenderSend(int count, int channels, int rate, bool fromPlatter)
+    {
+        var chosen = Volatile.Read(ref _effectStem);
+        if (chosen < 0 || _stems is not { } mixer || !DeckEffects.IsSend(Effects.Kind) || channels <= 0 || rate <= 0)
+        {
+            _sendLive = false;
+            return null;
+        }
+        if (!_sendLive)
+        {
+            // Starting again after a gap: nothing the key lock or send had from before is any use.
+            _keyLock.ClearSide();
+            _send.Restart();
+            _sendLive = true;
+        }
+        var stem = (Stem)chosen;
+        var frames = count / channels;
+        var heads = fromPlatter ? _platterHeads.AsSpan(0, Math.Min(frames, _platterHeads.Length)) : default;
+        _send.Render(mixer.Stems, mixer.Original, stem, mixer[stem], SongFrame, Volatile.Read(ref _speed), heads, frames, channels, rate, Volatile.Read(ref _inputGain));
+        return _send.Buffer;
+    }
+
+    /// <summary>
+    /// The send's EQ, set as the deck's is, so a band killed on the deck is killed in what echoes too. On the audio
+    /// thread.
+    /// </summary>
+    unsafe void EqualizeSend(float* send, int count, int channels, int rate)
+    {
+        (_sendEqualizer.Low, _sendEqualizer.Mid, _sendEqualizer.High, _sendEqualizer.Filter) = (Equalizer.Low, Equalizer.Mid, Equalizer.High, Equalizer.Filter);
+        _sendEqualizer.Process(send, count, channels, rate);
+    }
+
     /// <summary>
     /// Takes the stems off the deck, for when another song replaces this one.
     /// </summary>

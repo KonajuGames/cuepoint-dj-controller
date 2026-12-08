@@ -364,12 +364,19 @@ sealed partial class Deck : IDisposable
             var deck = (Deck)GCHandle.FromIntPtr((nint)userData).Target!;
             var channels = spec->channels;
             // A scratched or spinning record's sound is rendered by the platter, its pitch following the record, so
-            // key lock is passed over meanwhile.
-            if (!deck.RenderPlatter(samples, count, channels, spec->freq))
-                deck._keyLock.Process(samples, count, channels, spec->freq, Volatile.Read(ref deck._speed));
-            deck.Equalizer.Process(samples, count, channels, spec->freq);
-            deck.VocalCut.Process(samples, count, channels, spec->freq);
-            deck.Effects.Process(samples, count, channels, spec->freq);
+            // key lock is passed over meanwhile. The stem an echo or reverb is fed from, if it's on one, goes through the
+            // key lock and EQ alongside, so it's as the deck plays it.
+            var platter = deck.RenderPlatter(samples, count, channels, spec->freq);
+            fixed (float* send = deck.RenderSend(count, channels, spec->freq, platter))
+            {
+                if (!platter)
+                    deck._keyLock.Process(samples, count, channels, spec->freq, Volatile.Read(ref deck._speed), send);
+                deck.Equalizer.Process(samples, count, channels, spec->freq);
+                if (send != null)
+                    deck.EqualizeSend(send, count, channels, spec->freq);
+                deck.VocalCut.Process(samples, count, channels, spec->freq);
+                deck.Effects.Process(samples, send != null ? send : samples, count, channels, spec->freq);
+            }
             deck.Meter.Measure(samples, count, channels);
             if (deck.Headphones)
                 deck._engine.AddCue(samples, count);

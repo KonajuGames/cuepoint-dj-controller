@@ -280,7 +280,21 @@ sealed unsafe class DeckEffects
     /// <summary>
     /// Puts the effect on <paramref name="count"/> interleaved samples in place. Called on the audio thread.
     /// </summary>
-    internal void Process(float* samples, int count, int channels, int rate)
+    internal void Process(float* samples, int count, int channels, int rate) => Process(samples, samples, count, channels, rate);
+
+    /// <summary>
+    /// Whether <paramref name="kind"/> adds to the sound rather than changing it, so it can be fed from something other
+    /// than what it's added to: echo and reverb.
+    /// </summary>
+    public static bool IsSend(DeckEffect kind) => kind is DeckEffect.Echo or DeckEffect.Reverb;
+
+    /// <summary>
+    /// Puts the effect on <paramref name="count"/> interleaved samples in place, echo and reverb fed from
+    /// <paramref name="send"/> rather than from the samples themselves, which pass through as they are: one of the
+    /// song's stems, say, so only it echoes. The other effects change the samples, and ignore it. Called on the audio
+    /// thread.
+    /// </summary>
+    internal void Process(float* samples, float* send, int count, int channels, int rate)
     {
         if (count <= 0 || channels <= 0 || rate <= 0)
             return;
@@ -311,10 +325,10 @@ sealed unsafe class DeckEffects
         switch ((DeckEffect)kind)
         {
             case DeckEffect.Echo:
-                Echo(samples, frames, channels, period * rate, targetFeed, targetMix, step);
+                Echo(samples, send, frames, channels, period * rate, targetFeed, targetMix, step);
                 break;
             case DeckEffect.Reverb:
-                Reverb(samples, frames, channels, targetFeed, targetMix, step);
+                Reverb(samples, send, frames, channels, targetFeed, targetMix, step);
                 break;
             case DeckEffect.Gate:
                 Gate(samples, frames, channels, period, targetMix, step);
@@ -369,7 +383,7 @@ sealed unsafe class DeckEffects
     static float Toward(float value, float target, float step) =>
         value < target ? MathF.Min(target, value + step) : MathF.Max(target, value - step);
 
-    void Echo(float* samples, int frames, int channels, double targetDelay, float targetFeed, float targetMix, float step)
+    void Echo(float* samples, float* send, int frames, int channels, double targetDelay, float targetFeed, float targetMix, float step)
     {
         targetDelay = Math.Clamp(targetDelay, 1, _echoFrames - 2);
         if (_echoDelay <= 0)
@@ -391,7 +405,7 @@ sealed unsafe class DeckEffects
             {
                 var delayed = _echo[whole * channels + c] * (1 - t) + _echo[next * channels + c] * t;
                 var x = samples[at + c];
-                _echo[_echoWrite * channels + c] = x * _feed + delayed * ECHO_FEEDBACK;
+                _echo[_echoWrite * channels + c] = send[at + c] * _feed + delayed * ECHO_FEEDBACK;
                 samples[at + c] = x + delayed * _mix;
             }
             if (++_echoWrite == _echoFrames)
@@ -399,7 +413,7 @@ sealed unsafe class DeckEffects
         }
     }
 
-    void Reverb(float* samples, int frames, int channels, float targetFeed, float targetMix, float step)
+    void Reverb(float* samples, float* send, int frames, int channels, float targetFeed, float targetMix, float step)
     {
         for (var frame = 0; frame < frames; frame++)
         {
@@ -409,7 +423,7 @@ sealed unsafe class DeckEffects
             for (var c = 0; c < channels; c++)
             {
                 var x = samples[at + c];
-                var input = x * _feed * REVERB_INPUT;
+                var input = send[at + c] * _feed * REVERB_INPUT;
                 var combs = _combs[c];
                 var output = 0f;
                 for (var i = 0; i < combs.Length; i++)

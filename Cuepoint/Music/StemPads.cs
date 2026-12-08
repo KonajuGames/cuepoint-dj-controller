@@ -126,7 +126,14 @@ sealed class StemPads(Deck deck, StemSeparator separator, GridEditor? grid = nul
     }
 
     /// <summary>
-    /// Finds the loaded song's stems: from disk as soon as it's loaded, and by separating it once it's in STEMS mode.
+    /// Whether the loaded song's stems are wanted: in STEMS mode, or for the deck's echo and reverb to be on one of
+    /// them. Only STEMS asks to download the model; the effect waits for it.
+    /// </summary>
+    bool Wanted => Active || Deck.EffectStem is not null && DeckEffects.IsSend(Deck.Effects.Kind);
+
+    /// <summary>
+    /// Finds the loaded song's stems: from disk as soon as it's loaded, and by separating it once it's in STEMS mode,
+    /// or its echo or reverb is on one.
     /// Puts them on the deck when they're ready. Call once a frame.
     /// </summary>
     public void Update()
@@ -139,14 +146,14 @@ sealed class StemPads(Deck deck, StemSeparator separator, GridEditor? grid = nul
         if (path != _path)
         {
             _path = path;
-            _job = Deck.SongAudio is { } audio ? Separator.Request(path, audio, separate: Active && Separator.HasModel) : null;
+            _job = Deck.SongAudio is { } audio ? Separator.Request(path, audio, separate: Wanted && Separator.HasModel) : null;
         }
         else if (Active && !Deck.HasStems && !Separator.HasModel && _job is { Separating: false, Done: true, Stems: null })
         {
             // Not on disk, and nothing to separate it with: fetch the model, then it's separated below once it's there.
             Separator.Download?.Start();
         }
-        else if (Active && !Deck.HasStems && Separator.HasModel && _job is { Separating: false, Done: true, Stems: null } && Deck.SongAudio is { } audio)
+        else if (Wanted && !Deck.HasStems && Separator.HasModel && _job is { Separating: false, Done: true, Stems: null } && Deck.SongAudio is { } audio)
         {
             // Not on disk: separate it now it's wanted.
             _job = Separator.Request(path, audio, separate: true);

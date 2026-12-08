@@ -242,6 +242,7 @@ static int Run(ScreenshotTool.Request? capture)
                 EchoBeats = deck.Effects.BeatsOf(DeckEffect.Echo),
                 FlangerBeats = deck.Effects.BeatsOf(DeckEffect.Flanger),
                 GateBeats = deck.Effects.BeatsOf(DeckEffect.Gate),
+                Stem = deck.EffectStem,
             }
         );
         settings.MasterEffect = new AppSettings.DeckEffectSettings
@@ -475,6 +476,7 @@ static int Run(ScreenshotTool.Request? capture)
             deck.Effects.SetBeats(DeckEffect.Echo, effects.EchoBeats);
             deck.Effects.SetBeats(DeckEffect.Flanger, effects.FlangerBeats);
             deck.Effects.SetBeats(DeckEffect.Gate, effects.GateBeats);
+            deck.EffectStem = effects.Stem;
         }
     }
 
@@ -1612,18 +1614,49 @@ static int Run(ScreenshotTool.Request? capture)
 
     // Effects that build to the next phrase: one press, from a deck's FX button's right-click or a controller.
     var phraseEffects = decks.ToDictionary(deck => deck, deck => new PhraseEffects(deck));
-    void StartPhraseEffect(Deck deck, PhraseEffect kind) => screen.Log(phraseEffects[deck].Start(kind));
+    void StartPhraseEffect(Deck deck, PhraseEffect kind, Stem? stem = null) => screen.Log(phraseEffects[deck].Start(kind, stem));
     screen.FxMenuRequested += (deck, at) =>
     {
         var going = phraseEffects[deck].Kind;
+        var vocalsGoing = going == PhraseEffect.EchoOut && phraseEffects[deck].Stem == Stem.Vocals;
         menu.Show(
             at,
             [
-                new MenuItem("Echo out to the next phrase", () => StartPhraseEffect(deck, PhraseEffect.EchoOut), Checked: going == PhraseEffect.EchoOut),
+                new MenuItem("Echo out to the next phrase", () => StartPhraseEffect(deck, PhraseEffect.EchoOut), Checked: going == PhraseEffect.EchoOut && !vocalsGoing),
+                new MenuItem("Echo out the vocals to the next phrase", () => StartPhraseEffect(deck, PhraseEffect.EchoOut, Stem.Vocals), Enabled: deck.HasStems, Checked: vocalsGoing),
                 new MenuItem("Filter sweep to the next phrase", () => StartPhraseEffect(deck, PhraseEffect.FilterSweep), Checked: going == PhraseEffect.FilterSweep),
+                new MenuItem(
+                    "Echo and reverb on",
+                    [
+                        new MenuItem("The whole song", () => ChooseEffectStem(deck, null), Checked: deck.EffectStem is null),
+                        .. Enum.GetValues<Stem>().Select(stem => new MenuItem(StemName(stem), () => ChooseEffectStem(deck, stem), Checked: deck.EffectStem == stem)),
+                    ]
+                ),
             ]
         );
     };
+
+    static string StemName(Stem stem) => stem switch { Stem.Vocals => "The vocals", Stem.Drums => "The drums", Stem.Bass => "The bass", _ => "The instruments" };
+
+    // Puts the deck's echo and reverb on one stem, or the whole song, saying what comes of it.
+    void ChooseEffectStem(Deck deck, Stem? stem)
+    {
+        deck.EffectStem = stem;
+        SaveSettings();
+        screen.Log(DescribeEffectStem(deck));
+    }
+
+    string DescribeEffectStem(Deck deck)
+    {
+        if (deck.EffectStem is not { } stem)
+            return $"Deck {deck.Name}: echo and reverb on the whole song";
+        var on = $"Deck {deck.Name}: echo and reverb on {StemName(stem).ToLowerInvariant()}";
+        if (!DeckEffects.IsSend(deck.Effects.Kind))
+            return $"{on}, when the effect's echo or reverb";
+        if (deck.HasStems || !deck.IsLoaded)
+            return on;
+        return separator.HasModel ? $"{on} once the song's separated, the whole song till then" : $"{on} once the song's separated: turn STEMS on to download the stem model";
+    }
 
     // Hot cues suggested for the song on a deck, at its start, drop, breakdown, second drop and outro, from its bass:
     // on the pads that are empty, named and coloured, leaving any set alone; Ctrl+Z takes them back.

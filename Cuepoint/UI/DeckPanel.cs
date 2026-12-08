@@ -511,7 +511,7 @@ sealed class DeckPanel : Panel
                 MinSize = new float2(34, 20),
                 Padding = 3,
                 FocusColor = Theme.Focus,
-                Tooltip = "The effect on or off. Echo and reverb ring on as they fade when it's switched off. Right-click for an echo out or filter sweep to the next phrase",
+                Tooltip = "The effect on or off. Echo and reverb ring on as they fade when it's switched off. Right-click for an echo out or filter sweep to the next phrase, or to put echo and reverb on one stem (FX V for the vocals, D drums, B bass, I instruments)",
             }
         );
         _fxOn.Clicked += _ => _deck.Effects.On = !_deck.Effects.On;
@@ -806,6 +806,8 @@ sealed class DeckPanel : Panel
         _fxOn.Background = fx.On ? Theme.Mix(Theme.PanelRaised, Theme.Accent, 0.6f) : Theme.Control;
         _fxOn.HoverBackground = fx.On ? Theme.Mix(Theme.PanelRaised, Theme.Accent, 0.75f) : Theme.ControlHover;
         _fxOn.TextColor = fx.On ? Theme.Text : Theme.Muted;
+        // On one stem, it says which.
+        _fxOn.Text = _deck.EffectOnStem && _deck.EffectStem is { } fxStem ? $"FX {StemLetter(fxStem)}" : "FX";
         _loading.Text = _deck.LoadingName is { } loading ? $"Loading {loading}…" : _stems is { Active: true, Status: { } status } ? status : "";
         // In the deck's colour while a song's on its way, so it's seen even with another still playing.
         _loading.Color = _deck.IsLoading ? _color : Theme.Muted;
@@ -1089,6 +1091,18 @@ sealed class DeckPanel : Panel
     /// The effect's level slider's length, and the room its beats take, wide enough for "1/16".
     /// </summary>
     const float FX_LEVEL_LENGTH = 48;
+
+    /// <summary>
+    /// The letter the FX button shows for the stem its echo or reverb is on.
+    /// </summary>
+    public static string StemLetter(Cuepoint.Audio.Stems.Stem stem) =>
+        stem switch
+        {
+            Cuepoint.Audio.Stems.Stem.Vocals => "V",
+            Cuepoint.Audio.Stems.Stem.Drums => "D",
+            Cuepoint.Audio.Stems.Stem.Bass => "B",
+            _ => "I",
+        };
 
     const float FX_BEATS_WIDTH = 28;
 

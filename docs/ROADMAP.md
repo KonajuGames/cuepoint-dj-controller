@@ -149,10 +149,37 @@ the other is the only leader; sync lock made the unlocked deck lead).
 | 42 | **Full screen** with the title bar's own buttons | S | `LinuxFullScreen`; not yet seen working (see *Needs the hardware*). |
 | 43 | **Stems on the graphics card** through ONNX Runtime's WebGPU plugin, on Vulkan | S | About 10 times as fast as the processor (an RTX 3060, timed on Windows through D3D12), the same stems to a thousandth; WSL has no card for it, so it's still to be seen on Linux itself. |
 
+## Phase 18: Stems in the mix
+
+Stems are separated in the background already, for the STEMS pads and DJ edits; this puts them to work in the mix.
+
+| # | Item | Size | Notes |
+|---|---|---|---|
+| 44 | **Effects on one stem**: a deck's echo or reverb on its vocals, drums, bass or instruments alone (echo and reverb done) | M | `StemSend` rebuilds the stem as the deck plays it, from the track's place (SDL reports it to within a frame), through a key lock read in step with the deck's and its EQ; echo and reverb are fed from it while the song passes dry. Chosen from FX's right-click menu, which has an echo out of the vocals (23) too. Still to do: the gate, crusher and flanger on one stem, which change the sound rather than add to it, so need the stem taken out of the track and put back after them. |
+| 45 | **Stem transitions in Auto-Mix**: the incoming song's vocals held back until the outgoing one's are out | M | Where both songs are separated, `TransitionPlanner` swaps by stems rather than EQ: the bass handed over on the phrase, as the bass swap does, and the vocals never both in at once, so two vocals don't clash. Songs not separated mix as now; Auto-Mix asks for the next song's stems as it's queued. |
+
+## Phase 19: Other DJ software
+
+Rekordbox, Serato, VirtualDJ and Apple Music come in already; this brings the other two big libraries in, and sends Cuepoint's work back out.
+
+| # | Item | Size | Notes |
+|---|---|---|---|
+| 46 | **Traktor's collection**: playlists, hot cues, loops and beat grids from `collection.nml` | M | Found where Traktor keeps it (Documents\Native Instruments, by version), shown under **Traktor** in the folder list, cues and grids for songs without their own here, as Rekordbox's XML is. |
+| 47 | **Engine DJ's library**: playlists, cues and grids from `m.db` | M | Engine DJ (Denon and Numark's standalone players) keeps a SQLite library in `Engine Library` on the computer and on each USB drive; read like VirtualDJ's, from any drive, its songs found under whatever drive letter it has. |
+| 48 | **A Rekordbox XML out**: virtual folders, hot cues, memory cues and beat grids | S–M | **Export > Rekordbox XML**, which Rekordbox imports, so a set prepared in Cuepoint goes onto CDJs through it. The reverse of the import, with names and colours. |
+
+## Phase 20: The room
+
+| # | Item | Size | Notes |
+|---|---|---|---|
+| 49 | **Song requests**: guests search the library on their phones and ask for a song | M–L | A small web page served on the local network only, found by a QR code Cuepoint shows; requests land in a **Requests** list beside Up next, with who asked, to load, add to Up next or turn down. Off unless turned on, with a limit per phone, and nothing about the library sent anywhere else. |
+
+Set aside: Ableton Link (its library is GPL-2.0 unless licensed from Ableton, and Cuepoint's MIT; MIDI clock out (32) covers drum machines) and four decks (the screen, mixer and controller mappings are built round two).
+
 ## Order and dependencies
 
-- **Next:** trying the Linux version on a Linux computer (see *Needs the hardware*); the controller mappings (31) once there's a DDJ-FLX4 or DDJ-400 to try them on; or MP3 streaming (22) if a native LAME's wanted. Before a gig, `--self-test` (17). Live streaming to a real Icecast server's still to be tried (it's tested against a pretend one).
-- **Builds on:** (17) uses the capture mode's scratch folder and made-up songs; (20) lets (9) edit genre too; (22)'s MP3 needs an encoder library; (23) and (26) use Auto-Mix's phrase finding; (27) uses the intro and outro marks.
+- **Next:** stems in the mix (18): Auto-Mix's stem transitions (45), then the gate, crusher and flanger on one stem (44). Then other DJ software (19), Rekordbox XML out (48) first, as it's the smallest and the import's code shows its shape. Still waiting on hardware: the Linux version on a Linux computer (see *Needs the hardware*), the controller mappings (31), and live streaming to a real Icecast server (it's tested against a pretend one). MP3 streaming (22) if a native LAME's wanted. Before a gig, `--self-test` (17).
+- **Builds on:** (17) uses the capture mode's scratch folder and made-up songs; (20) lets (9) edit genre too; (22)'s MP3 needs an encoder library; (23) and (26) use Auto-Mix's phrase finding; (27) uses the intro and outro marks; (44) and (45) use the stems the STEMS pads have; (48) is Rekordbox's XML import the other way round.
 - **Shared:** (1) and (3) score songs the same way; (2) gives (1) history beyond this session.
 - **Framework:** (13), and the Mac menu bar (35) and Linux desktop (40), are in cue-framework, so build and test Cuedeck with them too.
 - **Biggest:** live streaming (11), for its encoder and network handling; master effects (7) touch the mix itself.

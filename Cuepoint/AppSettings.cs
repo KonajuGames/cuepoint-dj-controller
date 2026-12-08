@@ -159,6 +159,11 @@ sealed class AppSettings
         public double EchoBeats { get; set; } = 0.5;
         public double FlangerBeats { get; set; } = 8;
         public double GateBeats { get; set; } = 0.25;
+
+        /// <summary>
+        /// The stem a deck's echo and reverb are on; null for the whole song, and always for the master effect.
+        /// </summary>
+        public Cuepoint.Audio.Stems.Stem? Stem { get; set; }
     }
 
     /// <summary>

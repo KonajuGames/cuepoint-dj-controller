@@ -1,5 +1,6 @@
 using Cuepoint.Audio;
 using Cuepoint.Audio.Analysis;
+using Cuepoint.Audio.Stems;
 
 namespace Cuepoint.Music;
 
@@ -12,7 +13,9 @@ enum PhraseEffect
 {
     /// <summary>
     /// Echoes from the press; on the phrase the song's sound is cut, so only the repeats ring on for
-    /// <see cref="PhraseEffects.RING_BARS"/> bars, then the deck stops and its EQ and effect are as they were.
+    /// <see cref="PhraseEffects.RING_BARS"/> bars, then the deck stops and its EQ and effect are as they were. On one
+    /// stem, only it's echoed and cut, and the deck plays on without it: the vocals echoed out of a song, leaving its
+    /// instrumental to mix from.
     /// </summary>
     EchoOut,
 
@@ -37,9 +40,9 @@ sealed class PhraseEffects(Deck deck)
     /// </summary>
     const float SWEEP_TOP = 0.85f;
 
-    sealed record Going(PhraseEffect Kind, double From, double Phrase, double Until, Kept Was);
+    sealed record Going(PhraseEffect Kind, Stem? Stem, double From, double Phrase, double Until, Kept Was);
 
-    sealed record Kept(float Low, float Mid, float High, float Filter, DeckEffect Kind, bool On, double EchoBeats);
+    sealed record Kept(float Low, float Mid, float High, float Filter, DeckEffect Kind, bool On, double EchoBeats, Stem? EffectStem);
 
     Going? _going;
 
@@ -47,6 +50,11 @@ sealed class PhraseEffects(Deck deck)
     /// The effect going, if one is.
     /// </summary>
     public PhraseEffect? Kind => _going?.Kind;
+
+    /// <summary>
+    /// The stem the effect going is on, if it's on one.
+    /// </summary>
+    public Stem? Stem => _going?.Stem;
 
     /// <summary>
     /// When the phrase it's building to comes, in seconds into the song, while one's going.
@@ -71,37 +79,45 @@ sealed class PhraseEffects(Deck deck)
     }
 
     /// <summary>
-    /// Starts <paramref name="kind"/>, or stops it if it's the one going. Returns what to say: why it can't, or what
-    /// it's doing.
+    /// Starts <paramref name="kind"/>, or stops it if it's the one going: an echo out on <paramref name="stem"/>
+    /// alone, if one's given. Returns what to say: why it can't, or what it's doing.
     /// </summary>
-    public string Start(PhraseEffect kind)
+    public string Start(PhraseEffect kind, Stem? stem = null)
     {
+        if (kind != PhraseEffect.EchoOut)
+            stem = null;
         if (_going is { } going)
         {
             Stop();
-            if (going.Kind == kind)
-                return $"Deck {deck.Name}: {Name(kind)} stopped";
+            if (going.Kind == kind && going.Stem == stem)
+                return $"Deck {deck.Name}: {Name(kind, stem)} stopped";
         }
         if (!deck.IsPlaying || deck.Analysis?.Grid is not { } grid)
-            return $"Deck {deck.Name}: {Name(kind)} needs the deck playing a song with a beat grid";
+            return $"Deck {deck.Name}: {Name(kind, stem)} needs the deck playing a song with a beat grid";
+        if (stem is not null && !deck.HasStems)
+            return $"Deck {deck.Name}: {Name(kind, stem)} needs the song's stems: turn STEMS on to separate it";
         var now = deck.Position.TotalSeconds;
         if (NextPhrase(grid, now) is not { } phrase)
-            return $"Deck {deck.Name}: no phrase left in the song for {Name(kind)}";
+            return $"Deck {deck.Name}: no phrase left in the song for {Name(kind, stem)}";
         var effects = deck.Effects;
-        var was = new Kept(deck.Equalizer.Low, deck.Equalizer.Mid, deck.Equalizer.High, deck.Equalizer.Filter, effects.Kind, effects.On, effects.BeatsOf(DeckEffect.Echo));
+        var was = new Kept(deck.Equalizer.Low, deck.Equalizer.Mid, deck.Equalizer.High, deck.Equalizer.Filter, effects.Kind, effects.On, effects.BeatsOf(DeckEffect.Echo), deck.EffectStem);
         var until = kind == PhraseEffect.EchoOut ? grid.TimeOfBeat(grid.BeatNumberAt(phrase) + RING_BARS * BeatGrid.BEATS_PER_BAR) : phrase;
-        _going = new Going(kind, now, phrase, until, was);
+        _going = new Going(kind, stem, now, phrase, until, was);
         if (kind == PhraseEffect.EchoOut)
         {
             effects.Kind = DeckEffect.Echo;
             effects.SetBeats(DeckEffect.Echo, 0.5);
             effects.On = true;
+            deck.EffectStem = stem;
         }
         var bars = (grid.BeatNumberAt(phrase) - grid.BeatNumberAt(now)) / BeatGrid.BEATS_PER_BAR;
-        return $"Deck {deck.Name}: {Name(kind)} to the next phrase, {bars:0} {(Math.Round(bars) == 1 ? "bar" : "bars")} away";
+        return $"Deck {deck.Name}: {Name(kind, stem)} to the next phrase, {bars:0} {(Math.Round(bars) == 1 ? "bar" : "bars")} away";
     }
 
-    static string Name(PhraseEffect kind) => kind == PhraseEffect.EchoOut ? "echo out" : "filter sweep";
+    static string Name(PhraseEffect kind, Stem? stem = null) =>
+        kind == PhraseEffect.FilterSweep ? "filter sweep"
+        : stem is { } one ? $"echo out of the {one.ToString().ToLowerInvariant()}"
+        : "echo out";
 
     /// <summary>
     /// Moves the effect on to where the deck is. Returns what to say once it's finished, or null.
@@ -126,6 +142,14 @@ sealed class PhraseEffects(Deck deck)
             case PhraseEffect.FilterSweep:
                 Stop();
                 return null;
+            case PhraseEffect.EchoOut when going.Stem is { } stem && now >= going.Phrase && now < going.Until:
+                // Only its repeats ring on, the rest of the song playing on without it.
+                if (deck.StemLevel(stem) > 0)
+                    deck.SetStemLevel(stem, 0);
+                return null;
+            case PhraseEffect.EchoOut when going.Stem is { } stem && now >= going.Until:
+                Stop();
+                return $"Deck {deck.Name}: {stem.ToString().ToLowerInvariant()} echoed out; the STEMS pads bring them back";
             case PhraseEffect.EchoOut when now >= going.Phrase && now < going.Until:
                 // Only the repeats ring on.
                 deck.Equalizer.Low = deck.Equalizer.Mid = deck.Equalizer.High = -1;
@@ -140,7 +164,7 @@ sealed class PhraseEffects(Deck deck)
     }
 
     /// <summary>
-    /// Stops what's going, putting the deck's EQ, filter and effect back as they were.
+    /// Stops what's going, putting the deck's EQ, filter and effect back as they were. A stem echoed out stays out.
     /// </summary>
     public void Stop()
     {
@@ -152,5 +176,6 @@ sealed class PhraseEffects(Deck deck)
         effects.Kind = was.Kind;
         effects.SetBeats(DeckEffect.Echo, was.EchoBeats);
         effects.On = was.On;
+        deck.EffectStem = was.EffectStem;
     }
 }

@@ -109,6 +109,47 @@ public sealed class PhraseEffectsTests : IDisposable
         Assert.Equal((DeckEffect.Reverb, false, 0.3f, 0f), (_deck.Effects.Kind, _deck.Effects.On, _deck.Equalizer.Low, _deck.Equalizer.Mid));
     }
 
+    void AttachSilentStems()
+    {
+        var audio = _deck.SongAudio!;
+        var silent = new float[audio.Frames * audio.Channels];
+        Assert.True(_deck.AttachStems(_folder["song.wav"], new Cuepoint.Audio.Stems.SongStems(silent, silent.ToArray(), silent.ToArray(), audio.Channels, audio.SampleRate)));
+    }
+
+    [Fact]
+    public void An_echo_out_of_the_vocals_echoes_them_cuts_them_on_the_phrase_and_plays_on_without_them()
+    {
+        PlayFrom(8);
+        AttachSilentStems();
+        (_deck.Effects.Kind, _deck.Effects.On, _deck.EffectStem) = (DeckEffect.Reverb, false, Cuepoint.Audio.Stems.Stem.Drums);
+
+        Assert.Contains("echo out of the vocals to the next phrase", _phrase.Start(PhraseEffect.EchoOut, Cuepoint.Audio.Stems.Stem.Vocals));
+        Assert.Equal((DeckEffect.Echo, true, Cuepoint.Audio.Stems.Stem.Vocals), (_deck.Effects.Kind, _deck.Effects.On, _deck.EffectStem));
+        Assert.True(_deck.EffectOnStem);
+
+        _deck.Seek(TimeSpan.FromSeconds(16.5));
+        _phrase.Update();
+        // The vocals cut, the rest left as it was.
+        Assert.Equal(0, _deck.StemLevel(Cuepoint.Audio.Stems.Stem.Vocals));
+        Assert.Equal(1, _deck.StemLevel(Cuepoint.Audio.Stems.Stem.Drums));
+        Assert.Equal(0f, _deck.Equalizer.Mid);
+
+        _deck.Seek(TimeSpan.FromSeconds(20.1));
+        Assert.Contains("vocals echoed out", _phrase.Update());
+        Assert.True(_deck.IsPlaying);
+        Assert.Equal((DeckEffect.Reverb, false, Cuepoint.Audio.Stems.Stem.Drums), (_deck.Effects.Kind, _deck.Effects.On, _deck.EffectStem));
+        Assert.Equal(0, _deck.StemLevel(Cuepoint.Audio.Stems.Stem.Vocals));
+    }
+
+    [Fact]
+    public void An_echo_out_of_the_vocals_needs_the_song_s_stems()
+    {
+        PlayFrom(8);
+
+        Assert.Contains("needs the song's stems", _phrase.Start(PhraseEffect.EchoOut, Cuepoint.Audio.Stems.Stem.Vocals));
+        Assert.Null(_phrase.Kind);
+    }
+
     [Fact]
     public void Pressed_again_or_the_deck_stopped_it_stops_and_puts_things_back()
     {
