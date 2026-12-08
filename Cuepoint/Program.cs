@@ -28,6 +28,10 @@ if (capture is { } scratch)
 // The tour records the mix itself, so it plays to no sound card, and nothing's heard while it goes.
 if (capture is { Driven: true })
     Environment.SetEnvironmentVariable("SDL_AUDIO_DRIVER", "dummy");
+// Apple Music's library, for its covers and playlists, only for real: macOS asks before it can be read, and the
+// screenshot tool and self-test use made-up songs, perhaps with no one there to answer.
+if (OperatingSystem.IsMacOS() && capture is null)
+    AppleMusicLibrary.InUse = true;
 
 // What goes wrong is written down beside the settings, to look into after a set; even on another thread, where it
 // still ends the app.

@@ -48,11 +48,20 @@ static unsafe partial class AppleMusicLibrary
     static readonly Dictionary<ulong, string?> Paths = [];
 
     /// <summary>
+    /// Whether the library's looked in at all: only once the app turns it on, as it starts for real. Reading it makes
+    /// macOS ask whether Cuepoint may, so it's left alone by the tests and the screenshot tool and self-test (which
+    /// use made-up songs), where no one may be there to answer and the asking would hold up every cover after it.
+    /// </summary>
+    public static bool InUse { get; set; }
+
+    /// <summary>
     /// Reads the library in the background, so macOS asks for it now, as the app starts, and the first cover from it
     /// doesn't wait for it.
     /// </summary>
     public static void ReadSoon() => Task.Run(() =>
     {
+        if (!InUse)
+            return;
         lock (Gate)
             Read();
     });
@@ -63,6 +72,8 @@ static unsafe partial class AppleMusicLibrary
     /// </summary>
     public static byte[]? FindCover(string path)
     {
+        if (!InUse)
+            return null;
         long size;
         try
         {
@@ -103,6 +114,8 @@ static unsafe partial class AppleMusicLibrary
     /// </summary>
     public static IReadOnlyList<AppleMusicPlaylist> Playlists()
     {
+        if (!InUse)
+            return [];
         lock (Gate)
         {
             Read();

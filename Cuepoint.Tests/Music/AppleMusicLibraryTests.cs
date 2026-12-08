@@ -30,6 +30,7 @@ public sealed class AppleMusicLibraryTests
     [MacAskingFact]
     public void Its_playlists_leave_out_Apple_Music_s_own()
     {
+        AppleMusicLibrary.InUse = true;
         // Whatever's in this Mac's library, none of Music's own lists comes through as a playlist made in it.
         Assert.DoesNotContain(AppleMusicLibrary.Playlists(), playlist => playlist.Name is "Library" or "Music" or "Purchased" or "Music Videos");
     }
