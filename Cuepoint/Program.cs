@@ -441,7 +441,7 @@ static int Run(ScreenshotTool.Request? capture)
     // Or the song's stems, with them in STEMS mode: separated with Demucs, and kept on disk once they have been.
     var appData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Cuepoint");
     // The model's downloaded the first time it's wanted, not shipped: see StemModelDownload.
-    var modelPath = Path.Combine(appData, "models", "htdemucs.onnx");
+    var modelPath = StemModelDownload.ModelPathIn(Path.Combine(appData, "models"));
     using var separator = new StemSeparator(new StemCache(Path.Combine(appData, "stems")), modelPath, new StemModelDownload(modelPath));
     // On a Mac, Core ML takes 10 seconds or more to get the model ready, so it's done now, in the background, rather
     // than when STEMS is first turned on. Elsewhere it's quick enough to wait for.
@@ -1551,8 +1551,10 @@ static int Run(ScreenshotTool.Request? capture)
     // edit made, that needs it.
     separator.AskToDownload = then =>
         confirmation.Show(
-            "Download the stem model?",
-            $"Separating songs into their vocals, drums, bass and instruments needs Demucs's stem model, {StemModelDownload.MODEL_SIZE / 1e6:0} MB. It's downloaded once, from Cuepoint's releases on GitHub, and kept in {Path.GetDirectoryName(separator.ModelPath)}.",
+            StemModelDownload.ReplacesOlder(separator.ModelPath) ? "Download the new stem model?" : "Download the stem model?",
+            StemModelDownload.ReplacesOlder(separator.ModelPath)
+                ? $"A new stem model separates songs in about two thirds of the time on a Mac, with the same stems. It's {StemModelDownload.MODEL_SIZE / 1e6:0} MB, downloaded once from Cuepoint's releases on GitHub, and replaces the one in {Path.GetDirectoryName(separator.ModelPath)}. Songs already separated keep their stems."
+                : $"Separating songs into their vocals, drums, bass and instruments needs Demucs's stem model, {StemModelDownload.MODEL_SIZE / 1e6:0} MB. It's downloaded once, from Cuepoint's releases on GitHub, and kept in {Path.GetDirectoryName(separator.ModelPath)}.",
             "Download",
             () =>
             {

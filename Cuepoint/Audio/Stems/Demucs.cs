@@ -84,11 +84,10 @@ sealed class Demucs : IDisposable
 
     /// <summary>
     /// Whether a Mac uses ONNX Runtime's WebGPU plugin (on Metal) rather than Core ML, to compare the two on a real
-    /// Mac; set by starting Cuepoint with --webgpu-stems. On an M1, with the released model, a four-minute song took 44
+    /// Mac; set by starting Cuepoint with --webgpu-stems. On an M1, with htdemucs-1, a four-minute song took 44
     /// seconds through Core ML and 53 through WebGPU, with the same stems to within a thousandth, though WebGPU's
-    /// session was ready in about 3 seconds against Core ML's 38 (with its compiled model kept). With the model
-    /// tools/export_demucs.py makes now, which Core ML takes whole, it took 30 through Core ML and still 54 through
-    /// WebGPU.
+    /// session was ready in about 3 seconds against Core ML's 38 (with its compiled model kept). With htdemucs-2,
+    /// which Core ML takes whole, it took 30 through Core ML and still 54 through WebGPU.
     /// </summary>
     public static bool WebGpuOnMac { get; set; }
 
@@ -197,13 +196,12 @@ sealed class Demucs : IDisposable
     /// minute) and kept beside it. Core ML then makes it ready for the graphics card, keeping that in the app's
     /// Library/Caches folder by macOS's build: over 30 seconds on an M1 the first time an app's bundle ID does it, and
     /// about 10 after that, which is why StemSeparator.WarmUp does it as the app starts.
-    /// Core ML takes the released model (htdemucs-1) in 32 pieces, the processor running what's between them: it can't
+    /// Core ML takes the first model (htdemucs-1) in 32 pieces, the processor running what's between them: it can't
     /// take the time branch's convolutions (longer than its 16,384 limit, the widest a Metal texture can be), a Pad, or
-    /// a Gather by a single index. tools/export_demucs.py now makes a model it takes whole, in one piece, with the
-    /// same stems to within a thousandth: on an M1 a four-minute song took 30 seconds rather than 44, though Core ML
-    /// still took about 10 to get it ready. It isn't released until it's been tried through DirectML and Linux's WebGPU.
-    /// The Neural Engine's left out: the model's in 32-bit floats, which it doesn't do, so it's no faster, and it would
-    /// be compiled for again.
+    /// a Gather by a single index. htdemucs-2, from tools/export_demucs.py now, is a model it takes whole, in one
+    /// piece, with the same stems to within a thousandth: on an M1 a four-minute song took 30 seconds rather than 44,
+    /// though Core ML still took about 10 to get it ready. The Neural Engine's left out: the model's in 32-bit floats,
+    /// which it doesn't do, so it's no faster, and it would be compiled for again.
     /// </summary>
     static SessionOptions CoreMlOptions(string modelPath)
     {

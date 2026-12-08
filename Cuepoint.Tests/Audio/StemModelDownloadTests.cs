@@ -109,4 +109,71 @@ public class StemModelDownloadTests
         Assert.IsType<HttpRequestException>(download.Failed);
         Assert.False(File.Exists(path));
     }
+
+    [Fact]
+    public void A_new_install_gets_the_current_model()
+    {
+        using var folder = new TempFolder();
+        var path = StemModelDownload.ModelPathIn(folder["models"]);
+
+        Assert.Equal(folder["models", StemModelDownload.MODEL_FILE], path);
+        Assert.False(StemModelDownload.ReplacesOlder(path));
+    }
+
+    [Fact]
+    public void The_first_model_is_kept_except_on_a_mac()
+    {
+        using var folder = new TempFolder();
+        var first = folder.File("models", StemModelDownload.FIRST_MODEL_FILE);
+        var path = StemModelDownload.ModelPathIn(folder["models"]);
+
+        if (OperatingSystem.IsMacOS())
+        {
+            Assert.Equal(folder["models", StemModelDownload.MODEL_FILE], path);
+            Assert.True(StemModelDownload.ReplacesOlder(path));
+        }
+        else
+        {
+            Assert.Equal(first, path);
+            Assert.False(StemModelDownload.ReplacesOlder(path));
+        }
+
+        // Once the current one's there, it's used everywhere.
+        folder.File("models", StemModelDownload.MODEL_FILE);
+        Assert.Equal(folder["models", StemModelDownload.MODEL_FILE], StemModelDownload.ModelPathIn(folder["models"]));
+    }
+
+    [Fact]
+    public async Task Downloading_the_new_model_removes_the_old_one_and_what_core_ml_compiled_from_it()
+    {
+        using var folder = new TempFolder();
+        var first = folder.File("models", StemModelDownload.FIRST_MODEL_FILE);
+        folder.File("models", Path.GetFileName(Demucs.CoreMlCache(first)), "model.mlpackage");
+        var other = folder.File("models", "notes.txt");
+        var path = folder["models", StemModelDownload.MODEL_FILE];
+        var model = Model();
+        using var download = new StemModelDownload(path, Url, Sha256(model), model.Length, new Server(HttpStatusCode.OK, model));
+
+        download.Start();
+        await Finish(download);
+
+        Assert.Null(download.Failed);
+        Assert.True(File.Exists(path));
+        Assert.False(File.Exists(first));
+        Assert.Empty(Directory.EnumerateDirectories(folder["models"], "coreml-*"));
+        Assert.True(File.Exists(other));
+    }
+
+    [Fact]
+    public void Removing_older_models_keeps_the_one_in_use_and_its_compiled_model()
+    {
+        using var folder = new TempFolder();
+        var first = folder.File("models", StemModelDownload.FIRST_MODEL_FILE);
+        var compiled = Path.GetDirectoryName(folder.File("models", Path.GetFileName(Demucs.CoreMlCache(first)), "model.mlpackage"))!;
+
+        StemModelDownload.RemoveOlder(first);
+
+        Assert.True(File.Exists(first));
+        Assert.True(Directory.Exists(compiled));
+    }
 }

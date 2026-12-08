@@ -13,11 +13,67 @@ sealed class StemModelDownload : IDisposable
     /// Where the model's published: a release of its own, so it isn't downloaded again with each new version of the
     /// app. A new model goes in a new release, with its hash and size here.
     /// </summary>
-    public static readonly Uri MODEL_URL = new("https://github.com/KonajuGames/cuepoint-dj-controller/releases/download/htdemucs-1/htdemucs.onnx");
+    public static readonly Uri MODEL_URL = new("https://github.com/KonajuGames/cuepoint-dj-controller/releases/download/htdemucs-2/htdemucs.onnx");
 
-    public const string MODEL_SHA256 = "fd21cb93a6f7b963b6d264e44f91137a5c66fc92d466a9b332bbedc2eacff21b";
+    public const string MODEL_SHA256 = "525aab2099eb16a84c54ebd0462c4b740d7ecfa28725b1e54438fcf0042d4130";
 
-    public const long MODEL_SIZE = 174_263_735;
+    public const long MODEL_SIZE = 174_438_833;
+
+    /// <summary>
+    /// The model's file name in the models folder: htdemucs-2, which Core ML on a Mac takes whole, in one piece, where
+    /// it takes htdemucs-1 (written as htdemucs.onnx) in 32 with the processor between them.
+    /// </summary>
+    public const string MODEL_FILE = "htdemucs-2.onnx";
+
+    /// <summary>
+    /// htdemucs-1's file name, as Cuepoint 1.5.0 and before downloaded it.
+    /// </summary>
+    public const string FIRST_MODEL_FILE = "htdemucs.onnx";
+
+    /// <summary>
+    /// Where the model is, or is to be downloaded to, in <paramref name="folder"/>. On Windows and Linux htdemucs-1,
+    /// if it's there and htdemucs-2 isn't, is used as it is: its stems are the same and it's as fast through DirectML
+    /// and WebGPU, so it isn't worth downloading again. On a Mac it's htdemucs-2, which Core ML separates a song with
+    /// in two thirds of the time, downloaded when it's asked for as the first was.
+    /// </summary>
+    public static string ModelPathIn(string folder)
+    {
+        var path = Path.Combine(folder, MODEL_FILE);
+        var first = Path.Combine(folder, FIRST_MODEL_FILE);
+        return !OperatingSystem.IsMacOS() && !File.Exists(path) && File.Exists(first) ? first : path;
+    }
+
+    /// <summary>
+    /// Whether an older model is beside <paramref name="modelPath"/>, which it's to replace: so the download's asked
+    /// for as an update.
+    /// </summary>
+    public static bool ReplacesOlder(string modelPath) =>
+        !File.Exists(modelPath) && Path.GetFileName(modelPath) != FIRST_MODEL_FILE && File.Exists(Path.Combine(Path.GetDirectoryName(modelPath)!, FIRST_MODEL_FILE));
+
+    /// <summary>
+    /// Once <paramref name="modelPath"/>'s there, removes the older model beside it, and anything Core ML compiled from
+    /// a model other than it (about 670 MB each).
+    /// </summary>
+    public static void RemoveOlder(string modelPath)
+    {
+        if (!File.Exists(modelPath))
+            return;
+        var folder = Path.GetDirectoryName(Path.GetFullPath(modelPath))!;
+        var first = Path.Combine(folder, FIRST_MODEL_FILE);
+        if (!string.Equals(Path.GetFullPath(modelPath), first, StringComparison.OrdinalIgnoreCase))
+            TryDelete(first);
+        var compiled = Path.GetFileName(Demucs.CoreMlCache(modelPath));
+        foreach (var directory in Directory.EnumerateDirectories(folder, "coreml-*"))
+        {
+            if (Path.GetFileName(directory) == compiled)
+                continue;
+            try
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+    }
 
     // How long the download can go without a byte before it gives up.
     static readonly TimeSpan Stall = TimeSpan.FromSeconds(30);
@@ -128,6 +184,7 @@ sealed class StemModelDownload : IDisposable
                 throw new InvalidDataException("The download isn't the model: its SHA-256 is wrong");
 
             File.Move(part, _path, overwrite: true);
+            RemoveOlder(_path);
         }
         catch (Exception e)
         {

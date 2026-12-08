@@ -130,7 +130,7 @@ the other is the only leader; sync lock made the unlocked deck lead).
 | # | Item | Size | Notes |
 |---|---|---|---|
 | 33 | **Core Audio** for AAC and ALAC, songs' tags, and their cover pictures | M | Where SDL_mixer can't decode; `EmbeddedCover` reads covers straight from the files, for Linux too. |
-| 34 | **Stems on the graphics card** through Core ML | M | The model's compiled for Core ML the first time and kept. |
+| 34 | **Stems on the graphics card** through Core ML | M | The model's compiled for Core ML the first time and kept. `htdemucs-2`, exported so Core ML takes it whole, separates a song in about 30 seconds on an M1 rather than 44; a Mac with `htdemucs-1` asks to download it, while Windows and Linux keep theirs. |
 | 35 | **A Mac's own ways**: the menu bar, full screen, Retina sizing, the Keychain, the Trash | M | `MacMenuBar` (in cue-framework), `MacFullScreen`, `MacKeychain`. |
 | 36 | **Apple Music's covers and playlists** | M | Through iTunesLibrary, read only when Cuepoint starts for real, so tests and CI don't wait on macOS's question. |
 

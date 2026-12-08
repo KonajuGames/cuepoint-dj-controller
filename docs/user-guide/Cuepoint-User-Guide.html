@@ -469,7 +469,7 @@
   <table class="grid compact">
     <thead><tr><th></th><th>Windows</th><th>Mac</th><th>Linux</th></tr></thead>
     <tbody>
-      <tr><th>With nothing playing</th><td>On the graphics card, through DirectML: about 20 seconds for a four-minute song</td><td>On the graphics card, through Core ML: about 40 seconds on an M1</td><td>On the graphics card, through WebGPU (on Vulkan): about 15 seconds on an RTX 3060; on the processor where it finds no card</td></tr>
+      <tr><th>With nothing playing</th><td>On the graphics card, through DirectML: about 20 seconds for a four-minute song</td><td>On the graphics card, through Core ML: about 30 seconds on an M1</td><td>On the graphics card, through WebGPU (on Vulkan): about 15 seconds on an RTX 3060; on the processor where it finds no card</td></tr>
       <tr><th>While a deck plays</th><td colspan="3">On the processor, using half its cores, taking about as long as the song, so the screen never stutters</td></tr>
       <tr><th>First time</th><td>Starts straight away</td><td>The model is first compiled for Core ML, which takes most of a minute; the result (about 670 MB) is kept, so later it starts in seconds</td><td>Starts straight away</td></tr>
     </tbody>
@@ -1034,7 +1034,7 @@
     <tr><td>Settings and analyses</td><td><code>%LOCALAPPDATA%\Cuepoint</code></td><td><code>~/Library/Application Support/Cuepoint</code></td><td><code>~/.local/share/Cuepoint</code></td></tr>
     <tr><td>Streaming password</td><td>Encrypted for your Windows account</td><td>The Keychain</td><td>The desktop's keyring (GNOME Keyring, KWallet); without one it can't be saved</td></tr>
     <tr><td>MIDI</td><td>Windows MIDI</td><td>CoreMIDI</td><td>ALSA's sequencer</td></tr>
-    <tr><td>Stems</td><td>DirectML on the graphics card, about 20 s a song</td><td>Core ML on the graphics card, about 40 s on an M1; first use compiles the model</td><td>WebGPU on the graphics card, about 15 s a song on an RTX 3060</td></tr>
+    <tr><td>Stems</td><td>DirectML on the graphics card, about 20 s a song</td><td>Core ML on the graphics card, about 30 s on an M1; first use compiles the model</td><td>WebGPU on the graphics card, about 15 s a song on an RTX 3060</td></tr>
     <tr><td>AAC and ALAC (.m4a, .aac)</td><td>Decoded by Media Foundation</td><td>Decoded by Core Audio</td><td>Decoded by FFmpeg, which must be installed</td></tr>
     <tr><td>WMA</td><td>Plays</td><td>Not supported, and not listed</td><td>Plays, decoded by FFmpeg</td></tr>
     <tr><td>Cover pictures</td><td>MP3 and M4A, and FLAC where Windows reads its tags</td><td>MP3, M4A, FLAC and AIFF, and Apple Music's own covers</td><td>MP3, M4A, FLAC and AIFF</td></tr>
