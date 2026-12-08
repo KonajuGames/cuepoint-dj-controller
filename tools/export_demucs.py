@@ -106,6 +106,54 @@ class Core(torch.nn.Module):
         return x, xt
 
 
+def gather_by_lists(path):
+    """
+    Rewrites each Gather by a single index (a scalar) as a Gather by a list of that one index and a Squeeze, which
+    give the same. Core ML can't take a Gather by a scalar, and the attention splits its packed queries, keys and
+    values with them (proj[0], proj[1], proj[2]), so each one cut the model into another piece for Core ML, run on the
+    processor between them.
+    """
+    import onnx
+    from onnx import helper, numpy_helper
+
+    model = onnx.load(path)
+    graph = model.graph
+    constants = {init.name: numpy_helper.to_array(init) for init in graph.initializer}
+    for node in graph.node:
+        if node.op_type == "Constant" and node.attribute and node.attribute[0].name == "value":
+            constants[node.output[0]] = numpy_helper.to_array(node.attribute[0].t)
+
+    nodes, rewritten = [], 0
+    for node in graph.node:
+        index = constants.get(node.input[1]) if node.op_type == "Gather" else None
+        if index is None or index.ndim != 0:
+            nodes.append(node)
+            continue
+        axis = next((a.i for a in node.attribute if a.name == "axis"), 0)
+        name = node.name or node.output[0]
+        graph.initializer.extend([
+            numpy_helper.from_array(index.reshape(1), f"{name}/index"),
+            numpy_helper.from_array(np.array([axis], dtype=np.int64), f"{name}/axis"),
+        ])
+        listed = f"{name}/listed"
+        nodes.append(helper.make_node("Gather", [node.input[0], f"{name}/index"], [listed], name=f"{name}/by_list", axis=axis))
+        nodes.append(helper.make_node("Squeeze", [listed, f"{name}/axis"], list(node.output), name=f"{name}/squeeze"))
+        rewritten += 1
+
+    # The scalars the Gathers were by, now used by nothing.
+    used = {name for node in nodes for name in node.input} | {output.name for output in graph.output}
+    nodes = [node for node in nodes if node.op_type != "Constant" or node.output[0] in used]
+    unused = [init for init in graph.initializer if init.name not in used]
+    for init in unused:
+        graph.initializer.remove(init)
+
+    del graph.node[:]
+    graph.node.extend(nodes)
+    onnx.checker.check_model(model)
+    onnx.save(model, path)
+    print("Gathers by a single index made Gathers by a list:", rewritten)
+
+
 def main():
     default = os.path.join(os.environ.get("LOCALAPPDATA", "."), "Cuepoint", "models", "htdemucs.onnx")
     out = sys.argv[1] if len(sys.argv) > 1 else default
@@ -141,6 +189,7 @@ def main():
             opset_version=17,
             do_constant_folding=True,
         )
+    gather_by_lists(out)
 
     import onnxruntime as ort
 
