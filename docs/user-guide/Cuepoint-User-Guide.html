@@ -137,11 +137,11 @@
 <li class="toc-section"><a class="entry" href="#linux-notes"><span class="num">18.1</span><span class="title">More about Linux</span><span class="dots"></span><span class="pg">50</span></a></li>
 <li class="toc-section"><a class="entry" href="#mac-menus"><span class="num">18.2</span><span class="title">The Mac menu bar</span><span class="dots"></span><span class="pg">50</span></a></li>
 <li class="toc-chapter"><a class="entry" href="#troubleshooting"><span class="num">19</span><span class="title">Troubleshooting</span><span class="dots"></span><span class="pg">52</span></a></li>
-<li class="toc-chapter"><a class="entry" href="#appendix"><span class="num">20</span><span class="title">Reference</span><span class="dots"></span><span class="pg">53</span></a></li>
-<li class="toc-section"><a class="entry" href="#file-types"><span class="num">20.1</span><span class="title">Supported audio files</span><span class="dots"></span><span class="pg">53</span></a></li>
-<li class="toc-section"><a class="entry" href="#command-line"><span class="num">20.2</span><span class="title">Command-line options</span><span class="dots"></span><span class="pg">53</span></a></li>
-<li class="toc-section"><a class="entry" href="#glossary"><span class="num">20.3</span><span class="title">Glossary</span><span class="dots"></span><span class="pg">53</span></a></li>
-<li class="toc-chapter"><a class="entry" href="#index"><span class="num"></span><span class="title">Index</span><span class="dots"></span><span class="pg">54</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#appendix"><span class="num">20</span><span class="title">Reference</span><span class="dots"></span><span class="pg">54</span></a></li>
+<li class="toc-section"><a class="entry" href="#file-types"><span class="num">20.1</span><span class="title">Supported audio files</span><span class="dots"></span><span class="pg">54</span></a></li>
+<li class="toc-section"><a class="entry" href="#command-line"><span class="num">20.2</span><span class="title">Command-line options</span><span class="dots"></span><span class="pg">54</span></a></li>
+<li class="toc-section"><a class="entry" href="#glossary"><span class="num">20.3</span><span class="title">Glossary</span><span class="dots"></span><span class="pg">54</span></a></li>
+<li class="toc-chapter"><a class="entry" href="#index"><span class="num"></span><span class="title">Index</span><span class="dots"></span><span class="pg">55</span></a></li>
 </ol>
 </nav>
 
@@ -227,7 +227,7 @@
   <p class="platform-title">Linux: what it needs from the system</p>
   <p>Every desktop has these, or its package manager does (on Debian and Ubuntu, <code>sudo apt install ffmpeg zenity</code>):</p>
   <ul>
-    <li><b>Vulkan</b>: the graphics card's Vulkan driver (Mesa's, or the card maker's), as most desktops already have.</li>
+    <li><b>Vulkan</b>: the graphics card's Vulkan driver (Mesa's, or the card maker's), as most desktops already have. Cuepoint draws the screen with it, and separates stems on the graphics card through it.</li>
     <li><b>FFmpeg</b> (versions 5.1 to 8), to play AAC, ALAC and WMA songs (.m4a, .aac, .wma). MP3, FLAC, WAV, AIFF and Ogg play without it. Without it, such a song says FFmpeg isn't installed when it's loaded.</li>
     <li><b>zenity</b> (or <b>kdialog</b> on KDE), for the Open and Save dialogs, and to say what went wrong if Cuepoint can't carry on.</li>
     <li><b>FUSE 2</b> (<code>libfuse2</code>, or <code>libfuse2t64</code> on Ubuntu 24.04 and later), which any AppImage needs. Without it, start Cuepoint from a terminal with <code>--appimage-extract-and-run</code> after its name.</li>
@@ -1109,10 +1109,13 @@
   <dt data-ix="Troubleshooting!Open and Save dialogs on Linux; zenity" id="ix-55">On Linux, nothing opens to choose a file</dt>
   <dd>The Open and Save dialogs are zenity's (or kdialog's on KDE): install <code>zenity</code>.</dd>
 
-  <dt data-ix="Troubleshooting!stems" id="ix-56">STEMS doesn't work</dt>
+  <dt data-ix="Troubleshooting!stems slow on Linux" id="ix-56">On Linux, separating stems takes as long as the song</dt>
+  <dd>Cuepoint didn't find the graphics card, so stems are on the processor. Check the card's Vulkan driver is installed (<code>vulkaninfo --summary</code> lists the cards it can use); started from a terminal, Cuepoint says which way stems went the first time a song is separated.</dd>
+
+  <dt data-ix="Troubleshooting!stems" id="ix-57">STEMS doesn't work</dt>
   <dd>The model needs downloading the first time; check your internet connection and turn <b>STEMS</b> on again to retry.</dd>
 
-  <dt data-ix="Troubleshooting!something went wrong" id="ix-57">Something else went wrong</dt>
+  <dt data-ix="Troubleshooting!something went wrong" id="ix-58">Something else went wrong</dt>
   <dd>Look in <code>errors.log</code> in Cuepoint's settings folder (see <a href="#where-kept">Where Cuepoint keeps things</a>), and run the <a href="#self-test">self-test</a>.</dd>
 </dl>
 </section>
@@ -1143,16 +1146,16 @@
 
 <h2 id="glossary" data-ix="Glossary">Glossary</h2>
 <dl class="glossary">
-  <dt data-ix="Beat grid" id="ix-58">Beat grid</dt><dd>The positions of a song's beats, found by analysis and drawn on its waveform.</dd>
-  <dt data-ix="Camelot wheel" id="ix-59">Camelot code</dt><dd>A key written as a number from 1 to 12 and a letter (A for minor, B for major). Songs mix well in key with the same code, the same number with the other letter, or a number one either side with the same letter.</dd>
+  <dt data-ix="Beat grid" id="ix-59">Beat grid</dt><dd>The positions of a song's beats, found by analysis and drawn on its waveform.</dd>
+  <dt data-ix="Camelot wheel" id="ix-60">Camelot code</dt><dd>A key written as a number from 1 to 12 and a letter (A for minor, B for major). Songs mix well in key with the same code, the same number with the other letter, or a number one either side with the same letter.</dd>
   <dt>Cue point</dt><dd>Where a deck waits when a song is loaded and where <b>CUE</b> returns to.</dd>
-  <dt data-ix="Downbeat" id="ix-60">Downbeat</dt><dd>The first beat of a bar.</dd>
+  <dt data-ix="Downbeat" id="ix-61">Downbeat</dt><dd>The first beat of a bar.</dd>
   <dt>Energy</dt><dd>A rating from 1 to 10 of how intense a song is.</dd>
   <dt>Hot cue</dt><dd>A saved place in a song you can jump to instantly from a pad.</dd>
   <dt>Key lock</dt><dd>Keeps a song's key the same when its tempo is changed.</dd>
   <dt>Memory cue</dt><dd>A saved place in a song you step between with the arrows by <b>MEM</b>.</dd>
   <dt>PFL</dt><dd>Pre-fader listen: hearing a deck in your headphones.</dd>
-  <dt data-ix="Phrase" id="ix-61">Phrase</dt><dd>A block of bars, usually eight, that a song is built from; the natural places to mix.</dd>
+  <dt data-ix="Phrase" id="ix-62">Phrase</dt><dd>A block of bars, usually eight, that a song is built from; the natural places to mix.</dd>
   <dt>Quantise</dt><dd>Snapping cues and jumps to the nearest beat.</dd>
   <dt>Slip</dt><dd>Letting the song carry on silently underneath a scratch, loop or held cue, then dropping back in.</dd>
   <dt>Stems</dt><dd>A song's separate parts: vocals, drums, bass and instruments.</dd>
@@ -1173,7 +1176,7 @@
 <div class="sub">when idle, <a class="page" href="#ix-22">20</a></div>
 <div class="term">AppImage, <a class="page" href="#install-linux">7</a></div>
 <div class="term">Apple Music, <a class="page" href="#imports">30</a></div>
-<div class="term">Audio formats, <a class="page" href="#file-types">53</a></div>
+<div class="term">Audio formats, <a class="page" href="#file-types">54</a></div>
 <div class="term">Auto cue, <a class="page" href="#ix-13">13</a></div>
 <div class="term">Automatic gain, <a class="page" href="#ix-26">22</a></div>
 <div class="term">Auto-Mix, <a class="page" href="#automix-start">32</a></div>
@@ -1186,7 +1189,7 @@
 <div class="term">Bar markers, <a class="page" href="#bar-markers">19</a></div>
 <div class="sub">colours, <a class="page" href="#ix-20">19</a></div>
 <div class="term">Beat counter, <a class="page" href="#beat-counter">19</a></div>
-<div class="term">Beat grid, <a class="page" href="#analysis">20</a>, <a class="page" href="#ix-58">53</a></div>
+<div class="term">Beat grid, <a class="page" href="#analysis">20</a>, <a class="page" href="#ix-59">54</a></div>
 <div class="sub">fixing, <a class="page" href="#fixing-grid">21</a></div>
 <div class="sub">on the waveforms, <a class="page" href="#bar-markers">19</a></div>
 <div class="term">BEAT JUMP mode, <a class="page" href="#beat-jumps">16</a></div>
@@ -1195,7 +1198,7 @@
 <div class="term">Booth output, <a class="page" href="#booth">23</a></div>
 <div class="term">Buffer size, <a class="page" href="#buffer">23</a></div>
 <div class="letter">C</div>
-<div class="term">Camelot wheel, <a class="page" href="#key">14</a>, <a class="page" href="#ix-59">53</a></div>
+<div class="term">Camelot wheel, <a class="page" href="#key">14</a>, <a class="page" href="#ix-60">54</a></div>
 <div class="term">Censor, <a class="page" href="#censor">14</a></div>
 <div class="term">Changing keys, <a class="page" href="#changing-keys">43</a></div>
 <div class="term">Check for a set, <a class="page" href="#check-set">33</a></div>
@@ -1203,7 +1206,7 @@
 <div class="term">Colours, <a class="page" href="#notes">28</a></div>
 <div class="sub">bar markers, <a class="page" href="#ix-20">19</a></div>
 <div class="term">Columns, <a class="page" href="#song-list">26</a></div>
-<div class="term">Command line, <a class="page" href="#command-line">53</a></div>
+<div class="term">Command line, <a class="page" href="#command-line">54</a></div>
 <div class="term">Comments, <a class="page" href="#notes">28</a></div>
 <div class="term">Controllers, <a class="page" href="#midi-controllers">38</a></div>
 <div class="sub">Windows, Mac and Linux, <a class="page" href="#ix-39">39</a></div>
@@ -1228,7 +1231,7 @@
 <div class="term">DJ edits, <a class="page" href="#ix-32">34</a></div>
 <div class="sub">making, <a class="page" href="#making-edit">34</a></div>
 <div class="sub">options, <a class="page" href="#edit-options">35</a></div>
-<div class="term">Downbeat, <a class="page" href="#ix-60">53</a></div>
+<div class="term">Downbeat, <a class="page" href="#ix-61">54</a></div>
 <div class="term">Duplicates, <a class="page" href="#duplicates">29</a></div>
 <div class="letter">E</div>
 <div class="term">Echo, <a class="page" href="#deck-effects">24</a></div>
@@ -1245,7 +1248,7 @@
 <div class="term">Export to drive, <a class="page" href="#export-drive">30</a></div>
 <div class="letter">F</div>
 <div class="term">FFmpeg, <a class="page" href="#ix-6">8</a>, <a class="page" href="#ix-54">52</a></div>
-<div class="term">File types, <a class="page" href="#file-types">53</a></div>
+<div class="term">File types, <a class="page" href="#file-types">54</a></div>
 <div class="term">Files and folders, <a class="page" href="#where-kept">9</a></div>
 <div class="term">Filter, <a class="page" href="#channels">22</a></div>
 <div class="term">Filter sweep, <a class="page" href="#phrase-effects">24</a></div>
@@ -1258,7 +1261,7 @@
 <div class="letter">G</div>
 <div class="term">Gate, <a class="page" href="#deck-effects">24</a></div>
 <div class="term">Gatekeeper, <a class="page" href="#install-mac">7</a></div>
-<div class="term">Glossary, <a class="page" href="#glossary">53</a></div>
+<div class="term">Glossary, <a class="page" href="#glossary">54</a></div>
 <div class="term">GRID mode, <a class="page" href="#fixing-grid">21</a></div>
 <div class="letter">H</div>
 <div class="term">Headphones, <a class="page" href="#headphones">22</a></div>
@@ -1352,7 +1355,7 @@
 <div class="term">Permissions (Mac), <a class="page" href="#ix-5">7</a></div>
 <div class="term">PFL, <a class="page" href="#channels">22</a></div>
 <div class="term">Phase meter, <a class="page" href="#phase-meter">19</a></div>
-<div class="term">Phrase, <a class="page" href="#ix-61">53</a></div>
+<div class="term">Phrase, <a class="page" href="#ix-62">54</a></div>
 <div class="sub">markers, <a class="page" href="#bar-markers">19</a></div>
 <div class="term">Pitch bend, <a class="page" href="#ix-15">13</a></div>
 <div class="term">Play, <a class="page" href="#play-cue">13</a></div>
@@ -1433,9 +1436,10 @@
 <div class="sub">no headphones, <a class="page" href="#ix-46">52</a></div>
 <div class="sub">no sound, <a class="page" href="#ix-44">52</a></div>
 <div class="sub">Open and Save dialogs on Linux, <a class="page" href="#ix-55">52</a></div>
-<div class="sub">something went wrong, <a class="page" href="#ix-57">52</a></div>
+<div class="sub">something went wrong, <a class="page" href="#ix-58">53</a></div>
 <div class="sub">songs missing, <a class="page" href="#ix-48">52</a></div>
-<div class="sub">stems, <a class="page" href="#ix-56">52</a></div>
+<div class="sub">stems, <a class="page" href="#ix-57">53</a></div>
+<div class="sub">stems slow on Linux, <a class="page" href="#ix-56">52</a></div>
 <div class="sub">tempo or key search, <a class="page" href="#ix-49">52</a></div>
 <div class="letter">U</div>
 <div class="term">Undo, <a class="page" href="#undo">44</a></div>

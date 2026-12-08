@@ -314,7 +314,7 @@ chmod +x Cuepoint-<version>-linux-x64.AppImage
 
 What it needs from the system, which every desktop has or its package manager does (`sudo apt install ffmpeg zenity` on Debian and Ubuntu):
 
-- **Vulkan:** `libvulkan.so.1` and the graphics card's driver (Mesa's, or the card maker's).
+- **Vulkan:** `libvulkan.so.1` and the graphics card's driver (Mesa's, or the card maker's), for the screen and for separating stems on the graphics card.
 - **FFmpeg** (5.1 to 8), for AAC, ALAC and WMA songs (.m4a, .aac, .wma). MP3, FLAC, WAV, AIFF and OGG play without it. Without it, an .m4a says FFmpeg isn't installed when it's loaded.
 - **zenity** (or **kdialog** on KDE), for the Open and Save dialogs, and to show what went wrong if Cuepoint crashes.
 - **FUSE 2** (`libfuse2`, `libfuse2t64` on Ubuntu 24.04 and later) to run any AppImage; without it, run it with `--appimage-extract-and-run`.
@@ -328,7 +328,7 @@ What's different on Linux:
 - While the window's open, the screen saver and the computer's going to sleep when left alone are held off, through the desktop's screen saver service and logind.
 - Stems are separated on the graphics card through ONNX Runtime's WebGPU plugin, which runs on Vulkan, so any card with a Vulkan driver will do (about 10 times as fast as the processor on an RTX 3060). Where it finds no card, as in WSL, they're on the processor.
 
-To try it on Linux, check that the window opens and draws, the sound cards are listed, songs in `~/Music` are found and analysed, both decks play and sync, a controller is found, the Open and Save dialogs open, and a deleted song goes to the Trash. `--self-test` checks the rest, and anything that went wrong is in `errors.log`.
+To try it on Linux, check that the window opens and draws, the sound cards are listed, songs in `~/Music` are found and analysed, both decks play and sync, a controller is found, the Open and Save dialogs open, a deleted song goes to the Trash, and STEMS separates a song in seconds rather than as long as the song (started from a terminal, it says whether WebGPU found the graphics card). `--self-test` checks the rest, and anything that went wrong is in `errors.log`.
 
 ## Tests
 

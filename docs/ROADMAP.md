@@ -43,8 +43,8 @@ the other is the only leader; sync lock made the unlocked deck lead).
   that the jog wheels feel right, and that the BEAT LOOP and KEY SHIFT pads and the 400's FX ON do what's expected.
 - **Try the Linux version on a Linux computer.** It's been run in WSL on Windows, and built and tested on GitHub's
   Ubuntu runners, but not on a computer of its own: sound through a real sound card, a controller through ALSA, full
-  screen (Ctrl + Shift + F, under Wayland and X11, where WSLg wouldn't show it), the Open and Save dialogs, the Trash
-  and the keyring.
+  screen (Ctrl + Shift + F, under Wayland and X11, where WSLg wouldn't show it), stems on the graphics card through
+  WebGPU (43, which WSL has no card for), the Open and Save dialogs, the Trash and the keyring.
 - **Try Apple Music on a Mac with its own library:** its playlists in the folder list, its covers, and the media
   library question coming as Cuepoint starts. GitHub's Mac runners can't answer that question, so the tests skip it.
 

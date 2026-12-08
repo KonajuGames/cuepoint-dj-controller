@@ -107,7 +107,7 @@
   <p class="platform-title">Linux: what it needs from the system</p>
   <p>Every desktop has these, or its package manager does (on Debian and Ubuntu, <code>sudo apt install ffmpeg zenity</code>):</p>
   <ul>
-    <li><b>Vulkan</b>: the graphics card's Vulkan driver (Mesa's, or the card maker's), as most desktops already have.</li>
+    <li><b>Vulkan</b>: the graphics card's Vulkan driver (Mesa's, or the card maker's), as most desktops already have. Cuepoint draws the screen with it, and separates stems on the graphics card through it.</li>
     <li><b>FFmpeg</b> (versions 5.1 to 8), to play AAC, ALAC and WMA songs (.m4a, .aac, .wma). MP3, FLAC, WAV, AIFF and Ogg play without it. Without it, such a song says FFmpeg isn't installed when it's loaded.</li>
     <li><b>zenity</b> (or <b>kdialog</b> on KDE), for the Open and Save dialogs, and to say what went wrong if Cuepoint can't carry on.</li>
     <li><b>FUSE 2</b> (<code>libfuse2</code>, or <code>libfuse2t64</code> on Ubuntu 24.04 and later), which any AppImage needs. Without it, start Cuepoint from a terminal with <code>--appimage-extract-and-run</code> after its name.</li>
@@ -988,6 +988,9 @@
 
   <dt data-ix="Troubleshooting!Open and Save dialogs on Linux; zenity">On Linux, nothing opens to choose a file</dt>
   <dd>The Open and Save dialogs are zenity's (or kdialog's on KDE): install <code>zenity</code>.</dd>
+
+  <dt data-ix="Troubleshooting!stems slow on Linux">On Linux, separating stems takes as long as the song</dt>
+  <dd>Cuepoint didn't find the graphics card, so stems are on the processor. Check the card's Vulkan driver is installed (<code>vulkaninfo --summary</code> lists the cards it can use); started from a terminal, Cuepoint says which way stems went the first time a song is separated.</dd>
 
   <dt data-ix="Troubleshooting!stems">STEMS doesn't work</dt>
   <dd>The model needs downloading the first time; check your internet connection and turn <b>STEMS</b> on again to retry.</dd>
