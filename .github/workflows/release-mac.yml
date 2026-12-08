@@ -15,6 +15,8 @@ jobs:
   mac:
     # Apple Silicon; the newest macOS GitHub offers, as older ones are retired.
     runs-on: macos-latest
+    # A run takes minutes; anything stuck stops here rather than at GitHub's 6 hours.
+    timeout-minutes: 30
     steps:
       - name: Check out Cuepoint
         uses: actions/checkout@v4
@@ -37,7 +39,8 @@ jobs:
 
       - name: Test
         working-directory: cuepoint-dj-controller
-        run: dotnet test Cuepoint.Tests -c Release
+        # A test stuck for 5 minutes is stopped and named in the log, rather than the run waiting until it times out.
+        run: dotnet test Cuepoint.Tests -c Release --blame-hang-timeout 5m --blame-hang-dump-type none --logger "console;verbosity=normal"
 
       - name: Package
         working-directory: cuepoint-dj-controller
