@@ -144,8 +144,9 @@ sealed class StemSeparator(StemCache cache, string modelPath, StemModelDownload?
 
     /// <summary>
     /// Gets the model ready in the background, if it's been downloaded, so the first song separated doesn't wait for
-    /// it. That matters on a Mac: Core ML takes about 10 seconds on an M1 to load the model's 32 pieces for the
-    /// graphics card even once it's compiled them, and over 30 the first time an app (by its bundle ID) uses them, or
+    /// it. That matters on a Mac: Core ML takes about 10 seconds on an M1 to load the model for the graphics card
+    /// even once it's compiled it (whether in the released model's 32 pieces or the newer export's one), and over 30
+    /// the first time an app (by its bundle ID) uses it, or
     /// after a macOS update, since it keeps what it's made for the graphics card in the app's own Library/Caches folder
     /// by macOS's build. A song asked for meanwhile waits for it to finish.
     /// </summary>
