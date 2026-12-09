@@ -9,6 +9,7 @@ using Cuepoint.Midi;
 using Cuepoint.Music;
 using Cuepoint.Music.Imports;
 using Cuepoint.Os2l;
+using Cuepoint.Requests;
 using Cuepoint.UI;
 
 WindowsShell.AttachParentConsole();
@@ -407,7 +408,38 @@ static int Run(ScreenshotTool.Request? capture)
     // Why each song's suggested, and the key shift it'd load with, by path, as last suggested.
     var suggestedWhy = new Dictionary<string, Suggestion>(StringComparer.OrdinalIgnoreCase);
     var shiftOnLoad = new Dictionary<Deck, int>();
-    var folders = LibraryTree.Build(library, decks, history, virtualFolders, IsRecursive, imports, smartPlaylists, () => duplicates, () => suggested(), song => suggestedWhy.GetValueOrDefault(song.Path)?.Why, playLog.Past);
+
+    // Songs guests ask for from their phones, once requests are turned on with REQ: listed under Lists > Requests, a
+    // song asked for more than once listed once, oldest first, with who asked.
+    var songRequests = new SongRequests { PerPhone = settings.RequestsPerPhone };
+    RequestServer? requestServer = null;
+    string? requestAddress = null;
+    var requestedWhy = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    (IReadOnlyList<Song> Songs, string Heading) Requested()
+    {
+        var open = songRequests.Open;
+        requestedWhy.Clear();
+        var songs = new List<Song>();
+        foreach (var asked in open.GroupBy(request => request.Path, StringComparer.OrdinalIgnoreCase))
+        {
+            if (library.SongAt(asked.Key) is not { } song)
+                continue;
+            songs.Add(song);
+            var names = asked.Select(request => request.Name).Where(name => name.Length > 0).Distinct(StringComparer.CurrentCultureIgnoreCase).ToList();
+            var others = asked.Count() - asked.Count(request => request.Name.Length > 0);
+            if (others > 0)
+                names.Add(others == 1 ? (names.Count > 0 ? "a guest" : "A guest") : $"{others} guests");
+            var who = names.Count == 1 ? names[0] : $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}";
+            var upNext = asked.Any(request => request.State == RequestState.UpNext) ? ", on Up next" : "";
+            requestedWhy[song.Path] = $"{who} at {asked.First().At:HH:mm}{upNext}";
+        }
+        var heading = requestServer is null && songs.Count == 0 ? "Requests: turn song requests on with REQ at the top"
+            : songs.Count == 0 ? "Requests: nothing's waiting"
+            : songs.Count == 1 ? "Requests: 1 song asked for"
+            : $"Requests: {songs.Count} songs asked for";
+        return (songs, heading);
+    }
+    var folders = LibraryTree.Build(library, decks, history, virtualFolders, IsRecursive, imports, smartPlaylists, () => duplicates, () => suggested(), song => suggestedWhy.GetValueOrDefault(song.Path)?.Why, playLog.Past, Requested, song => requestedWhy.GetValueOrDefault(song.Path));
     var smartNode = folders.Single(node => node.Kind == LibraryNodeKind.SmartPlaylists);
     _ = smartNode.Children;
     var virtualFoldersNode = folders.Single(node => node.Kind == LibraryNodeKind.VirtualFolders);
@@ -1296,6 +1328,8 @@ static int Run(ScreenshotTool.Request? capture)
             shiftOnLoad.Remove(deck);
         deck.BeginLoad(song.Path, $"{song.Artist} - {song.Title}");
         history.Add(song);
+        // A song asked for is played, as its guests see.
+        songRequests.Mark(song.Path, RequestState.Played);
         screen.Log($"Deck {deck.Name}: loading {song.Artist} - {song.Title}");
         if (byHand)
             loadedByHand?.Invoke(song);
@@ -1578,6 +1612,86 @@ static int Run(ScreenshotTool.Request? capture)
                 liveStream.Stopped(stream.Problem ?? "The server let it go");
                 screen.Log($"Stopped streaming: {stream.Problem ?? "the server let it go"}");
                 break;
+        }
+    }
+
+    // Song requests drop down from REQ beside LIVE: turned on, guests on the same Wi-Fi open the page its QR code
+    // gives and ask for songs, which come in under Lists > Requests.
+    var requestsPanel = new SongRequestsPanel(ui, settings.RequestsPerPhone, fonts.Small, fonts.Body, fonts.Bold)
+    {
+        Menu = menu,
+        Address = () => requestAddress,
+    };
+    var openRequests = 0;
+    screen.TitleItems.Requests = () => (requestServer is not null, openRequests);
+    screen.TitleItems.RequestsClicked += () =>
+    {
+        // Where it's reached again, in case the computer's moved to another network.
+        if (requestServer is { } running && !requestsPanel.Visible && capture is null)
+            requestAddress = running.Addresses.FirstOrDefault() ?? requestAddress;
+        requestsPanel.Toggle(screen.TitleItems.RequestsAnchor);
+        ui.Focus(null);
+    };
+    void SetRequestableSongs() =>
+        songRequests.SetSongs(library.Songs.Select(song => (song.Path, song.Title.Length > 0 ? song.Title : Path.GetFileNameWithoutExtension(song.Path), song.Artist, song.Duration)));
+    requestsPanel.OnOffPressed += () =>
+    {
+        if (requestServer is { } running)
+        {
+            running.Dispose();
+            (requestServer, requestAddress) = (null, null);
+            screen.Log("Song requests are off");
+            return;
+        }
+        try
+        {
+            // The guide's pictures show a made-up address, and only this computer's let in.
+            var server = capture is null ? new RequestServer(songRequests, settings.RequestsPort) : new RequestServer(songRequests, 0, bindTo: System.Net.IPAddress.Loopback);
+            if ((capture is null ? server.Addresses.FirstOrDefault() : $"http://192.168.1.20:{RequestServer.DEFAULT_PORT}/") is not { } address)
+            {
+                server.Dispose();
+                requestsPanel.Problem = "This computer isn't on a network: join the Wi-Fi your guests are on, then turn requests on";
+                return;
+            }
+            SetRequestableSongs();
+            (requestServer, requestAddress, requestsPanel.Problem) = (server, address, null);
+            screen.Log($"Song requests are on: guests open {address}");
+        }
+        catch (System.Net.Sockets.SocketException e)
+        {
+            requestsPanel.Problem = $"Couldn't take port {settings.RequestsPort}, which another app may have: {e.Message}";
+        }
+    };
+    requestsPanel.PerPhoneChosen += count =>
+    {
+        settings.RequestsPerPhone = songRequests.PerPhone = count;
+        SaveSettings();
+    };
+    requestsPanel.ShowPressed += () =>
+    {
+        if (LibraryTree.Find(folders, ["Lists", LibraryTree.REQUESTS]) is { } node)
+            ShowFolder(node);
+    };
+    requestsPanel.Waiting = () => openRequests;
+    // New requests said as they come, the list shown again as they change, and the songs to ask for kept up with the
+    // library while requests are on.
+    var shownRequests = -1;
+    var nextRequestableSongs = 0.0;
+    void FollowRequests(double now)
+    {
+        foreach (var asked in songRequests.TakeNew())
+            screen.Log($"{(asked.Name.Length > 0 ? asked.Name : "A guest")} asked for {(asked.Artist.Length > 0 ? $"{asked.Artist} - " : "")}{asked.Title}");
+        if (songRequests.Version != shownRequests)
+        {
+            shownRequests = songRequests.Version;
+            openRequests = songRequests.Open.Select(request => request.Path).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+            if (browser.Source is { Name: LibraryTree.REQUESTS })
+                browser.Reload();
+        }
+        if (requestServer is not null && now >= nextRequestableSongs)
+        {
+            nextRequestableSongs = now + 30;
+            SetRequestableSongs();
         }
     }
 
@@ -2232,6 +2346,8 @@ static int Run(ScreenshotTool.Request? capture)
                     microphone.Close();
                 else if (liveStream.Visible)
                     liveStream.Close();
+                else if (requestsPanel.Visible)
+                    requestsPanel.Close();
                 else if (prompt.Visible)
                     prompt.Close();
                 else if (confirmation.Visible)
@@ -2295,6 +2411,7 @@ static int Run(ScreenshotTool.Request? capture)
     ui.Add(masterFx);
     ui.Add(microphone);
     ui.Add(liveStream);
+    ui.Add(requestsPanel);
     ui.Add(djEditDialog);
     ui.Add(menu);
     ui.Add(colourPicker);
@@ -2621,6 +2738,8 @@ static int Run(ScreenshotTool.Request? capture)
         analyser.LookUp(songs);
         analyser.Request(songs);
         autoMix.Add(songs);
+        foreach (var song in songs)
+            songRequests.Mark(song.Path, RequestState.UpNext);
         screen.ShowAutoMix();
         screen.Log(songs.Count == 1 ? $"Added {songs[0].Title} to {autoMix.Name}" : $"Added {songs.Count} songs to {autoMix.Name}");
     }
@@ -3459,6 +3578,14 @@ static int Run(ScreenshotTool.Request? capture)
         screen.Log(error is not null ? $"Couldn't save {folder.Name}: {error}" : $"Took {what} out of {folder.Name}; {GlfwUiInput.CtrlName} + Z puts it back");
     }
 
+    // Requests turned down, which their guests see; the song stays in the library.
+    void TurnDown(IReadOnlyList<Song> songs)
+    {
+        foreach (var song in songs)
+            songRequests.Mark(song.Path, RequestState.TurnedDown);
+        screen.Log(songs.Count == 1 ? $"Turned down the request for {songs[0].Title}" : $"Turned down {songs.Count} requests");
+    }
+
     // A menu for songs in the list, acting on the selection.
     browser.SongsSecondaryClicked += (songs, at) =>
     {
@@ -3469,6 +3596,9 @@ static int Run(ScreenshotTool.Request? capture)
             [
                 .. browser.Source is { Name: "Duplicates" } && songs.Count == 1 && OtherCopies(songs[0]).Count > 0
                     ? [new MenuItem("Keep this copy, delete the others...", () => KeepCopy(songs[0]))]
+                    : Array.Empty<MenuItem>(),
+                .. browser.Source is { Name: LibraryTree.REQUESTS } && songs.Count > 0
+                    ? [new MenuItem(songs.Count > 1 ? $"Turn down {songs.Count} requests" : "Turn down request", () => TurnDown(songs))]
                     : Array.Empty<MenuItem>(),
                 new MenuItem(songs.Count > 1 ? $"Add {songs.Count} songs to Up next" : "Add to Up next", () => AddToUpNext(songs), Enabled: songs.Count > 0),
                 new MenuItem(
@@ -4219,6 +4349,7 @@ static int Run(ScreenshotTool.Request? capture)
                 if (liveStream.Stream is { } live)
                     live.Title = OnAir();
                 FollowStream();
+                FollowRequests(now);
                 if (plays.History.Count != keptPlays)
                 {
                     keptPlays = plays.History.Count;
@@ -4299,12 +4430,13 @@ static int Run(ScreenshotTool.Request? capture)
                 screen.ScreenSize = new float2(size.X, size.Y) / screenScale;
                 if (controllerDialog is not null)
                     controllerDialog.ScreenSize = screen.ScreenSize;
-                headphones.ScreenSize = masterFx.ScreenSize = microphone.ScreenSize = liveStream.ScreenSize = menu.ScreenSize = colourPicker.ScreenSize = prompt.ScreenSize = djEditDialog.ScreenSize = properties.ScreenSize = details.ScreenSize = confirmation.ScreenSize = tracklistDialog.ScreenSize = screen.ScreenSize;
+                headphones.ScreenSize = masterFx.ScreenSize = microphone.ScreenSize = liveStream.ScreenSize = requestsPanel.ScreenSize = menu.ScreenSize = colourPicker.ScreenSize = prompt.ScreenSize = djEditDialog.ScreenSize = properties.ScreenSize = details.ScreenSize = confirmation.ScreenSize = tracklistDialog.ScreenSize = screen.ScreenSize;
                 screen.Update();
                 headphones.Refresh();
                 masterFx.Refresh();
                 microphone.Refresh();
                 liveStream.Refresh();
+                requestsPanel.Refresh();
                 ui.Layout(screen.ScreenSize);
                 input.UpdateCursor();
                 renderer.DrawFrame(ui);

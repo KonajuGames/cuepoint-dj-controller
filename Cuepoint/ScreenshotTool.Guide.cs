@@ -219,6 +219,19 @@ sealed partial class ScreenshotTool
                 yield return step;
         }
 
+        // Song requests, turned on to show their QR code.
+        foreach (var step in ClickOn(() => WithTooltip("Song requests: guests ask for songs from their phones"), seconds: QUICK))
+            yield return step;
+        foreach (var step in ClickOn(() => ButtonCalled("TURN ON", Find(e => e is SongRequestsPanel)), seconds: QUICK))
+            yield return step;
+        yield return HideMouse();
+        yield return Rest();
+        yield return new Shot("requests-panel", () => Union(4, Boxed(Find(e => e is SongRequestsPanel), 0), Box(WithTooltip("Song requests: guests ask for songs from their phones"), 0)));
+        foreach (var step in ClickOn(() => ButtonCalled("TURN OFF", Find(e => e is SongRequestsPanel)), seconds: QUICK))
+            yield return step;
+        foreach (var step in Close())
+            yield return step;
+
         // ---- The library: a song's menu, the Music library's, a search, and Suggested next.
         foreach (var step in ClickOn(() => SongRow(2), MouseButton.Right, QUICK))
             yield return step;

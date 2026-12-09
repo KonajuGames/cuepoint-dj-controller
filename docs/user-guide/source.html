@@ -169,6 +169,7 @@
   <li data-ix="Master volume">The <b>MASTER</b> volume knob and the master level meter, with <b>LIMIT</b>, which lights while the limiter is working.</li>
   <li><b>FX</b>, the master effect (see <a href="#master-fx">Master FX</a>).</li>
   <li><b>MIC</b>, the microphone (see <a href="#microphone">The microphone</a>).</li>
+  <li><b>REQ</b>, song requests from guests' phones, with how many are waiting (see <a href="#requests">Song requests</a>).</li>
   <li><b>REC</b>, to record the mix, and <b>LIVE</b>, to stream it (see <a href="#recording">Recording and streaming</a>).</li>
   <li><b>OS2L</b>, shown while lighting is on: green once connected, pulsing orange while looking.</li>
   <li>How hard the processor is working, and the time of day.</li>
@@ -662,6 +663,22 @@
 
 <h2 id="up-next" data-ix="Up next">Up next</h2>
 <p>Right-click songs and choose <b>Add to Up next</b>, or drag them onto the Auto-Mix panel, to line them up. <kbd>Shift</kbd> + <kbd>1</kbd> or <kbd>Shift</kbd> + <kbd>2</kbd> loads the first one onto deck A or B, or drag one onto a deck. Press play and Auto-Mix mixes through it instead.</p>
+
+<h2 id="requests" data-ix="Song requests; Requests; REQ; QR code">Song requests</h2>
+<p>Guests can search your library on their phones and ask for songs. Click <b>REQ</b> on the title bar, then <b>TURN ON</b>. Cuepoint shows a QR code and an address: guests on the same Wi-Fi as your computer scan it, or type the address, and get a page where they search by artist or title, give their name if they like, and tap <b>Ask</b>.</p>
+<figure class="shot"><img src="images/requests-panel.png" data-scale="0.17" alt="Song requests, from REQ on the title bar, turned on with its QR code."><figcaption>Song requests, from <b>REQ</b> on the title bar, turned on.</figcaption></figure>
+<ul>
+  <li>Each request is said on the status line, and <b>REQ</b> shows how many songs are waiting. <b>SHOW REQUESTS</b>, or <b>Lists › Requests</b> in the folder list, lists them, oldest first, with who asked and when. A song asked for by several guests is listed once.</li>
+  <li>Load a request onto a deck, or add it to Up next, as any other song. Right-click it and choose <b>Turn down request</b> if it won't fit the night.</li>
+  <li>Guests see their own requests on the page: waiting, coming up (on Up next), played (loaded onto a deck), or not this time.</li>
+  <li><b>PER PHONE</b> sets how many requests each phone can have waiting at once; a phone can't ask for the same song twice while it's waiting.</li>
+  <li>Guests see only the artist, title and length of your songs, never where they're kept. Only phones on your local network can reach the page, and nothing is sent anywhere else.</li>
+  <li>Requests are off each time Cuepoint starts, until you turn them on. They use port 8380; another can be set as <code>requestsPort</code> in the settings file.</li>
+</ul>
+<aside class="platform">
+  <p class="platform-title">Windows, Mac and Linux</p>
+  <p>The first time requests are turned on, Windows asks whether to let Cuepoint through its firewall: allow it on private networks. A Mac may ask whether Cuepoint should accept incoming connections: allow it. On Linux, a firewall such as ufw needs the port opened (<code>sudo ufw allow 8380/tcp</code>). Some public and venue Wi-Fi networks keep phones from reaching each other and the DJ's computer; there, a phone's hotspot or your own router works.</p>
+</aside>
 </section>
 
 <!-- ============================================================ -->

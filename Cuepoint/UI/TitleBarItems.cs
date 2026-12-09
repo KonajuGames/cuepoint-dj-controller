@@ -196,6 +196,7 @@ sealed class TitleBarItems
     readonly Os2lIndicator _os2l;
     readonly RecordButton _record;
     readonly Button _live;
+    readonly Button _requests;
     readonly Label _audioWarning;
     readonly Spacer _audioWarningGap;
     readonly Spacer _os2lGap;
@@ -256,6 +257,21 @@ sealed class TitleBarItems
     /// The bottom right corner of the LIVE button, where live streaming drops down from.
     /// </summary>
     public float2 LiveAnchor => _live.ScreenPosition + _live.Size;
+
+    /// <summary>
+    /// The REQ button was clicked, to show or put away song requests below it.
+    /// </summary>
+    public event Action? RequestsClicked;
+
+    /// <summary>
+    /// Whether song requests are on, and how many are waiting, to light REQ and count them.
+    /// </summary>
+    public Func<(bool On, int Waiting)> Requests { get; set; } = () => (false, 0);
+
+    /// <summary>
+    /// The bottom right corner of the REQ button, where song requests drop down from.
+    /// </summary>
+    public float2 RequestsAnchor => _requests.ScreenPosition + _requests.Size;
 
     /// <summary>
     /// The master FX button was clicked, to show or put away the effect on the whole mix below it.
@@ -332,6 +348,10 @@ sealed class TitleBarItems
 
         _audioWarning = bar.Status.Add(new Label(bold) { Color = Theme.Warning, Visible = false });
         _audioWarningGap = bar.Status.Add(new Spacer(16) { Visible = false });
+        // Song requests, lit while they're on, with how many are waiting.
+        _requests = bar.Status.Add(new Button(small, "REQ") { Padding = 3, MinSize = new float2(34, 18), Tooltip = "Song requests: guests ask for songs from their phones" });
+        _requests.Clicked += _ => RequestsClicked?.Invoke();
+        bar.Status.Add(new Spacer(6));
         // Live streaming, before the record button: lit while it's live, amber while it's trying to get back on.
         _live = bar.Status.Add(new Button(small, "LIVE") { Padding = 3, MinSize = new float2(38, 18), Tooltip = "Stream the mix live to an Icecast server" });
         _live.Clicked += _ => LiveClicked?.Invoke();
@@ -390,6 +410,10 @@ sealed class TitleBarItems
         _live.Text = text;
         _live.Background = live is { State: not Streaming.StreamState.Stopped } ? Theme.Mix(Theme.PanelRaised, lit, 0.6f) : Theme.Control;
         _live.TextColor = live is { State: not Streaming.StreamState.Stopped } ? Theme.Text : Theme.Muted;
+        var (requestsOn, waiting) = Requests();
+        _requests.Text = waiting > 0 ? $"REQ {waiting}" : "REQ";
+        _requests.Background = requestsOn ? Theme.Mix(Theme.PanelRaised, Theme.Accent, waiting > 0 ? 0.75f : 0.5f) : Theme.Control;
+        _requests.TextColor = requestsOn || waiting > 0 ? Theme.Text : Theme.Muted;
         _headphones.IconColor = Cueing() ? Theme.Accent : Theme.Text;
         var warning = AudioWarning();
         _audioWarning.Visible = _audioWarningGap.Visible = warning is not null;

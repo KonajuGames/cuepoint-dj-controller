@@ -357,7 +357,9 @@ static class LibraryTree
         Func<IReadOnlyList<Song>>? duplicates = null,
         Func<(IReadOnlyList<Song> Songs, string Heading)>? suggested = null,
         Func<Song, string?>? suggestedWhy = null,
-        IReadOnlyList<PlayedSet>? pastSets = null
+        IReadOnlyList<PlayedSet>? pastSets = null,
+        Func<(IReadOnlyList<Song> Songs, string Heading)>? requested = null,
+        Func<Song, string?>? requestedWhy = null
     )
     {
         // The library's songs as they are when asked for, since its folder can be changed.
@@ -421,6 +423,16 @@ static class LibraryTree
                         Heading = () => suggested?.Invoke().Heading ?? "Suggested next",
                         Why = suggestedWhy,
                     },
+                    .. (requested is null
+                        ? (IEnumerable<LibraryNode>)[]
+                        : [
+                            new(REQUESTS, LibraryNodeKind.List, () => requested().Songs)
+                            {
+                                KeepsOrder = true,
+                                Heading = () => requested().Heading,
+                                Why = requestedWhy,
+                            },
+                        ]),
                     new("History", LibraryNodeKind.List, () => history.Reverse().Distinct().ToList()),
                     .. (pastSets is { Count: > 0 } ? (IEnumerable<LibraryNode>)[PastSets(library, pastSets)] : []),
                     new(
@@ -548,6 +560,11 @@ static class LibraryTree
     /// The folder list's name for Traktor's playlists.
     /// </summary>
     public const string TRAKTOR = "Traktor";
+
+    /// <summary>
+    /// The folder list's name for the songs guests have asked for.
+    /// </summary>
+    public const string REQUESTS = "Requests";
 
     /// <summary>
     /// The folder list's name for Engine DJ's playlists.

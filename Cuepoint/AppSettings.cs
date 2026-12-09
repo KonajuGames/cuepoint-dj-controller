@@ -145,6 +145,14 @@ sealed class AppSettings
     public string? StreamPassword { get; set; }
 
     /// <summary>
+    /// Song requests: the port guests' phones reach them on, and how many each phone can have waiting at once. They're
+    /// off each time the app starts, until they're turned on.
+    /// </summary>
+    public int RequestsPort { get; set; } = Requests.RequestServer.DEFAULT_PORT;
+
+    public int RequestsPerPhone { get; set; } = 3;
+
+    /// <summary>
     /// The saved searches listed under Smart playlists.
     /// </summary>
     public List<Music.SmartPlaylist> SmartPlaylists { get; set; } = [];
