@@ -511,7 +511,7 @@
     <tr><td><b>Smart playlists</b></td><td>Saved searches (<a href="#smart-playlists">Smart playlists</a>).</td></tr>
     <tr><td><b>Lists</b></td><td><b>Suggested next</b>, <b>History</b>, <b>Past sets</b>, <b>Recently added</b> and <b>Duplicates</b>.</td></tr>
     <tr><td><b>Filters</b></td><td>Live filters such as <b>Compatible with deck A</b> (in key and tempo), tempo bands, <b>Variable tempo</b> and <b>Not analysed yet</b>.</td></tr>
-    <tr><td><b>Rekordbox</b>, <b>Traktor</b>, <b>Serato</b>, <b>VirtualDJ</b>, <b>Apple Music</b></td><td>Playlists and crates from those apps, when found; Apple Music on a Mac (<a href="#imports">Other DJ software and Apple Music</a>).</td></tr>
+    <tr><td><b>Rekordbox</b>, <b>Traktor</b>, <b>Engine DJ</b>, <b>Serato</b>, <b>VirtualDJ</b>, <b>Apple Music</b></td><td>Playlists and crates from those apps, when found; Apple Music on a Mac (<a href="#imports">Other DJ software and Apple Music</a>).</td></tr>
   </tbody>
 </table>
 <figure class="shot"><img src="images/library-menu.png" data-scale="0.2" alt="The Music library&#x27;s right-click menu."><figcaption>The Music library's right-click menu.</figcaption></figure>
@@ -589,10 +589,11 @@
 <h2 id="export-drive" data-ix="Export to drive; USB drives">Exporting to a USB drive</h2>
 <p>Right-click a virtual folder, Rekordbox playlist, Serato crate or VirtualDJ folder and choose <b>Export to drive</b> to copy it to a removable drive. Its songs go in a folder of its name under <code>Music</code> on the drive, it shows as a virtual folder there, and the drive's <code>Cuepoint\library.json</code> gets each song's analysis and cues. Songs already copied aren't copied again. A drive prepared on Windows plays on a Mac or on Linux, and the other way round.</p>
 
-<h2 id="imports" data-ix="Rekordbox; Traktor; Serato; VirtualDJ; Apple Music; Importing">Other DJ software and Apple Music</h2>
+<h2 id="imports" data-ix="Rekordbox; Traktor; Engine DJ; Serato; VirtualDJ; Apple Music; Importing">Other DJ software and Apple Music</h2>
 <ul>
   <li><b>Rekordbox:</b> export your collection as XML from Rekordbox. Cuepoint finds it in the usual places, or choose it with <b>Import › Rekordbox XML</b> on the Music library's right-click menu (Mac: <b>File › Import Rekordbox XML…</b>). Its playlists show under <b>Rekordbox</b>, and its hot cues, memory cues and beat grids come in for songs that don't have their own here.</li>
   <li><b>Traktor:</b> Cuepoint reads Traktor's collection from the <code>Native Instruments</code> folder in Documents, the newest version's if you've had several. Its playlists show under <b>Traktor</b>, in their folders, and its hot cues, loops, memory cues and beat grids come in for songs that don't have their own here. Traktor writes its collection as it closes, so what's changed there comes in the next time Cuepoint starts. Traktor's smart lists and its own lists of loops and recordings aren't brought in.</li>
+  <li><b>Engine DJ:</b> Cuepoint reads Engine DJ's library from the <code>Engine Library</code> folder in Music, and from any drive Engine DJ has prepared for Denon DJ or Numark players. Its playlists show under <b>Engine DJ</b>, in their folders, and its hot cues, main cue, saved loops and beat grids come in for songs that don't have their own here. What's changed in Engine DJ comes in the next time Cuepoint starts. Libraries from Engine Prime 1 aren't read.</li>
   <li><b>Serato:</b> crates show under <b>Serato</b>. Hot cues come in from the song's tags when it's first loaded, with Serato's beat grid if it's locked there. To bring them in for many songs at once, right-click a folder, crate or songs and choose <b>Import Serato cues and grids</b>.</li>
   <li><b>VirtualDJ:</b> virtual folders show under <b>VirtualDJ</b>, and hot cues from its <code>database.xml</code> come in with their names and colours.</li>
   <li><b>Apple Music</b> (Mac): the playlists you've made in Apple Music show under <b>Apple Music</b>, in their folders, smart playlists too, with the songs that are on this Mac. Apple Music's own lists, such as Library and Purchased, aren't brought in. They're read as Cuepoint starts, so a playlist changed in Apple Music shows its changes the next time it starts.</li>

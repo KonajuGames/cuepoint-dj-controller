@@ -474,7 +474,7 @@ static class LibraryTree
 
     /// <summary>
     /// A "Rekordbox" node, with each collection under it and its playlists under that, a "Traktor" node, with its
-    /// playlists, a "Serato" node, with its
+    /// playlists, an "Engine DJ" node, with each library's playlists, a "Serato" node, with its
     /// crates, a "VirtualDJ" node, with its virtual folders, and an "Apple Music" node, with its playlists, for each
     /// that has anything.
     /// </summary>
@@ -489,6 +489,21 @@ static class LibraryTree
         // Traktor's playlists straight under "Traktor": there's one collection, its newest version's.
         if (imports.Traktor is [var traktor, ..] && traktor.Playlists.Count > 0)
             yield return new(TRAKTOR, LibraryNodeKind.Group, children: () => traktor.Playlists.Select(node => RekordboxNode(library, node)));
+
+        // Engine DJ's playlists straight under "Engine DJ", or under each library's name if there's more than one.
+        var engines = imports.Engine.Where(engine => engine.Collection.Playlists.Count > 0).ToList();
+        if (engines.Count > 0)
+        {
+            IEnumerable<LibraryNode> Playlists(EngineLibrary engine) => engine.Collection.Playlists.Select(node => RekordboxNode(library, node));
+            yield return new(
+                ENGINE_DJ,
+                LibraryNodeKind.Group,
+                children: () =>
+                    engines.Count == 1
+                        ? Playlists(engines[0])
+                        : engines.Select(engine => new LibraryNode(engine.Name, LibraryNodeKind.Group, children: () => Playlists(engine)))
+            );
+        }
 
         if (imports.Serato.Count > 0)
         {
@@ -533,6 +548,11 @@ static class LibraryTree
     /// The folder list's name for Traktor's playlists.
     /// </summary>
     public const string TRAKTOR = "Traktor";
+
+    /// <summary>
+    /// The folder list's name for Engine DJ's playlists.
+    /// </summary>
+    public const string ENGINE_DJ = "Engine DJ";
 
     /// <summary>
     /// The folder list's name for Apple Music's playlists.
