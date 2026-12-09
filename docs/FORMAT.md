@@ -38,6 +38,7 @@ Notes:
   "hotcueDetails": { "<song path>": [ { "at": <seconds>, "name": <text>, "color": <0xRRGGBB>, "loopEnd": <seconds> } or null, ... ], ... },
   "memoryLoops": { "<song path>": [ [ <start seconds>, <end seconds> ], ... ], ... },
   "grids":   { "<song path>": <Grid>, ... },
+  "structures": { "<song path>": [ { "start": <seconds>, "kind": <kind> }, ... ], ... },
   "notes":   { "<song path>": { "rating": <0 to 5>, "comment": <text>, "color": <colour> }, ... }
 }
 ```
@@ -52,6 +53,7 @@ Notes:
 | `memoryLoops` | object | Memory loops from other software: each starts at one of the song's memory cues. **Left out entirely** when there are none. |
 | `cuePoints` | object | Each song's cue point in seconds, rounded to 3 decimal places, where one's been set. It takes the place of the first memory cue as where the song waits when loaded. **Left out entirely** when there are none. |
 | `grids` | object | Beat grids fixed by hand (see 1.6). **Left out entirely** when there are none. |
+| `structures` | object | Song sections set by hand (see 1.7). **Left out entirely** when there are none. |
 | `notes` | object | The DJ's own rating (0 for none, up to 5), comment and colour for each song. `color` is one of `red`, `orange`, `yellow`, `green`, `blue`, `purple` or `pink`; `comment` and `color` are left out where there isn't one. Songs with none of them are left out, and the property **left out entirely** when there are none. |
 
 Property names are camelCase. A property whose value would be `null` is left out rather than written as `null`; that applies to every object below. Readers should treat any missing property as its default, and ignore properties they don't know.
@@ -110,7 +112,7 @@ A song that couldn't be analysed:
 | `downbeat` | integer, 0–3 | Which beat starts a bar (see 1.4). |
 | `loudness` | number | Integrated loudness in LUFS (EBU R128), to 2 decimal places. |
 | `peak` | number | The largest sample's magnitude, where `1.0` is full scale. It can be over 1 for files that clip. |
-| `key` | string | The musical key (see 1.7). **Missing** for an error. |
+| `key` | string | The musical key (see 1.8). **Missing** for an error. |
 | `error` | string | Present **only** when analysis failed, saying why; the other analysis fields are then meaningless. |
 
 **Is the analysis still valid?** The app only uses a record if all of these hold:
@@ -211,7 +213,51 @@ timeOfBeat(b):
 
 Fixed grids survive re-analysis, since they're kept apart from `tracks`. A song can be in `grids` without being in `tracks`. A beat grid brought in from Rekordbox is kept here too, as if fixed by hand: its tempo changes are its `pins`.
 
-### 1.7 Keys
+### 1.7 `structures`: song sections set by hand
+
+```json
+"structures": {
+  "Music\\Bobby McFerrin\\Don't Worry Be Happy.m4a": [
+    { "start": 0, "kind": "Intro" },
+    { "start": 16.012, "kind": "Verse" },
+    { "start": 47.95, "kind": "PreChorus" },
+    { "start": 55.93, "kind": "Chorus" },
+    { "start": 183.6, "kind": "Outro" }
+  ]
+}
+```
+
+Each song's sections, intro to outro, in order of `start`. A section runs from its `start` to the next one's, and the last runs to the end of the song (the analysis's `duration`). The first starts at 0.
+
+| Property | Type | Meaning |
+|---|---|---|
+| `start` | number | Where the section starts, in seconds, rounded to 3 decimal places. |
+| `kind` | string | What part of the song it is, by name (below). |
+
+`kind` is one of:
+
+| Name | Shown as | What it is |
+|---|---|---|
+| `Intro` | Intro | The opening, before the song proper starts. |
+| `Verse` | Verse | A verse. |
+| `PreChorus` | Pre-Chorus | The short build from a verse into a chorus. |
+| `Chorus` | Chorus | A chorus. |
+| `PostChorus` | Post-Chorus | What follows a chorus, before the next verse. |
+| `Bridge` | Bridge | A contrasting part, usually late in the song between two choruses. |
+| `Instrumental` | Instrumental | A verse or chorus with no singing. |
+| `Break` | Break | Dance music's break: the bass thinned out. |
+| `Groove` | Groove | Dance music's verse. |
+| `Breakdown` | Breakdown | Dance music's breakdown: the bass gone altogether. |
+| `Build` | Buildup | Dance music's build into a drop. |
+| `Drop` | Drop | Dance music's drop: the loudest part. |
+| `Outro` | Outro | The ending, after the song proper. |
+| `Trim` | Trim | A stretch to cut. |
+
+Kinds are written by name, never by number, and new ones may be added later: a reader should be ready for a name it doesn't know.
+
+**Only sections set by hand are kept here.** A song whose sections are as the app worked them out isn't in `structures`, since the app works them out again from the analysis each time it's loaded. **Where a song has an entry, it replaces the worked-out sections.** Putting a song's sections back as analysed removes its entry. Like fixed grids, they survive re-analysis, and a song can be in `structures` without being in `tracks`.
+
+### 1.8 Keys
 
 `key` is `"<tonic> <mode>"`, with:
 - **Tonic:** one of `C C# D Eb E F F# G Ab A Bb B`, exactly as written: sharps for C#/F#, flats for Eb/Ab/Bb.
@@ -228,7 +274,7 @@ camelot = number + (minor ? "A" : "B")          // e.g. A minor = "8A", C major 
 
 Its short name is the tonic, plus `m` for minor (`"Ebm"`, `"F"`).
 
-### 1.8 Writing
+### 1.9 Writing
 
 If a reader also writes the file, it should follow these rules so the app reads it back:
 
