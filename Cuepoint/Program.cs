@@ -47,6 +47,26 @@ AppDomain.CurrentDomain.UnhandledException += (_, args) =>
         ErrorLog.Write("working in the background", e);
 };
 
+// A splash straight away, as the window can take a couple of seconds to come up, in the look chosen; it goes once the
+// window's shown. Not for the screenshot tool, the tour or the self-test, which have scratch settings and are watched
+// for their window.
+if (capture is null)
+{
+    WindowsSplash.Show(() =>
+        new SplashContent(
+            Images.Read("logo-256.png"),
+            [("Cue", AppTheme.DeckA), ("point", AppTheme.DeckB)],
+            $"v{AppInfo.ShortVersion}",
+            "Starting\u2026",
+            Theme.PaletteOf(
+                Enum.TryParse<ThemeKind>(AppSettings.Load(Path.Combine(AppFolder.Path, "settings.json")).Theme, out var splashLook)
+                    ? splashLook
+                    : ThemeKind.Dark
+            )
+        )
+    );
+}
+
 // A Mac has no Vulkan of its own: the app carries MoltenVK, which runs Vulkan on Metal, and tells the Vulkan loader
 // where its description is, inside the app, unless something else is chosen.
 if (OperatingSystem.IsMacOS() && Environment.GetEnvironmentVariable("VK_DRIVER_FILES") is null && Environment.GetEnvironmentVariable("VK_ICD_FILENAMES") is null)
@@ -85,6 +105,7 @@ catch (Exception e)
 {
     // A windowed app has nowhere to print an unhandled exception, so it would otherwise just vanish.
     ErrorLog.Write("running", e);
+    WindowsSplash.Close();
     WindowsShell.ShowFatalError(e);
     return 1;
 }
@@ -4446,6 +4467,7 @@ static int Run(ScreenshotTool.Request? capture)
         if (!windowShown)
         {
             window.Visible = windowShown = true;
+            WindowsSplash.Close();
             // Full screen again if it was as the app last closed, once there's a window to take there.
             if (OperatingSystem.IsMacOS() && capture is null && settings.FullScreen)
                 MacFullScreen.Toggle(window);
