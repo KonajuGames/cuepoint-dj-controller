@@ -20,11 +20,27 @@ public class KnobTests
         knob.Changed += _ => changes++;
 
         knob.PointerDown(new float2(5, 100), Modifiers.None);
-        knob.PointerDrag(new float2(50, 60));
+        knob.PointerDrag(new float2(5, 60));
         Assert.Equal(0.5f, knob.Value, 3);
-        knob.PointerDrag(new float2(50, 140));
+        knob.PointerDrag(new float2(5, 140));
         Assert.Equal(-0.5f, knob.Value, 3);
         Assert.Equal(2, changes);
+    }
+
+    [Fact]
+    public void Dragging_right_turns_it_up_and_left_turns_it_down_for_when_the_screen_edge_stops_an_upward_drag()
+    {
+        var knob = NewKnob();
+
+        knob.PointerDown(new float2(100, 0), Modifiers.None);
+        knob.PointerDrag(new float2(140, 0));
+        Assert.Equal(0.5f, knob.Value, 3);
+        knob.PointerDrag(new float2(60, 0));
+        Assert.Equal(-0.5f, knob.Value, 3);
+
+        // Up and right together add up, as do down and left.
+        knob.PointerDrag(new float2(80, -20));
+        Assert.Equal(0, knob.Value, 3);
     }
 
     [Fact]
